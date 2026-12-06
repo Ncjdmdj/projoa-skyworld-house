@@ -321,14 +321,14 @@ const BLOG_POSTS = [
 // CUSTOM SVG BRAND LOGO
 // ============================================================================
 const BrandLogo = ({ size = 'md' }) => {
-  const scale = size === 'sm' ? 'h-8' : 'h-11';
+  const scale = size === 'sm' ? 'h-8' : 'h-8 sm:h-11';
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
+    <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none">
       <div
-        className={`${scale} aspect-square rounded-xl bg-gradient-to-br from-[#F3D184] via-[#E8BE68] to-[#B6842B] p-[1.5px] shadow-[0_0_20px_rgba(232,190,104,0.3)]`}
+        className={`${scale} aspect-square rounded-xl bg-gradient-to-br from-[#F3D184] via-[#E8BE68] to-[#B6842B] p-[1.5px] shadow-[0_0_20px_rgba(232,190,104,0.3)] shrink-0`}
       >
         <div className="w-full h-full rounded-[10px] bg-[#0B0D11] flex items-center justify-center">
-          <svg viewBox="0 0 40 40" className="w-6 h-6 text-[#E8BE68]" fill="none">
+          <svg viewBox="0 0 40 40" className="w-5 h-5 sm:w-6 sm:h-6 text-[#E8BE68]" fill="none">
             <path
               d="M6 20L20 8L34 20"
               stroke="currentColor"
@@ -348,10 +348,10 @@ const BrandLogo = ({ size = 'md' }) => {
         </div>
       </div>
       <div className="leading-tight">
-        <div className="text-sm sm:text-base font-extrabold tracking-wide text-white">
+        <div className="text-xs sm:text-base font-extrabold tracking-wide text-white whitespace-nowrap">
           SKYWORLD <span className="text-[#E8BE68]">CAMBODIA</span>
         </div>
-        <div className="text-[10px] font-semibold tracking-widest text-[#E8BE68]/90 uppercase">
+        <div className="text-[9px] sm:text-[10px] font-semibold tracking-widest text-[#E8BE68]/90 uppercase">
           Build Your Dream
         </div>
       </div>
@@ -412,7 +412,7 @@ const ThreeHouseViewer = ({ compact = false }) => {
         powerPreference: 'high-performance'
       });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(1);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputEncoding = THREE.sRGBEncoding;
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
@@ -503,6 +503,7 @@ const ThreeHouseViewer = ({ compact = false }) => {
       };
 
       const domEl = renderer.domElement;
+      domEl.style.touchAction = 'none';
       domEl.addEventListener('pointerdown', onPointerDown);
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
@@ -583,7 +584,7 @@ const ThreeHouseViewer = ({ compact = false }) => {
   }, [daylight, wireframe]);
 
   return (
-    <div className="relative w-full h-full bg-[#0B0F17] select-none">
+    <div className="relative w-full h-full bg-[#0B0F17] select-none overflow-hidden">
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
       {loadingModel && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs font-semibold text-[#E8BE68] pointer-events-none">
@@ -592,13 +593,13 @@ const ThreeHouseViewer = ({ compact = false }) => {
       )}
       {!compact && (
         <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          <div className="flex items-center gap-1.5 pointer-events-auto bg-black/75 backdrop-blur-md border border-white/15 rounded-full p-1">
+          <div className="flex items-center gap-1 pointer-events-auto bg-black/75 backdrop-blur-md border border-white/15 rounded-full p-1">
             {['exterior', 'aerial', 'poolside'].map((view) => (
               <button
                 key={view}
                 type="button"
                 onClick={() => setCameraPreset(view)}
-                className={`px-3.5 py-1 rounded-full text-[11px] font-semibold capitalize transition-all cursor-pointer ${
+                className={`px-2.5 sm:px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold capitalize transition-all cursor-pointer ${
                   cameraPreset === view
                     ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold shadow'
                     : 'text-gray-300 hover:text-white hover:bg-white/[0.06]'
@@ -613,7 +614,7 @@ const ThreeHouseViewer = ({ compact = false }) => {
             <button
               type="button"
               onClick={() => setDaylight(!daylight)}
-              className="px-3.5 py-1.5 rounded-full bg-black/75 hover:bg-black/90 border border-white/15 hover:border-[#E8BE68] text-[11px] font-semibold text-white flex items-center gap-1.5 transition cursor-pointer"
+              className="px-3 py-1.5 rounded-full bg-black/75 hover:bg-black/90 border border-white/15 hover:border-[#E8BE68] text-[10px] sm:text-[11px] font-semibold text-white flex items-center gap-1.5 transition cursor-pointer"
             >
               {daylight ? (
                 <>
@@ -630,7 +631,7 @@ const ThreeHouseViewer = ({ compact = false }) => {
             <button
               type="button"
               onClick={() => setWireframe(!wireframe)}
-              className={`px-3.5 py-1.5 rounded-full border text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full border text-[10px] sm:text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                 wireframe
                   ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black border-[#E8BE68] font-bold'
                   : 'bg-black/75 text-white border-white/15 hover:border-[#E8BE68]'
@@ -878,7 +879,7 @@ export default function App() {
     }, 350);
   };
 
- const handleQuoteSubmit = async (e) => {
+  const handleQuoteSubmit = async (e) => {
     e.preventDefault();
 
     const payload = {
@@ -888,28 +889,49 @@ export default function App() {
       location: quoteForm.location || 'Phnom Penh, Cambodia'
     };
 
-    // 1. បញ្ជូនចូល Supabase Table `consultations`
-    const { data, error } = await supabase
-      .from('consultations')
-      .insert([payload])
-      .select();
+    try {
+      if (typeof supabase !== 'undefined') {
+        const { data, error } = await supabase
+          .from('consultations')
+          .insert([payload])
+          .select();
 
-    if (error) {
-      alert('បរាជ័យក្នុងការរក្សាទុកក្នុង Supabase៖ ' + error.message);
-      return;
+        if (error) {
+          alert('បរាជ័យក្នុងការរក្សាទុកក្នុង Supabase៖ ' + error.message);
+          return;
+        }
+
+        const savedRow = data?.[0] || {
+          id: 100 + mysqlQuotes.length + 1,
+          project_type: quoteForm.project_type || 'Modern Villa',
+          ...payload
+        };
+
+        setMysqlQuotes((prev) => [
+          { ...savedRow, project_type: quoteForm.project_type || 'Modern Villa' },
+          ...prev
+        ]);
+      } else {
+        setMysqlQuotes((prev) => [
+          {
+            id: 100 + prev.length + 1,
+            project_type: quoteForm.project_type || 'Modern Villa',
+            ...payload
+          },
+          ...prev
+        ]);
+      }
+    } catch (err) {
+      setMysqlQuotes((prev) => [
+        {
+          id: 100 + prev.length + 1,
+          project_type: quoteForm.project_type || 'Modern Villa',
+          ...payload
+        },
+        ...prev
+      ]);
     }
 
-    // 2. Update Local State (mysqlQuotes) ដើម្បីឱ្យបង្ហាញក្នុង API/DOS Inspector ភ្លាមៗ
-    const savedRow = data?.[0] || {
-      id: 100 + mysqlQuotes.length + 1,
-      project_type: quoteForm.project_type || 'Modern Villa',
-      ...payload
-    };
-
-    setMysqlQuotes((prev) => [
-      { ...savedRow, project_type: quoteForm.project_type || 'Modern Villa' },
-      ...prev
-    ]);
     setQuoteSubmitted(true);
     setTimeout(() => {
       setQuoteSubmitted(false);
@@ -917,17 +939,24 @@ export default function App() {
     }, 1500);
   };
 
+  const statsList = [
+    { icon: Home, value: '500+', label: t.completedProjects },
+    { icon: Users, value: '1,000+', label: t.happyClients },
+    { icon: Trophy, value: '15+', label: t.yearsExperience },
+    { icon: MapPin, value: 'Phnom Penh', label: t.phnomPenhSub }
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D11] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#0B0D11] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black">
       {/* ====================================================================
-1. TOP HEADER / NAVBAR (OPTIMIZED: NO BACKDROP-BLUR)
+1. TOP HEADER / NAVBAR (MOBILE & DESKTOP OPTIMIZED)
          ==================================================================== */}
-      <header className="sticky top-0 z-40 bg-[#0B0D11] border-b border-[#E8BE68]/25">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 w-full bg-[#0B0D11] border-b border-[#E8BE68]/25">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={() => navigateTo('home')}
-            className="text-left focus:outline-none shrink-0 cursor-pointer"
+            className="text-left focus:outline-none min-w-0 shrink cursor-pointer"
           >
             <BrandLogo />
           </button>
@@ -954,12 +983,12 @@ export default function App() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleLanguage}
               aria-label="Toggle Language"
-              className="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap text-white bg-white/[0.06] hover:bg-[#E8BE68]/15 border border-[#E8BE68]/40 hover:border-[#E8BE68] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 whitespace-nowrap text-white bg-white/[0.06] hover:bg-[#E8BE68]/15 border border-[#E8BE68]/40 hover:border-[#E8BE68] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <span>{t.langBtn}</span>
             </button>
@@ -993,17 +1022,17 @@ export default function App() {
             <button
               type="button"
               onClick={() => setQuoteModalOpen(true)}
-              className="group relative overflow-hidden px-4 py-2 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-xs flex items-center gap-1.5 whitespace-nowrap shadow-[0_4px_20px_rgba(232,190,104,0.38)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#F6D992] cursor-pointer"
+              className="group relative overflow-hidden px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shadow-[0_4px_20px_rgba(232,190,104,0.38)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#F6D992] cursor-pointer"
             >
               <span className="relative">{t.getQuote}</span>
-              <ArrowRight className="relative w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              <ArrowRight className="relative w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle Menu"
-              className="xl:hidden p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-gray-200 hover:text-[#E8BE68] transition-colors cursor-pointer"
+              className="xl:hidden p-1.5 sm:p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-gray-200 hover:text-[#E8BE68] transition-colors cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -1011,7 +1040,7 @@ export default function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="xl:hidden bg-[#0E1118] border-t border-white/10 px-4 py-4 space-y-1.5">
+          <div className="xl:hidden bg-[#0E1118] border-t border-white/10 px-4 py-4 space-y-1.5 shadow-2xl">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeRoute === item.id;
@@ -1055,6 +1084,13 @@ export default function App() {
                 <span>API/DOS</span>
               </button>
             </div>
+            <a
+              href="tel:+85512345678"
+              className="mt-2 w-full px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 text-[#E8BE68] bg-[#E8BE68]/10 border border-[#E8BE68]/30"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              <span>Call: +855 12 345 678</span>
+            </a>
           </div>
         )}
       </header>
@@ -1062,14 +1098,13 @@ export default function App() {
       {/* ====================================================================
           MAIN ROUTE CONTENT
          ==================================================================== */}
-      <main className="flex-1">
+      <main className="flex-1 w-full max-w-full overflow-x-hidden">
         {activeRoute === 'home' && (
           <>
             {/* ==============================================================
-2. FULL-BLEED HERO BANNER (OPTIMIZED SMOOTH 60FPS)
+2. FULL-BLEED HERO BANNER (RESPONSIVE FOR IPHONE & DESKTOP)
                ============================================================== */}
-            <section className="relative min-h-[490px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45">
-              {/* ប្រើ <img> ជំនួស backgroundImage ដើម្បីឱ្យ GPU Render លឿន និងមិនទាក់ពេលប្តូរ Slide */}
+            <section className="relative w-full min-h-[430px] sm:min-h-[490px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45">
               <img
                 src={currentSlide.image}
                 alt={currentSlide.titleMain}
@@ -1077,7 +1112,6 @@ export default function App() {
                 className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 will-change-transform"
               />
 
-              {/* ដក backdrop-blur-md និង maskImage ចេញ ប្រើ Gradient សុទ្ធដើម្បីកុំឱ្យ Scroll ទាក់ */}
               <div
                 className="hidden md:block absolute inset-y-0 left-0 w-[68%] lg:w-[64%] pointer-events-none"
                 style={{
@@ -1087,7 +1121,7 @@ export default function App() {
               />
 
               <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0B0D11] via-transparent to-[#0B0D11]/25 pointer-events-none" />
-              <div className="md:hidden absolute inset-0 bg-[#0B0D11]/88" />
+              <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#0B0D11]/85 via-[#0B0D11]/80 to-[#0B0D11]/95" />
 
               <button
                 type="button"
@@ -1107,15 +1141,15 @@ export default function App() {
                 <ChevronRight className="w-5 h-5" />
               </button>
 
-              <div className="relative z-10 max-w-[1380px] mx-auto px-6 sm:px-14 lg:px-16 w-full py-10">
+              <div className="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-14 lg:px-16 w-full py-9 sm:py-10">
                 <div className="max-w-xl relative">
-                  <div className="flex items-end gap-3 mb-1">
-                    <span className="text-xs sm:text-sm font-bold tracking-[0.18em] text-[#E8BE68] uppercase whitespace-nowrap">
+                  <div className="flex items-end gap-2 sm:gap-3 mb-1.5 min-w-0">
+                    <span className="text-[11px] sm:text-sm font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
                       {currentSlide.eyebrow}
                     </span>
                     <svg
                       viewBox="0 0 220 46"
-                      className="w-40 sm:w-52 h-auto text-[#E8BE68] opacity-95 pointer-events-none -mb-1"
+                      className="w-24 sm:w-52 h-auto text-[#E8BE68] opacity-95 pointer-events-none -mb-0.5 sm:-mb-1 shrink"
                       fill="none"
                     >
                       <path
@@ -1141,14 +1175,14 @@ export default function App() {
                     </svg>
                   </div>
 
-                  <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.05] text-white">
+                  <h1 className="text-[32px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.05] text-white">
                     {currentSlide.titleMain}
                     <span className="block text-[#E8BE68] mt-0.5">
                       {currentSlide.titleHighlight}
                     </span>
                   </h1>
 
-                  <p className="mt-3 text-lg sm:text-2xl font-bold text-white tracking-wide">
+                  <p className="mt-2.5 sm:mt-3 text-base sm:text-2xl font-bold text-white tracking-wide leading-snug">
                     {currentSlide.khmerSub}
                   </p>
 
@@ -1156,23 +1190,23 @@ export default function App() {
                     {currentSlide.tagline}
                   </p>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-3.5">
+                  <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5">
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
+                      className="group relative overflow-hidden px-5 sm:px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
                     >
-                      <Home className="w-4 h-4" />
+                      <Home className="w-4 h-4 shrink-0" />
                       <span>{t.exploreProjects}</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setVideoModalOpen(true)}
-                      className="group px-6 py-3 rounded-full bg-[#12151C]/90 hover:bg-[#1B202C] border border-[#E8BE68]/60 hover:border-[#F6D992] text-white font-semibold text-xs sm:text-sm flex items-center gap-2.5 shadow-lg transition cursor-pointer"
+                      className="group px-5 sm:px-6 py-3 rounded-full bg-[#12151C]/90 hover:bg-[#1B202C] border border-[#E8BE68]/60 hover:border-[#F6D992] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-lg transition cursor-pointer"
                     >
-                      <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
                         <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                       </span>
                       <span>{t.watchVideo}</span>
@@ -1191,7 +1225,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+              <div className="absolute bottom-3 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
                 {HERO_SLIDES.map((s, idx) => (
                   <button
                     key={s.id}
@@ -1209,56 +1243,79 @@ export default function App() {
             </section>
 
             {/* ==============================================================
-3. STATS STRIP (INFINITE SCROLLING MARQUEE)
+3. STATS STRIP (CLEAN 2-COLUMN GRID ON MOBILE, INFINITE MARQUEE ON DESKTOP)
                ============================================================== */}
-            <section className="bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-4 relative">
-              <style>{`
-                @keyframes statsMarquee {
-                  0% { transform: translateX(0%); }
-                  100% { transform: translateX(-50%); }
-                }
-                .animate-stats-marquee {
-                  display: flex;
-                  width: max-content;
-                  animation: statsMarquee 22s linear infinite;
-                }
-                .animate-stats-marquee:hover {
-                  animation-play-state: paused;
-                }
-              `}</style>
-
-              <div className="animate-stats-marquee items-center">
-                {[0, 1].map((loopIndex) => (
-                  <div
-                    key={loopIndex}
-                    className="flex items-center shrink-0 gap-10 sm:gap-16 pr-10 sm:pr-16"
-                  >
-                    {[
-                      { icon: Home, value: '500+', label: t.completedProjects },
-                      { icon: Users, value: '1,000+', label: t.happyClients },
-                      { icon: Trophy, value: '15+', label: t.yearsExperience },
-                      { icon: MapPin, value: 'Phnom Penh', label: t.phnomPenhSub }
-                    ].map((st, i) => {
-                      const StIcon = st.icon;
-                      return (
-                        <div
-                          key={`${loopIndex}-${i}`}
-                          className="flex items-center gap-3.5 border-l border-white/12 pl-8 sm:pl-12"
-                        >
-                          <div className="w-10 h-10 rounded-xl bg-[#E8BE68]/12 border border-[#E8BE68]/35 flex items-center justify-center shrink-0">
-                            <StIcon className="w-5 h-5 text-[#E8BE68]" />
-                          </div>
-                          <div className="whitespace-nowrap">
-                            <div className="text-lg sm:text-xl font-extrabold text-white leading-tight">
-                              {st.value}
-                            </div>
-                            <div className="text-[11px] text-gray-400">{st.label}</div>
-                          </div>
+            <section className="w-full bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-4 relative">
+              {/* Mobile 2-Column Statistics Grid */}
+              <div className="md:hidden max-w-[1440px] mx-auto px-4 grid grid-cols-2 gap-3">
+                {statsList.map((st, i) => {
+                  const StIcon = st.icon;
+                  return (
+                    <div
+                      key={i}
+                      className="flex items-center gap-2.5 p-3 rounded-xl bg-[#161A23] border border-white/[0.08]"
+                    >
+                      <div className="w-9 h-9 rounded-lg bg-[#E8BE68]/12 border border-[#E8BE68]/35 flex items-center justify-center shrink-0">
+                        <StIcon className="w-4 h-4 text-[#E8BE68]" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-base font-extrabold text-white leading-tight truncate">
+                          {st.value}
                         </div>
-                      );
-                    })}
-                  </div>
-                ))}
+                        <div className="text-[11px] text-gray-400 leading-tight mt-0.5">
+                          {st.label}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Infinite Scrolling Marquee (Preserved Exactly) */}
+              <div className="hidden md:block">
+                <style>{`
+                  @keyframes statsMarquee {
+                    0% { transform: translateX(0%); }
+                    100% { transform: translateX(-50%); }
+                  }
+                  .animate-stats-marquee {
+                    display: flex;
+                    width: max-content;
+                    animation: statsMarquee 22s linear infinite;
+                  }
+                  .animate-stats-marquee:hover {
+                    animation-play-state: paused;
+                  }
+                `}</style>
+
+                <div className="animate-stats-marquee items-center">
+                  {[0, 1].map((loopIndex) => (
+                    <div
+                      key={loopIndex}
+                      className="flex items-center shrink-0 gap-10 sm:gap-16 pr-10 sm:pr-16"
+                    >
+                      {statsList.map((st, i) => {
+                        const StIcon = st.icon;
+                        return (
+                          <div
+                            key={`${loopIndex}-${i}`}
+                            className="flex items-center gap-3.5 border-l border-white/12 pl-8 sm:pl-12"
+                          >
+                            <div className="w-10 h-10 rounded-xl bg-[#E8BE68]/12 border border-[#E8BE68]/35 flex items-center justify-center shrink-0">
+                              <StIcon className="w-5 h-5 text-[#E8BE68]" />
+                            </div>
+                            <div className="whitespace-nowrap">
+                              <div className="text-lg sm:text-xl font-extrabold text-white leading-tight">
+                                {st.value}
+                              </div>
+                              <div className="text-[11px] text-gray-400">{st.label}</div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
             </section>
 
@@ -1267,13 +1324,13 @@ export default function App() {
                ============================================================== */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-5 rounded-2xl bg-[#12151C] border border-[#E8BE68]/30 p-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center shadow-xl">
+                <div className="lg:col-span-5 rounded-2xl bg-[#12151C] border border-[#E8BE68]/30 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center shadow-xl">
                   <div className="sm:col-span-6 flex flex-col justify-between h-full">
                     <div>
                       <div className="flex items-start gap-2.5">
                         <span className="w-1 h-9 rounded-full bg-[#E8BE68] mt-0.5 shrink-0" />
                         <div>
-                          <h2 className="text-xl font-extrabold text-white leading-tight">
+                          <h2 className="text-lg sm:text-xl font-extrabold text-white leading-tight">
                             {t.ourServicesTitle}
                           </h2>
                           <p className="text-[11px] text-gray-400 mt-0.5">{t.ourServicesSub}</p>
@@ -1300,7 +1357,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => navigateTo('services')}
-                        className="group relative overflow-hidden px-4 py-2.5 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-bold text-xs inline-flex items-center gap-1.5 shadow-[0_4px_18px_rgba(232,190,104,0.32)] hover:shadow-[0_6px_24px_rgba(232,190,104,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#F6D992] cursor-pointer"
+                        className="group relative overflow-hidden w-full sm:w-auto justify-center px-4 py-2.5 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-bold text-xs inline-flex items-center gap-1.5 shadow-[0_4px_18px_rgba(232,190,104,0.32)] hover:shadow-[0_6px_24px_rgba(232,190,104,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#F6D992] cursor-pointer"
                       >
                         <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12" />
                         <span className="relative">{t.viewAllServices}</span>
@@ -1311,7 +1368,7 @@ export default function App() {
 
                   <div
                     onClick={() => setVideoModalOpen(true)}
-                    className="sm:col-span-6 relative h-56 sm:h-full min-h-[225px] rounded-xl overflow-hidden border border-[#E8BE68]/35 cursor-pointer group"
+                    className="sm:col-span-6 relative h-48 sm:h-full min-h-[195px] sm:min-h-[225px] rounded-xl overflow-hidden border border-[#E8BE68]/35 cursor-pointer group"
                     title="Launch Interactive 3D Villa Walkthrough"
                   >
                     <img
@@ -1322,18 +1379,18 @@ export default function App() {
                     <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition" />
 
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-14 h-14 rounded-full bg-white/85 group-hover:bg-gradient-to-br group-hover:from-[#F6D992] group-hover:to-[#C89436] border-2 border-white text-[#0B0D11] flex items-center justify-center shadow-[0_0_28px_rgba(0,0,0,0.65)] transition-all duration-300 group-hover:scale-110">
-                        <Play className="w-6 h-6 fill-current ml-0.5" />
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/85 group-hover:bg-gradient-to-br group-hover:from-[#F6D992] group-hover:to-[#C89436] border-2 border-white text-[#0B0D11] flex items-center justify-center shadow-[0_0_28px_rgba(0,0,0,0.65)] transition-all duration-300 group-hover:scale-110">
+                        <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5" />
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="lg:col-span-7 flex flex-col justify-between">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-1.5 h-6 rounded-full bg-[#E8BE68]" />
-                      <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                      <span className="w-1.5 h-6 rounded-full bg-[#E8BE68] shrink-0" />
+                      <h2 className="text-lg sm:text-2xl font-extrabold text-white truncate">
                         {t.popularProjects}
                       </h2>
                       <span className="hidden sm:inline-block w-12 h-[1.5px] bg-[#E8BE68]/65 ml-1" />
@@ -1342,7 +1399,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group text-xs font-semibold text-gray-200 hover:text-[#E8BE68] flex items-center gap-1.5 transition cursor-pointer"
+                      className="group text-xs font-semibold text-gray-200 hover:text-[#E8BE68] flex items-center gap-1.5 shrink-0 transition cursor-pointer"
                     >
                       <span>{t.viewAllProjects}</span>
                       <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center group-hover:translate-x-0.5 transition-transform shadow">
@@ -1358,7 +1415,7 @@ export default function App() {
                         onClick={() => openProjectModal(project, 'interior')}
                         className="group cursor-pointer rounded-2xl overflow-hidden bg-[#12151C] border border-[#E8BE68]/30 hover:border-[#E8BE68] transition-all duration-300 flex flex-col justify-between shadow-lg"
                       >
-                        <div className="relative h-40 overflow-hidden">
+                        <div className="relative h-44 sm:h-40 overflow-hidden">
                           <img
                             src={project.image}
                             alt={project.title}
@@ -1371,7 +1428,7 @@ export default function App() {
                           </span>
                         </div>
 
-                        <div className="p-3.5 pt-1.5 flex items-end justify-between">
+                        <div className="p-3.5 pt-2 flex items-end justify-between">
                           <div>
                             <h3 className="text-sm font-bold text-white group-hover:text-[#E8BE68] transition">
                               {project.title}
@@ -1397,24 +1454,24 @@ export default function App() {
                ============================================================== */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-7">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-5 rounded-2xl bg-[#12151C] border border-[#E8BE68]/30 p-5 flex flex-col justify-between shadow-xl">
+                <div className="lg:col-span-5 rounded-2xl bg-[#12151C] border border-[#E8BE68]/30 p-4 sm:p-5 flex flex-col justify-between shadow-xl">
                   <div className="flex items-start gap-2.5">
                     <span className="w-1 h-9 rounded-full bg-[#E8BE68] mt-0.5 shrink-0" />
                     <div>
-                      <h2 className="text-xl font-extrabold text-white leading-tight">
+                      <h2 className="text-lg sm:text-xl font-extrabold text-white leading-tight">
                         {t.whyChooseUs}
                       </h2>
                       <p className="text-xs text-gray-400 mt-0.5">{t.whyChooseUsSub}</p>
                     </div>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-4 gap-2 text-center">
+                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-2 text-center">
                     {whyChooseUsItems.map((item, idx) => {
                       const BadgeIcon = item.icon;
                       return (
                         <div
                           key={idx}
-                          className="p-2.5 rounded-xl bg-[#161A23] border border-white/[0.06] hover:border-[#E8BE68]/45 flex flex-col items-center justify-center gap-2 transition"
+                          className="p-3 sm:p-2.5 rounded-xl bg-[#161A23] border border-white/[0.06] hover:border-[#E8BE68]/45 flex flex-col items-center justify-center gap-2 transition"
                         >
                           <BadgeIcon className="w-6 h-6 text-[#E8BE68]" />
                           <div className="text-[11px] font-semibold text-gray-200 leading-tight">
@@ -1427,14 +1484,14 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 rounded-2xl bg-gradient-to-r from-[#12151C] via-[#171B24] to-[#231D14] border border-[#E8BE68]/45 p-5 relative overflow-hidden flex flex-col justify-between shadow-xl">
+                <div className="lg:col-span-7 rounded-2xl bg-gradient-to-r from-[#12151C] via-[#171B24] to-[#231D14] border border-[#E8BE68]/45 p-4 sm:p-5 relative overflow-hidden flex flex-col justify-between shadow-xl">
                   <div className="relative z-10 max-w-2xl">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-[#E8BE68]/15 border border-[#E8BE68]/45 flex items-center justify-center shrink-0">
                         <Calculator className="w-5 h-5 text-[#E8BE68]" />
                       </div>
                       <div>
-                        <h2 className="text-lg sm:text-xl font-extrabold text-white leading-tight">
+                        <h2 className="text-base sm:text-xl font-extrabold text-white leading-tight">
                           {t.calcTitle}
                         </h2>
                         <p className="text-xs text-gray-400">{t.calcSub}</p>
@@ -1491,7 +1548,7 @@ export default function App() {
                     </div>
 
                     {quickEstimateAmount !== null && (
-                      <div className="mt-3 px-3.5 py-2 rounded-lg bg-black/75 border border-[#E8BE68]/50 flex flex-wrap items-center justify-between gap-2">
+                      <div className="mt-3 px-3.5 py-2.5 rounded-lg bg-black/75 border border-[#E8BE68]/50 flex flex-wrap items-center justify-between gap-2">
                         <div className="text-xs text-gray-200">
                           Estimated Cost ({quickHouseType || 'Custom Villa'} •{' '}
                           {quickSize || '200 sqm'} • {quickLocation}):{' '}
@@ -1539,13 +1596,13 @@ export default function App() {
             MULTI-PAGE VIEWS
            ================================================================== */}
         {activeRoute === 'projects' && (
-          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
               <div>
                 <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
                   ARCHITECTURAL PORTFOLIO • MYSQL LIVE CATALOG
                 </div>
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
                   COMPLETED AND TURNKEY VILLA PROJECTS
                 </h1>
               </div>
@@ -1557,7 +1614,7 @@ export default function App() {
                       key={cat}
                       type="button"
                       onClick={() => setProjectFilter(cat)}
-                      className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
+                      className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
                         projectFilter === cat
                           ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold shadow'
                           : 'bg-[#131824] text-gray-300 border border-white/10 hover:border-[#E5B95C]/50'
@@ -1570,7 +1627,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
               {projects
                 .filter((p) => projectFilter === 'All' || p.tag === projectFilter)
                 .map((project) => (
@@ -1580,7 +1637,7 @@ export default function App() {
                   >
                     <div
                       onClick={() => openProjectModal(project, 'interior')}
-                      className="relative h-56 overflow-hidden cursor-pointer"
+                      className="relative h-52 sm:h-56 overflow-hidden cursor-pointer"
                     >
                       <img
                         src={project.image}
@@ -1595,11 +1652,13 @@ export default function App() {
                       </span>
                     </div>
 
-                    <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                       <div>
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-xl font-bold text-white">{project.title}</h3>
-                          <span className="text-xl font-extrabold text-[#E5B95C]">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-lg sm:text-xl font-bold text-white">
+                            {project.title}
+                          </h3>
+                          <span className="text-lg sm:text-xl font-extrabold text-[#E5B95C]">
                             {project.priceFormatted}
                           </span>
                         </div>
@@ -1613,7 +1672,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => openProjectModal(project, 'interior')}
-                          className="px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white transition flex items-center gap-1.5 cursor-pointer"
+                          className="px-3.5 sm:px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white transition flex items-center gap-1.5 cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5 text-[#E5B95C]" />
                           <span>Interior & 3D</span>
@@ -1628,7 +1687,7 @@ export default function App() {
                             });
                             setQuoteModalOpen(true);
                           }}
-                          className="px-4 py-2 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black text-xs font-bold flex items-center gap-1.5 transition shadow cursor-pointer"
+                          className="px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black text-xs font-bold flex items-center gap-1.5 transition shadow cursor-pointer"
                         >
                           <span>Order Build</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -1642,14 +1701,14 @@ export default function App() {
         )}
 
         {activeRoute === 'walkthrough' && (
-          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 sm:mb-6">
               <div>
                 <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-[#E5B95C] uppercase">
                   <Box className="w-4 h-4" />
                   <span>THREE.JS WEBGL ARCHITECTURAL VISUALIZER</span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+                <h1 className="text-xl sm:text-3xl font-extrabold text-white mt-1">
                   Interactive 3D Luxury Villa Walkthrough
                 </h1>
               </div>
@@ -1660,7 +1719,7 @@ export default function App() {
                     key={p.id}
                     type="button"
                     onClick={() => setSelectedProject(p)}
-                    className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                    className={`px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
                       (selectedProject?.id || 1) === p.id
                         ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black border-[#E5B95C] font-bold shadow'
                         : 'bg-[#121722] text-gray-300 border-white/10 hover:border-[#E5B95C]/50'
@@ -1673,7 +1732,7 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-9 h-[480px] sm:h-[560px] rounded-2xl overflow-hidden border border-[#E5B95C]/40 shadow-2xl">
+              <div className="lg:col-span-9 h-[360px] sm:h-[560px] rounded-2xl overflow-hidden border border-[#E5B95C]/40 shadow-2xl">
                 <ThreeHouseViewer compact={false} />
               </div>
 
@@ -1733,28 +1792,30 @@ export default function App() {
         )}
 
         {activeRoute === 'calculator' && (
-          <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="text-center max-w-2xl mx-auto mb-10">
+          <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
               <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
                 INSTANT ESTIMATION ENGINE
               </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
                 {t.calcTitle}
               </h1>
-              <p className="text-sm text-gray-400 mt-2">
+              <p className="text-xs sm:text-sm text-gray-400 mt-2">
                 គណនាតម្លៃសាងសង់ផ្ទះបឋមភ្លាមៗ ដោយផ្អែកលើទំហំផ្ទៃក្រឡា ចំនួនជាន់ និងកម្រិតសម្ភារៈសំណង់។
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-7 rounded-2xl bg-[#121722] border border-white/10 p-6 sm:p-8 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+              <div className="lg:col-span-7 rounded-2xl bg-[#121722] border border-white/10 p-5 sm:p-8 space-y-6">
                 <div>
-                  <div className="flex justify-between text-sm font-semibold mb-2">
+                  <div className="flex justify-between text-xs sm:text-sm font-semibold mb-2">
                     <span className="text-gray-300 flex items-center gap-2">
                       <Sliders className="w-4 h-4 text-[#E5B95C]" />
                       Total Construction Area (ទំហំផ្ទៃសាងសង់)
                     </span>
-                    <span className="text-[#E5B95C] font-extrabold text-lg">{calcArea} m²</span>
+                    <span className="text-[#E5B95C] font-extrabold text-base sm:text-lg">
+                      {calcArea} m²
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -1776,13 +1837,13 @@ export default function App() {
                   <label className="block text-sm font-semibold text-gray-300 mb-2.5">
                     Number of Floors (ចំនួនជាន់)
                   </label>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     {[1, 2, 3].map((fl) => (
                       <button
                         key={fl}
                         type="button"
                         onClick={() => setCalcFloors(fl)}
-                        className={`py-3 rounded-xl border text-sm font-bold transition cursor-pointer ${
+                        className={`py-2.5 sm:py-3 px-2 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer ${
                           calcFloors === fl
                             ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black border-[#E5B95C] shadow'
                             : 'bg-[#0D111A] text-gray-300 border-white/10 hover:border-[#E5B95C]/50'
@@ -1820,7 +1881,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-2">
+                <div className="flex items-center justify-between gap-4 pt-2">
                   <div>
                     <div className="text-sm font-semibold text-white">
                       Include Private Infinity Swimming Pool
@@ -1832,7 +1893,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setCalcIncludePool(!calcIncludePool)}
-                    className={`w-12 h-6 rounded-full transition p-1 cursor-pointer ${
+                    className={`w-12 h-6 rounded-full transition p-1 shrink-0 cursor-pointer ${
                       calcIncludePool ? 'bg-[#E5B95C]' : 'bg-gray-700'
                     }`}
                   >
@@ -1845,12 +1906,12 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl bg-gradient-to-b from-[#171D2B] to-[#10141E] border border-[#E5B95C]/40 p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
+              <div className="lg:col-span-5 rounded-2xl bg-gradient-to-b from-[#171D2B] to-[#10141E] border border-[#E5B95C]/40 p-5 sm:p-8 flex flex-col justify-between shadow-2xl">
                 <div>
                   <div className="text-xs font-bold tracking-widest text-[#E5B95C] uppercase">
                     ESTIMATED TURNKEY BUDGET
                   </div>
-                  <div className="text-4xl sm:text-5xl font-extrabold text-white mt-2">
+                  <div className="text-3xl sm:text-5xl font-extrabold text-white mt-2">
                     ${estimatedTotal.toLocaleString()}
                   </div>
                   <p className="text-xs text-gray-400 mt-1">
@@ -1858,23 +1919,27 @@ export default function App() {
                   </p>
 
                   <div className="mt-6 space-y-3 text-xs border-t border-white/10 pt-4">
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-2">
                       <span className="text-gray-400">
                         Base Build ({calcArea} m² × ${tierRates[calcTier].rate})
                       </span>
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-white shrink-0">
                         ${baseConstructionCost.toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-2">
                       <span className="text-gray-400">
                         3D Architectural & Structural Blueprint
                       </span>
-                      <span className="font-semibold text-white">${design3DFee.toLocaleString()}</span>
+                      <span className="font-semibold text-white shrink-0">
+                        ${design3DFee.toLocaleString()}
+                      </span>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-2">
                       <span className="text-gray-400">Swimming Pool & Courtyard</span>
-                      <span className="font-semibold text-white">${poolCost.toLocaleString()}</span>
+                      <span className="font-semibold text-white shrink-0">
+                        ${poolCost.toLocaleString()}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1883,14 +1948,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleSaveEstimateToQuote}
-                    className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition cursor-pointer"
+                    className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition cursor-pointer"
                   >
                     <span>
                       {calcSavedToast
                         ? 'Preparing Official Quote...'
                         : 'Lock In Estimate & Request Quote'}
                     </span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 shrink-0" />
                   </button>
                 </div>
               </div>
@@ -1899,12 +1964,12 @@ export default function App() {
         )}
 
         {activeRoute === 'blog' && (
-          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="mb-8">
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <div className="mb-6 sm:mb-8">
               <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
                 ARCHITECTURE & CONSTRUCTION INSIGHTS
               </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
                 Skyworld Cambodia Journal & Guides
               </h1>
             </div>
@@ -1916,7 +1981,7 @@ export default function App() {
                   className="rounded-2xl overflow-hidden bg-[#121722] border border-white/10 hover:border-[#E5B95C]/50 transition flex flex-col justify-between shadow-xl"
                 >
                   <div>
-                    <div className="relative h-52 overflow-hidden">
+                    <div className="relative h-48 sm:h-52 overflow-hidden">
                       <img
                         src={post.image}
                         alt={post.title}
@@ -1953,20 +2018,20 @@ export default function App() {
         )}
 
         {(activeRoute === 'services' || activeRoute === 'about' || activeRoute === 'contact') && (
-          <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+          <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-12">
             {/* ផ្នែកទី ១៖ កាតសេវាកម្មទាំង ៥ មានរូបភាព + ទម្រង់ Schedule Free Consultation */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
               <div className="lg:col-span-8 space-y-6">
                 <div>
                   <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
                     SKYWORLD CAMBODIA • BUILD YOUR DREAM
                   </div>
-                  <h1 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
+                  <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
                     {activeRoute === 'services' && 'Professional End-to-End Construction Services'}
                     {activeRoute === 'about' && ' Building Cambodia’s Skyline  Homes'}
                     {activeRoute === 'contact' && 'Visit Our Phnom Penh Design & Engineering Studio'}
                   </h1>
-                  <p className="text-sm text-gray-300 leading-relaxed mt-3">
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed mt-3">
                     សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក — We unite Khmer architectural heritage with
                     modern structural engineering, interactive 3D BIM visualization, and transparent
                     turnkey pricing across Phnom Penh, Siem Reap, and Sihanoukville.
@@ -1987,7 +2052,7 @@ export default function App() {
                   ].map((srv, idx) => (
                     <div
                       key={idx}
-                      className="group relative rounded-2xl overflow-hidden bg-[#121722] border border-[#E5B95C]/30 hover:border-[#E5B95C] transition h-48 shadow-xl"
+                      className="group relative rounded-2xl overflow-hidden bg-[#121722] border border-[#E5B95C]/30 hover:border-[#E5B95C] transition h-44 sm:h-48 shadow-xl"
                     >
                       <img
                         src={srv.img}
@@ -2033,7 +2098,7 @@ export default function App() {
                   ].map((srv, idx) => (
                     <div
                       key={idx}
-                      className="group relative rounded-2xl overflow-hidden bg-[#121722] border border-[#E5B95C]/30 hover:border-[#E5B95C] transition h-48 shadow-xl"
+                      className="group relative rounded-2xl overflow-hidden bg-[#121722] border border-[#E5B95C]/30 hover:border-[#E5B95C] transition h-44 sm:h-48 shadow-xl"
                     >
                       <img
                         src={srv.img}
@@ -2063,7 +2128,7 @@ export default function App() {
               </div>
 
               {/* ទម្រង់ Schedule Free Consultation ខាងស្តាំ */}
-              <div className="lg:col-span-4 rounded-2xl bg-[#121722] border border-[#E5B95C]/35 p-6 sm:p-7 shadow-2xl">
+              <div className="lg:col-span-4 rounded-2xl bg-[#121722] border border-[#E5B95C]/35 p-5 sm:p-7 shadow-2xl">
                 <h2 className="text-xl font-bold text-white">Schedule Free Consultation</h2>
                 <p className="text-xs text-gray-400 mt-1">
                   Submit your project details directly to our engineering team.
@@ -2133,15 +2198,15 @@ export default function App() {
             </div>
 
             {/* ផ្នែកទី ២៖ រូបភាពក្រុមការងារសាងសង់នៅការដ្ឋានផ្ទាល់ */}
-            <div className="rounded-2xl bg-[#121722] border border-[#E5B95C]/30 p-6 sm:p-8 shadow-2xl">
+            <div className="rounded-2xl bg-[#121722] border border-[#E5B95C]/30 p-5 sm:p-8 shadow-2xl">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <div className="lg:col-span-5 space-y-3">
                   <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
                     SKYWORLD CAMBODIA • MEET THE TEAM
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                  <h2 className="text-xl sm:text-3xl font-extrabold text-white leading-tight">
                     Our Dedicated On-Site Construction Team
-                    <span className="block text-lg sm:text-xl text-[#E5B95C] mt-1">
+                    <span className="block text-base sm:text-xl text-[#E5B95C] mt-1">
                       (ក្រុមការងារសាងសង់ដ៏ជំនាញនៅការដ្ឋានផ្ទាល់)
                     </span>
                   </h2>
@@ -2157,7 +2222,7 @@ export default function App() {
                       alt="ក្រុមការងារការដ្ឋានសកម្មរបស់យើង"
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-64 sm:h-80 object-cover object-center"
+                      className="w-full h-56 sm:h-80 object-cover object-center"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-4 py-3 text-center">
                       <span className="text-xs sm:text-sm font-bold text-white">
@@ -2174,13 +2239,13 @@ export default function App() {
       </main>
 
       {/* ====================================================================
-6. FOOTER
+6. FOOTER (MOBILE SAFE-AREA & RESPONSIVE STACKING)
          ==================================================================== */}
-      <footer className="bg-[#0B0D11] border-t border-[#E8BE68]/40">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+      <footer className="w-full bg-[#0B0D11] border-t border-[#E8BE68]/40 pb-[env(safe-area-inset-bottom)]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-4 flex flex-col lg:flex-row items-center justify-between gap-4 text-center lg:text-left">
           <BrandLogo size="sm" />
 
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs text-gray-200">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-4 text-xs text-gray-200">
             {[
               { id: 'home', label: t.home },
               { id: 'projects', label: t.projects },
@@ -2202,20 +2267,20 @@ export default function App() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 text-xs text-gray-200">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2.5 sm:gap-5 text-xs text-gray-200">
             <a href="tel:+85512345678" className="flex items-center gap-1.5 hover:text-[#E8BE68]">
-              <Phone className="w-3.5 h-3.5 text-[#E8BE68]" />
+              <Phone className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
               <span>+855 12 345 678</span>
             </a>
             <a
               href="mailto:info@skyworld.com"
               className="flex items-center gap-1.5 hover:text-[#E8BE68]"
             >
-              <Mail className="w-3.5 h-3.5 text-[#E8BE68]" />
+              <Mail className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
               <span>info@skyworld.com</span>
             </a>
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#E8BE68]" />
+              <MapPin className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
               <span>Phnom Penh, Cambodia</span>
             </span>
 
@@ -2234,7 +2299,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="border-t border-white/[0.06] py-2 text-center text-[11px] text-gray-400">
+        <div className="border-t border-white/[0.06] py-2.5 px-4 text-center text-[11px] text-gray-400">
           © 2025 Skyworld Cambodia. All Rights Reserved.
         </div>
       </footer>
@@ -2243,14 +2308,14 @@ export default function App() {
           MODAL 1: PROJECT DETAILS, INTERIOR GALLERY & 3D PREVIEW
          ==================================================================== */}
       {selectedProject && activeRoute !== 'walkthrough' && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#121722] border border-[#E5B95C]/40 rounded-2xl max-w-5xl w-full overflow-hidden shadow-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/10">
-              <div>
-                <span className="text-xs font-bold text-[#E5B95C] uppercase">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-[#121722] border border-[#E5B95C]/40 rounded-2xl max-w-5xl w-full max-h-[90dvh] overflow-y-auto shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/10">
+              <div className="min-w-0">
+                <span className="text-[11px] sm:text-xs font-bold text-[#E5B95C] uppercase">
                   {selectedProject.tag} • {selectedProject.location}
                 </span>
-                <h3 className="text-xl font-extrabold text-white">
+                <h3 className="text-lg sm:text-xl font-extrabold text-white truncate">
                   {selectedProject.title} ({selectedProject.khTitle})
                 </h3>
               </div>
@@ -2260,7 +2325,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setModalTab('interior')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                    className={`px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition cursor-pointer ${
                       modalTab === 'interior'
                         ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black'
                         : 'text-gray-300 hover:text-white'
@@ -2271,7 +2336,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setModalTab('3d')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                    className={`px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition cursor-pointer ${
                       modalTab === '3d'
                         ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black'
                         : 'text-gray-300 hover:text-white'
@@ -2294,8 +2359,8 @@ export default function App() {
             <div className="grid grid-cols-1 md:grid-cols-12">
               <div className="md:col-span-7 bg-[#0B0F17] flex flex-col justify-between">
                 {modalTab === 'interior' && selectedProject.interiorGallery?.length > 0 ? (
-                  <div className="p-4 space-y-3">
-                    <div className="relative h-64 sm:h-72 rounded-xl overflow-hidden border border-white/10">
+                  <div className="p-3.5 sm:p-4 space-y-3">
+                    <div className="relative h-56 sm:h-72 rounded-xl overflow-hidden border border-white/10">
                       <img
                         src={selectedProject.interiorGallery[activeInteriorIdx]?.url}
                         alt={selectedProject.interiorGallery[activeInteriorIdx]?.room}
@@ -2312,7 +2377,7 @@ export default function App() {
                           key={idx}
                           type="button"
                           onClick={() => setActiveInteriorIdx(idx)}
-                          className={`group relative h-16 rounded-lg overflow-hidden border-2 transition cursor-pointer ${
+                          className={`group relative h-14 sm:h-16 rounded-lg overflow-hidden border-2 transition cursor-pointer ${
                             activeInteriorIdx === idx
                               ? 'border-[#E5B95C] scale-[1.02]'
                               : 'border-transparent opacity-65 hover:opacity-100'
@@ -2331,15 +2396,15 @@ export default function App() {
                     </div>
                   </div>
                 ) : (
-                  <div className="h-80 md:h-[410px]">
+                  <div className="h-72 sm:h-80 md:h-[410px]">
                     <ThreeHouseViewer compact={false} />
                   </div>
                 )}
               </div>
 
-              <div className="md:col-span-5 p-6 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/10">
+              <div className="md:col-span-5 p-4 sm:p-6 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/10">
                 <div>
-                  <div className="flex items-baseline justify-between">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-2xl font-extrabold text-[#E5B95C]">
                       {selectedProject.priceFormatted}
                     </span>
@@ -2397,19 +2462,21 @@ export default function App() {
           MODAL 2: GET A QUOTE
          ==================================================================== */}
       {quoteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#121722] border border-[#E5B95C]/40 rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl">
-            <div className="flex items-center justify-between mb-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-[#121722] border border-[#E5B95C]/40 rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <div>
-                <div className="text-xs font-bold text-[#E5B95C] uppercase tracking-wider">
+                <div className="text-[11px] sm:text-xs font-bold text-[#E5B95C] uppercase tracking-wider">
                   FREE ARCHITECTURAL CONSULTATION
                 </div>
-                <h3 className="text-xl font-extrabold text-white">Request a Construction Quote</h3>
+                <h3 className="text-lg sm:text-xl font-extrabold text-white">
+                  Request a Construction Quote
+                </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setQuoteModalOpen(false)}
-                className="p-2 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white cursor-pointer"
+                className="p-2 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white shrink-0 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2513,24 +2580,26 @@ export default function App() {
           MODAL 3: INTERACTIVE 3D WALKTHROUGH
          ==================================================================== */}
       {videoModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
           <div className="bg-[#121722] border border-[#E5B95C]/40 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
-              <span className="text-sm font-bold text-[#E5B95C] flex items-center gap-2">
-                <Sparkles className="w-4 h-4" />
-                Skyworld Cambodia — Interactive 3D Villa & Interior Walkthrough
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-white/10">
+              <span className="text-xs sm:text-sm font-bold text-[#E5B95C] flex items-center gap-2 truncate">
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span className="truncate">
+                  Skyworld Cambodia — Interactive 3D Villa & Interior Walkthrough
+                </span>
               </span>
               <button
                 type="button"
                 onClick={() => setVideoModalOpen(false)}
-                className="p-1.5 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white shrink-0 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="h-[400px] sm:h-[460px] relative">
+            <div className="h-[340px] sm:h-[460px] relative">
               <ThreeHouseViewer compact={false} />
-              <div className="absolute top-4 left-4 px-3 py-1.5 rounded-lg bg-black/75 border border-white/15 text-xs text-white">
+              <div className="absolute top-3 left-3 right-3 sm:right-auto px-3 py-1.5 rounded-lg bg-black/75 border border-white/15 text-[11px] sm:text-xs text-white">
                 Three.js Live 3D Model • Drag 360° or Switch Camera Angles
               </div>
             </div>
@@ -2542,16 +2611,16 @@ export default function App() {
           MODAL 4: FULL-STACK ARCHITECTURE INSPECTOR
          ==================================================================== */}
       {dbInspectorOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0F141F] border border-[#E5B95C]/40 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-              <div className="flex items-center gap-2.5">
-                <Server className="w-5 h-5 text-[#E5B95C]" />
-                <div>
-                  <h3 className="text-base font-bold text-white">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-[#0F141F] border border-[#E5B95C]/40 rounded-2xl max-w-4xl w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-4 border-b border-white/10">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Server className="w-5 h-5 text-[#E5B95C] shrink-0" />
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-white truncate">
                     Full-Stack System Architecture (React + Three.js + APL/DOS)
                   </h3>
-                  <p className="text-[11px] text-gray-400">
+                  <p className="text-[11px] text-gray-400 truncate">
                     Live Database Records & Backend Schema Blueprint
                   </p>
                 </div>
@@ -2559,17 +2628,17 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setDbInspectorOpen(false)}
-                className="p-2 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white cursor-pointer"
+                className="p-2 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white shrink-0 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-6 text-xs">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-6 text-xs">
               <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="font-bold text-[#E5B95C] uppercase tracking-wider flex items-center gap-1.5">
-                    <Database className="w-4 h-4" />
+                    <Database className="w-4 h-4 shrink-0" />
                     MySQL Table: `skyworld_db.quotes` ({mysqlQuotes.length} rows)
                   </span>
                   <span className="text-gray-400">Updated live when you submit a quote</span>
