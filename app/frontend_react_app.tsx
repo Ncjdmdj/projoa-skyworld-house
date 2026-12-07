@@ -857,6 +857,13 @@ export default function App() {
     setHeroSlideIdx((prev) => (prev === HERO_SLIDES.length - 1 ? 0 : prev + 1));
   };
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHeroSlideIdx((prev) => (prev === HERO_SLIDES.length - 1 ? 0 : prev + 1));
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
   const currentSlide = HERO_SLIDES[heroSlideIdx] || HERO_SLIDES[0];
 
   const navItems = [
@@ -1183,32 +1190,35 @@ export default function App() {
         {activeRoute === 'home' && (
           <>
             {/* ==============================================================
-                2. FULL-BLEED HERO BANNER (RESPONSIVE FOR PHONE & DESKTOP)
+                2. FULL-BLEED HERO BANNER (PHONE & DESKTOP MATCHING)
                ============================================================== */}
-            <section className="relative w-full min-h-[450px] sm:min-h-[490px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45">
+            <section className="relative w-full min-h-[460px] sm:min-h-[500px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45">
               <img
                 src={currentSlide.image}
                 alt={currentSlide.titleMain}
                 decoding="async"
-                className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 will-change-transform"
+                className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700"
               />
 
+              {/* Desktop Left-to-Right Dark Gradient */}
               <div
                 className="hidden md:block absolute inset-y-0 left-0 w-[68%] lg:w-[64%] pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(90deg, #0B0D11 0%, rgba(11,13,17,0.97) 48%, rgba(11,13,17,0.75) 74%, rgba(11,13,17,0) 100%)'
+                    'linear-gradient(90deg, #0B0D11 0%, rgba(11,13,17,0.96) 48%, rgba(11,13,17,0.72) 74%, rgba(11,13,17,0) 100%)'
                 }}
               />
-
               <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0B0D11] via-transparent to-[#0B0D11]/25 pointer-events-none" />
-              <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#0B0D11]/75 via-[#0B0D11]/65 to-[#0B0D11]" />
 
+              {/* Mobile Dark Overlay */}
+              <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#0B0D11]/75 via-[#0B0D11]/65 to-[#0B0D11]/90" />
+
+              {/* Left / Right Slide Arrows (Visible on Both Mobile & Desktop) */}
               <button
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous Slide"
-                className="flex absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
+                className="flex absolute left-2 sm:left-4 lg:left-6 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -1217,15 +1227,16 @@ export default function App() {
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next Slide"
-                className="flex absolute right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
+                className="flex absolute right-2 sm:right-4 lg:right-6 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
-              <div className="relative z-10 max-w-[1380px] mx-auto px-11 sm:px-14 lg:px-16 w-full py-9 sm:py-10">
+              {/* Hero Content */}
+              <div className="relative z-10 max-w-[1380px] mx-auto px-11 sm:px-14 lg:px-16 w-full py-10">
                 <div className="max-w-xl relative">
                   <div className="flex items-end gap-2 sm:gap-3 mb-1.5 min-w-0">
-                    <span className="text-[11px] sm:text-sm font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
+                    <span className="text-[11px] sm:text-sm font-bold tracking-[0.12em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
                       {currentSlide.eyebrow}
                     </span>
                     <svg
@@ -1256,7 +1267,7 @@ export default function App() {
                     </svg>
                   </div>
 
-                  <h1 className="text-[30px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.05] text-white">
+                  <h1 className="text-[32px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.05] text-white">
                     {currentSlide.titleMain}
                     <span className="block text-[#E8BE68] mt-0.5">
                       {currentSlide.titleHighlight}
@@ -1271,11 +1282,12 @@ export default function App() {
                     {currentSlide.tagline}
                   </p>
 
-                  <div className="mt-5 sm:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5">
+                  {/* 2 Side-by-Side Action Buttons on Both Phone & Desktop */}
+                  <div className="mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5">
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-3.5 sm:px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
+                      className="group relative overflow-hidden px-3 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
                     >
                       <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       <span className="truncate">{t.exploreProjects}</span>
@@ -1285,7 +1297,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setVideoModalOpen(true)}
-                      className="group px-3.5 sm:px-6 py-3 rounded-full bg-[#12151C]/90 hover:bg-[#1B202C] border border-[#E8BE68]/60 hover:border-[#F6D992] text-white font-semibold text-[11px] sm:text-sm flex items-center justify-center gap-2 sm:gap-2.5 shadow-lg transition cursor-pointer"
+                      className="group px-3 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#12151C]/90 hover:bg-[#1B202C] border border-[#E8BE68]/60 hover:border-[#F6D992] text-white font-semibold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2.5 shadow-lg transition cursor-pointer"
                     >
                       <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
                         <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
@@ -1295,6 +1307,7 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* Desktop Handwritten Tagline */}
                 <div className="hidden md:block absolute top-10 right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
                   <div className="font-serif italic text-2xl lg:text-3xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                     Your Dream Home
@@ -1306,7 +1319,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="absolute bottom-3 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+              {/* Slide Pagination Dots */}
+              <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
                 {HERO_SLIDES.map((s, idx) => (
                   <button
                     key={s.id}
@@ -1324,77 +1338,51 @@ export default function App() {
             </section>
 
             {/* ==============================================================
-                3. STATS STRIP (2-COLUMN GRID ON MOBILE, MARQUEE ON DESKTOP)
+                3. STATS STRIP (CONTINUOUS MARQUEE ON BOTH PHONE & DESKTOP)
                ============================================================== */}
-            <section className="w-full bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-4 relative">
-              <div className="md:hidden max-w-[1440px] mx-auto px-4 grid grid-cols-2 gap-2.5">
-                {statsList.map((st, i) => {
-                  const StIcon = st.icon;
-                  return (
-                    <div
-                      key={i}
-                      className="flex items-center gap-2.5 p-3 rounded-xl bg-[#161A23] border border-white/[0.08]"
-                    >
-                      <div className="w-9 h-9 rounded-lg bg-[#E8BE68]/12 border border-[#E8BE68]/35 flex items-center justify-center shrink-0">
-                        <StIcon className="w-4 h-4 text-[#E8BE68]" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-base font-extrabold text-white leading-tight truncate">
-                          {st.value}
-                        </div>
-                        <div className="text-[11px] text-gray-400 leading-tight mt-0.5">
-                          {st.label}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+            <section className="w-full bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-3.5 sm:py-4 relative">
+              <style>{`
+                @keyframes statsMarquee {
+                  0% { transform: translateX(0%); }
+                  100% { transform: translateX(-50%); }
+                }
+                .animate-stats-marquee {
+                  display: flex;
+                  width: max-content;
+                  animation: statsMarquee 20s linear infinite;
+                }
+                .animate-stats-marquee:hover {
+                  animation-play-state: paused;
+                }
+              `}</style>
 
-              <div className="hidden md:block">
-                <style>{`
-                  @keyframes statsMarquee {
-                    0% { transform: translateX(0%); }
-                    100% { transform: translateX(-50%); }
-                  }
-                  .animate-stats-marquee {
-                    display: flex;
-                    width: max-content;
-                    animation: statsMarquee 22s linear infinite;
-                  }
-                  .animate-stats-marquee:hover {
-                    animation-play-state: paused;
-                  }
-                `}</style>
-
-                <div className="animate-stats-marquee items-center">
-                  {[0, 1].map((loopIndex) => (
-                    <div
-                      key={loopIndex}
-                      className="flex items-center shrink-0 gap-10 sm:gap-16 pr-10 sm:pr-16"
-                    >
-                      {statsList.map((st, i) => {
-                        const StIcon = st.icon;
-                        return (
-                          <div
-                            key={`${loopIndex}-${i}`}
-                            className="flex items-center gap-3.5 border-l border-white/12 pl-8 sm:pl-12"
-                          >
-                            <div className="w-10 h-10 rounded-xl bg-[#E8BE68]/12 border border-[#E8BE68]/35 flex items-center justify-center shrink-0">
-                              <StIcon className="w-5 h-5 text-[#E8BE68]" />
-                            </div>
-                            <div className="whitespace-nowrap">
-                              <div className="text-lg sm:text-xl font-extrabold text-white leading-tight">
-                                {st.value}
-                              </div>
-                              <div className="text-[11px] text-gray-400">{st.label}</div>
-                            </div>
+              <div className="animate-stats-marquee items-center">
+                {[0, 1].map((loopIndex) => (
+                  <div
+                    key={loopIndex}
+                    className="flex items-center shrink-0 gap-8 sm:gap-16 pr-8 sm:pr-16"
+                  >
+                    {statsList.map((st, i) => {
+                      const StIcon = st.icon;
+                      return (
+                        <div
+                          key={`${loopIndex}-${i}`}
+                          className="flex items-center gap-3 sm:gap-3.5 border-l border-white/12 pl-6 sm:pl-12"
+                        >
+                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#E8BE68]/12 border border-[#E8BE68]/35 flex items-center justify-center shrink-0">
+                            <StIcon className="w-4 h-4 sm:w-5 sm:h-5 text-[#E8BE68]" />
                           </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
+                          <div className="whitespace-nowrap">
+                            <div className="text-base sm:text-xl font-extrabold text-white leading-tight">
+                              {st.value}
+                            </div>
+                            <div className="text-[11px] text-gray-400">{st.label}</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             </section>
 
