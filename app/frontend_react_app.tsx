@@ -1227,11 +1227,24 @@ export default function App() {
               />
 
               {/* Subtle Drifting Cloud/Mist Texture Layer for Both Phone & Desktop */}
-              <div
-                className="absolute inset-0 opacity-40 mix-blend-screen pointer-events-none"
+              <style>{`
+                @keyframes cloudFloatSlow {
+                  0% { transform: translate3d(-4%, 0, 0) scale(1.05); }
+                  50% { transform: translate3d(4%, -1.5%, 0) scale(1.08); }
+                  100% { transform: translate3d(-4%, 0, 0) scale(1.05); }
+                }
+                .animate-hero-clouds {
+                  animation: cloudFloatSlow 18s ease-in-out infinite;
+                }
+              `}</style>
+              <img
+                src="https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1600&q=80"
+                alt="Dramatic Sky Clouds"
+                aria-hidden="true"
+                className="animate-hero-clouds absolute inset-x-0 top-0 h-[62%] w-full object-cover object-top opacity-45 mix-blend-screen pointer-events-none select-none"
                 style={{
-                  backgroundImage:
-                    'radial-gradient(ellipse at 20% 20%, rgba(255,255,255,0.16) 0%, transparent 55%), radial-gradient(ellipse at 75% 28%, rgba(232,190,104,0.18) 0%, transparent 50%), radial-gradient(ellipse at 45% 82%, rgba(255,255,255,0.1) 0%, transparent 60%)'
+                  maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, transparent 100%)'
                 }}
               />
 
@@ -1304,7 +1317,7 @@ export default function App() {
                     </span>
                   </h1>
 
-                  <p className="mt-3 text-[15px] sm:text-2xl font-bold text-white/95 tracking-wide leading-relaxed">
+                  <p className="mt-3 text-[15px] sm:text-2xl font-bold text-white/95 tracking-wide leading-[1.75] py-0.5">
                     {currentSlide.khmerSub}
                   </p>
 
@@ -1319,26 +1332,26 @@ export default function App() {
                   </div>
 
                   {/* 2 Sleek Action Buttons on Both Phone & Desktop */}
-                  <div className="mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5">
+                  <div className="mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3.5">
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-3.5 sm:px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-[0_6px_22px_rgba(232,190,104,0.35)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+                      className="group relative overflow-hidden px-2.5 sm:px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[10.5px] sm:text-sm flex items-center justify-center gap-1 sm:gap-2 shadow-[0_6px_22px_rgba(232,190,104,0.35)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
                     >
                       <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                      <span className="truncate">{t.exploreProjects}</span>
-                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform shrink-0" />
+                      <span className="whitespace-nowrap">{t.exploreProjects}</span>
+                      <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setVideoModalOpen(true)}
-                      className="group px-3.5 sm:px-6 py-3 rounded-full bg-[#12151C]/85 backdrop-blur-md hover:bg-[#1B202C] border border-[#E8BE68]/55 hover:border-[#F6D992] text-white font-semibold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2.5 shadow-lg active:scale-[0.98] transition cursor-pointer"
+                      className="group px-2.5 sm:px-6 py-3 rounded-full bg-[#12151C]/85 backdrop-blur-md hover:bg-[#1B202C] border border-[#E8BE68]/55 hover:border-[#F6D992] text-white font-semibold text-[10.5px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2.5 shadow-lg active:scale-[0.98] transition cursor-pointer"
                     >
                       <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
                         <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                       </span>
-                      <span className="truncate">{t.watchVideo}</span>
+                      <span className="whitespace-nowrap">{t.watchVideo}</span>
                     </button>
                   </div>
                 </div>
