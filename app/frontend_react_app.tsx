@@ -1340,16 +1340,23 @@ export default function App() {
             {/* ==============================================================
                 3. STATS STRIP (CONTINUOUS MARQUEE ON BOTH PHONE & DESKTOP)
                ============================================================== */}
-            <section className="w-full bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-3.5 sm:py-4 relative">
+            <section className="w-full max-w-[100vw] bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-3.5 sm:py-4 relative">
               <style>{`
                 @keyframes statsMarquee {
-                  0% { transform: translateX(0%); }
-                  100% { transform: translateX(-50%); }
+                  0% { transform: translate3d(0%, 0, 0); }
+                  100% { transform: translate3d(-50%, 0, 0); }
                 }
                 .animate-stats-marquee {
                   display: flex;
+                  flex-wrap: nowrap;
                   width: max-content;
-                  animation: statsMarquee 20s linear infinite;
+                  will-change: transform;
+                  animation: statsMarquee 16s linear infinite;
+                }
+                @media (min-width: 768px) {
+                  .animate-stats-marquee {
+                    animation-duration: 22s;
+                  }
                 }
                 .animate-stats-marquee:hover {
                   animation-play-state: paused;
@@ -1360,14 +1367,14 @@ export default function App() {
                 {[0, 1].map((loopIndex) => (
                   <div
                     key={loopIndex}
-                    className="flex items-center shrink-0 gap-8 sm:gap-16 pr-8 sm:pr-16"
+                    className="flex flex-nowrap items-center shrink-0 gap-6 sm:gap-16 pr-6 sm:pr-16"
                   >
                     {statsList.map((st, i) => {
                       const StIcon = st.icon;
                       return (
                         <div
                           key={`${loopIndex}-${i}`}
-                          className="flex items-center gap-3 sm:gap-3.5 border-l border-white/12 pl-6 sm:pl-12"
+                          className="flex items-center gap-3 sm:gap-3.5 shrink-0 border-l border-white/12 pl-5 sm:pl-12"
                         >
                           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#E8BE68]/12 border border-[#E8BE68]/35 flex items-center justify-center shrink-0">
                             <StIcon className="w-4 h-4 sm:w-5 sm:h-5 text-[#E8BE68]" />
