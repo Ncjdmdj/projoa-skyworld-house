@@ -1190,51 +1190,35 @@ export default function App() {
         {activeRoute === 'home' && (
           <>
             {/* ==============================================================
-                2. FULL-BLEED HERO BANNER (SPLIT FOG ON TEXT, CLEAR HOUSE ON RIGHT)
+                2. FULL-BLEED HERO BANNER (SMOOTH CINEMATIC FADE LIKE DESKTOP)
                ============================================================== */}
             <section className="relative w-full min-h-[380px] sm:min-h-[480px] lg:min-h-[560px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#0B0D11]">
-              {/* Right-Aligned Crisp House Image (Uncovered on the Right Side) */}
-              <div className="absolute inset-y-0 right-0 w-[78%] sm:w-[75%] lg:w-[72%] overflow-hidden">
+              {/* Right-Aligned Crisp House Image */}
+              <div className="absolute inset-y-0 right-0 w-[86%] sm:w-[80%] lg:w-[76%] overflow-hidden">
                 <img
                   src={currentSlide.image}
                   alt={currentSlide.titleMain}
                   decoding="async"
-                  className="w-full h-full object-cover object-center sm:object-right scale-[1.02] brightness-110 contrast-[1.04] transition-all duration-700"
+                  className="w-full h-full object-cover object-right scale-[1.01] brightness-105 contrast-[1.03] transition-all duration-700"
                 />
 
-                {/* Subtle Drifting Clouds on the Clear Sky */}
-                <style>{`
-                  @keyframes cloudFloatSlow {
-                    0% { transform: translate3d(-4%, 0, 0) scale(1.05); }
-                    50% { transform: translate3d(4%, -1.5%, 0) scale(1.08); }
-                    100% { transform: translate3d(-4%, 0, 0) scale(1.05); }
-                  }
-                  .animate-hero-clouds {
-                    animation: cloudFloatSlow 18s ease-in-out infinite;
-                  }
-                `}</style>
-                <img
-                  src="https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1600&q=80"
-                  alt="Dramatic Sky Clouds"
-                  aria-hidden="true"
-                  className="animate-hero-clouds absolute inset-x-0 top-0 h-[55%] w-full object-cover object-top opacity-45 mix-blend-screen pointer-events-none select-none"
-                  style={{
-                    maskImage:
-                      'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)',
-                    WebkitMaskImage:
-                      'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)'
-                  }}
-                />
-
-                {/* Smooth Split Fog Feathering Only Where Text Meets the House */}
+                {/* Smooth Silky Left-to-Right Vignette Fade (Matches Desktop Screenshot) */}
                 <div
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      'linear-gradient(90deg, #0B0D11 0%, rgba(11,13,17,0.92) 22%, rgba(11,13,17,0.45) 48%, rgba(11,13,17,0.05) 72%, rgba(11,13,17,0) 100%)'
+                      'linear-gradient(90deg, #0B0D11 0%, #0B0D11 16%, rgba(11,13,17,0.92) 34%, rgba(11,13,17,0.62) 54%, rgba(11,13,17,0.22) 74%, rgba(11,13,17,0.04) 100%)'
                   }}
                 />
-                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0B0D11] to-transparent pointer-events-none" />
+
+                {/* Subtle Bottom Vignette Blend */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(0deg, #0B0D11 0%, rgba(11,13,17,0.45) 18%, rgba(11,13,17,0) 45%)'
+                  }}
+                />
               </div>
 
               {/* Left / Right Slide Arrows */}
