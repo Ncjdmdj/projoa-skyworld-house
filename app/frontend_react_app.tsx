@@ -360,7 +360,7 @@ const BrandLogo = ({ size = 'md' }) => {
 };
 
 // ============================================================================
-// INTERACTIVE THREE.JS 3D HOUSE VIEWER (FAST 60FPS /base.obj)
+// INTERACTIVE THREE.JS 3D HOUSE VIEWER (WITH PROCEDURAL VILLA FALLBACK)
 // ============================================================================
 const ThreeHouseViewer = ({ compact = false }) => {
   const mountRef = useRef(null);
@@ -396,6 +396,76 @@ const ThreeHouseViewer = ({ compact = false }) => {
     let targetRotation = { x: 0.25, y: -0.55 };
     let currentRotation = { x: 0.25, y: -0.55 };
 
+    const buildProceduralVilla = (THREE, group) => {
+      const wallMat = new THREE.MeshStandardMaterial({
+        color: 0xf4f1ea,
+        roughness: 0.4,
+        wireframe
+      });
+      const darkAccentMat = new THREE.MeshStandardMaterial({
+        color: 0x1c222d,
+        roughness: 0.5,
+        wireframe
+      });
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xe8be68,
+        metalness: 0.65,
+        roughness: 0.25,
+        wireframe
+      });
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0x88c0d0,
+        transparent: true,
+        opacity: 0.48,
+        roughness: 0.1,
+        wireframe
+      });
+      const poolMat = new THREE.MeshStandardMaterial({
+        color: 0x1ca3ec,
+        roughness: 0.15,
+        wireframe
+      });
+
+      // Plinth / Deck
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.35, 7.2), darkAccentMat);
+      plinth.position.set(0, 0.175, 0);
+      group.add(plinth);
+
+      // Ground Floor Structure
+      const gfBody = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.5, 4.8), wallMat);
+      gfBody.position.set(-0.6, 1.6, -0.4);
+      group.add(gfBody);
+
+      // Ground Floor Glass Front
+      const gfGlass = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.1, 0.15), glassMat);
+      gfGlass.position.set(-0.6, 1.5, 2.02);
+      group.add(gfGlass);
+
+      // Second Floor Cantilevered Volume
+      const sfBody = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.4, 5.2), wallMat);
+      sfBody.position.set(-0.2, 4.1, -0.1);
+      group.add(sfBody);
+
+      // Second Floor Glass Facade
+      const sfGlass = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.9, 0.15), glassMat);
+      sfGlass.position.set(-0.2, 4.1, 2.52);
+      group.add(sfGlass);
+
+      // Gold Architectural Trims & Roof Slab
+      const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.3, 6.0), darkAccentMat);
+      roofSlab.position.set(-0.1, 5.45, 0.1);
+      group.add(roofSlab);
+
+      const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.12, 6.1), goldMat);
+      goldTrim.position.set(-0.1, 5.62, 0.1);
+      group.add(goldTrim);
+
+      // Infinity Pool
+      const pool = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 4.6), poolMat);
+      pool.position.set(3.2, 0.32, 0.8);
+      group.add(pool);
+    };
+
     const initScene = (THREE) => {
       scene = new THREE.Scene();
       scene.background = new THREE.Color(daylight ? 0x101726 : 0x07090f);
@@ -408,12 +478,11 @@ const ThreeHouseViewer = ({ compact = false }) => {
       cameraRef.current = camera;
 
       renderer = new THREE.WebGLRenderer({
-        antialias: false,
+        antialias: true,
         powerPreference: 'high-performance'
       });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.outputEncoding = THREE.sRGBEncoding;
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
@@ -443,48 +512,49 @@ const ThreeHouseViewer = ({ compact = false }) => {
       modelGroup = new THREE.Group();
       scene.add(modelGroup);
 
-      const textureLoader = new THREE.TextureLoader();
-      const diffuseMap = textureLoader.load('/texture_diffuse.png');
-      diffuseMap.encoding = THREE.sRGBEncoding;
+      if (THREE.OBJLoader) {
+        const loader = new THREE.OBJLoader();
+        setLoadingModel(true);
+        loader.load(
+          '/base.obj',
+          (obj) => {
+            const box = new THREE.Box3().setFromObject(obj);
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            const scale = 7.5 / maxDim;
+            obj.scale.setScalar(scale);
 
-      const fastMaterial = new THREE.MeshLambertMaterial({
-        map: diffuseMap,
-        wireframe
-      });
+            const scaledBox = new THREE.Box3().setFromObject(obj);
+            const center = scaledBox.getCenter(new THREE.Vector3());
+            obj.position.x -= center.x;
+            obj.position.z -= center.z;
+            obj.position.y -= scaledBox.min.y;
 
-      const loader = new THREE.OBJLoader();
-      setLoadingModel(true);
-      loader.load(
-        '/base.obj',
-        (obj) => {
-          const box = new THREE.Box3().setFromObject(obj);
-          const size = box.getSize(new THREE.Vector3());
-          const maxDim = Math.max(size.x, size.y, size.z) || 1;
-          const targetSize = 7.5;
-          const scale = targetSize / maxDim;
-          obj.scale.setScalar(scale);
+            const mat = new THREE.MeshStandardMaterial({
+              color: 0xe8be68,
+              roughness: 0.35,
+              metalness: 0.3,
+              wireframe
+            });
+            obj.traverse((child) => {
+              if (child.isMesh) {
+                child.material = mat;
+              }
+            });
 
-          const scaledBox = new THREE.Box3().setFromObject(obj);
-          const center = scaledBox.getCenter(new THREE.Vector3());
-          obj.position.x -= center.x;
-          obj.position.z -= center.z;
-          obj.position.y -= scaledBox.min.y;
-
-          obj.traverse((child) => {
-            if (child.isMesh) {
-              child.material = fastMaterial;
-            }
-          });
-
-          modelGroup.add(obj);
-          setLoadingModel(false);
-        },
-        undefined,
-        (error) => {
-          console.error('Error loading /base.obj:', error);
-          setLoadingModel(false);
-        }
-      );
+            modelGroup.add(obj);
+            setLoadingModel(false);
+          },
+          undefined,
+          () => {
+            buildProceduralVilla(THREE, modelGroup);
+            setLoadingModel(false);
+          }
+        );
+      } else {
+        buildProceduralVilla(THREE, modelGroup);
+        setLoadingModel(false);
+      }
 
       const onPointerDown = (e) => {
         isDragging = true;
@@ -571,8 +641,11 @@ const ThreeHouseViewer = ({ compact = false }) => {
         }
         cleanupFn = initScene(window.THREE);
       } catch (err) {
-        console.error('Failed to load Three.js or OBJLoader:', err);
-        setLoadingModel(false);
+        if (window.THREE) {
+          cleanupFn = initScene(window.THREE);
+        } else {
+          setLoadingModel(false);
+        }
       }
     };
 
@@ -588,7 +661,7 @@ const ThreeHouseViewer = ({ compact = false }) => {
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
       {loadingModel && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs font-semibold text-[#E8BE68] pointer-events-none">
-          Loading 3D Model (/base.obj)...
+          Loading 3D Villa Model...
         </div>
       )}
       {!compact && (
@@ -662,6 +735,7 @@ export default function App() {
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [dbInspectorOpen, setDbInspectorOpen] = useState(false);
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
 
   const [quickHouseType, setQuickHouseType] = useState('');
   const [quickSize, setQuickSize] = useState('');
@@ -890,14 +964,15 @@ export default function App() {
     };
 
     try {
-      if (typeof supabase !== 'undefined') {
-        const { data, error } = await supabase
+      if (typeof window !== 'undefined' && window.supabase) {
+        const { data, error } = await window.supabase
           .from('consultations')
           .insert([payload])
           .select();
 
         if (error) {
-          alert('បរាជ័យក្នុងការរក្សាទុកក្នុង Supabase៖ ' + error.message);
+          setToastMessage('បរាជ័យក្នុងការរក្សាទុក៖ ' + error.message);
+          setTimeout(() => setToastMessage(''), 3500);
           return;
         }
 
@@ -947,11 +1022,17 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#0B0D11] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#0B0D11] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black pb-16 xl:pb-0">
+      {toastMessage && (
+        <div className="fixed top-20 right-4 z-50 px-4 py-3 rounded-xl bg-red-950/95 border border-red-500/50 text-xs font-semibold text-white shadow-2xl">
+          {toastMessage}
+        </div>
+      )}
+
       {/* ====================================================================
-1. TOP HEADER / NAVBAR (MOBILE & DESKTOP OPTIMIZED)
+          1. TOP HEADER / NAVBAR (MOBILE & DESKTOP OPTIMIZED)
          ==================================================================== */}
-      <header className="sticky top-0 z-40 w-full bg-[#0B0D11] border-b border-[#E8BE68]/25">
+      <header className="sticky top-0 z-40 w-full bg-[#0B0D11]/95 backdrop-blur-md border-b border-[#E8BE68]/25">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
           <button
             type="button"
@@ -1008,7 +1089,7 @@ export default function App() {
               className="group hidden md:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold items-center gap-1.5 whitespace-nowrap text-gray-200 bg-gradient-to-b from-white/[0.06] to-white/[0.02] hover:bg-white/[0.09] border border-white/15 hover:border-[#E8BE68]/50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <Database className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
-              <span>API/DOS</span>
+              <span>API/DB</span>
             </button>
 
             <a
@@ -1081,7 +1162,7 @@ export default function App() {
                 className="px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 text-gray-200 bg-white/[0.04] border border-white/10 cursor-pointer"
               >
                 <Database className="w-4 h-4 text-[#E8BE68]" />
-                <span>API/DOS</span>
+                <span>API/DB</span>
               </button>
             </div>
             <a
@@ -1102,9 +1183,9 @@ export default function App() {
         {activeRoute === 'home' && (
           <>
             {/* ==============================================================
-2. FULL-BLEED HERO BANNER (RESPONSIVE FOR IPHONE & DESKTOP)
+                2. FULL-BLEED HERO BANNER (RESPONSIVE FOR PHONE & DESKTOP)
                ============================================================== */}
-            <section className="relative w-full min-h-[430px] sm:min-h-[490px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45">
+            <section className="relative w-full min-h-[450px] sm:min-h-[490px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45">
               <img
                 src={currentSlide.image}
                 alt={currentSlide.titleMain}
@@ -1121,27 +1202,27 @@ export default function App() {
               />
 
               <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0B0D11] via-transparent to-[#0B0D11]/25 pointer-events-none" />
-              <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#0B0D11]/85 via-[#0B0D11]/80 to-[#0B0D11]/95" />
+              <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#0B0D11]/75 via-[#0B0D11]/65 to-[#0B0D11]" />
 
               <button
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous Slide"
-                className="hidden sm:flex absolute left-4 lg:left-6 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/30 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
+                className="flex absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
               <button
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next Slide"
-                className="hidden sm:flex absolute right-4 lg:right-6 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/30 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
+                className="flex absolute right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
-              <div className="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-14 lg:px-16 w-full py-9 sm:py-10">
+              <div className="relative z-10 max-w-[1380px] mx-auto px-11 sm:px-14 lg:px-16 w-full py-9 sm:py-10">
                 <div className="max-w-xl relative">
                   <div className="flex items-end gap-2 sm:gap-3 mb-1.5 min-w-0">
                     <span className="text-[11px] sm:text-sm font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
@@ -1175,7 +1256,7 @@ export default function App() {
                     </svg>
                   </div>
 
-                  <h1 className="text-[32px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.05] text-white">
+                  <h1 className="text-[30px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.05] text-white">
                     {currentSlide.titleMain}
                     <span className="block text-[#E8BE68] mt-0.5">
                       {currentSlide.titleHighlight}
@@ -1190,26 +1271,26 @@ export default function App() {
                     {currentSlide.tagline}
                   </p>
 
-                  <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5">
+                  <div className="mt-5 sm:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5">
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-5 sm:px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
+                      className="group relative overflow-hidden px-3.5 sm:px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
                     >
-                      <Home className="w-4 h-4 shrink-0" />
-                      <span>{t.exploreProjects}</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
+                      <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                      <span className="truncate">{t.exploreProjects}</span>
+                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setVideoModalOpen(true)}
-                      className="group px-5 sm:px-6 py-3 rounded-full bg-[#12151C]/90 hover:bg-[#1B202C] border border-[#E8BE68]/60 hover:border-[#F6D992] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-lg transition cursor-pointer"
+                      className="group px-3.5 sm:px-6 py-3 rounded-full bg-[#12151C]/90 hover:bg-[#1B202C] border border-[#E8BE68]/60 hover:border-[#F6D992] text-white font-semibold text-[11px] sm:text-sm flex items-center justify-center gap-2 sm:gap-2.5 shadow-lg transition cursor-pointer"
                     >
-                      <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
                         <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                       </span>
-                      <span>{t.watchVideo}</span>
+                      <span className="truncate">{t.watchVideo}</span>
                     </button>
                   </div>
                 </div>
@@ -1243,11 +1324,10 @@ export default function App() {
             </section>
 
             {/* ==============================================================
-3. STATS STRIP (CLEAN 2-COLUMN GRID ON MOBILE, INFINITE MARQUEE ON DESKTOP)
+                3. STATS STRIP (2-COLUMN GRID ON MOBILE, MARQUEE ON DESKTOP)
                ============================================================== */}
             <section className="w-full bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-4 relative">
-              {/* Mobile 2-Column Statistics Grid */}
-              <div className="md:hidden max-w-[1440px] mx-auto px-4 grid grid-cols-2 gap-3">
+              <div className="md:hidden max-w-[1440px] mx-auto px-4 grid grid-cols-2 gap-2.5">
                 {statsList.map((st, i) => {
                   const StIcon = st.icon;
                   return (
@@ -1271,7 +1351,6 @@ export default function App() {
                 })}
               </div>
 
-              {/* Desktop Infinite Scrolling Marquee (Preserved Exactly) */}
               <div className="hidden md:block">
                 <style>{`
                   @keyframes statsMarquee {
@@ -1320,7 +1399,7 @@ export default function App() {
             </section>
 
             {/* ==============================================================
-4. MIDDLE SECTION (Our Services + Popular Projects)
+                4. MIDDLE SECTION (Our Services + Popular Projects)
                ============================================================== */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -1408,14 +1487,14 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 flex-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5 flex-1">
                     {projects.slice(0, 4).map((project) => (
                       <div
                         key={project.id}
                         onClick={() => openProjectModal(project, 'interior')}
                         className="group cursor-pointer rounded-2xl overflow-hidden bg-[#12151C] border border-[#E8BE68]/30 hover:border-[#E8BE68] transition-all duration-300 flex flex-col justify-between shadow-lg"
                       >
-                        <div className="relative h-44 sm:h-40 overflow-hidden">
+                        <div className="relative h-32 sm:h-40 overflow-hidden">
                           <img
                             src={project.image}
                             alt={project.title}
@@ -1423,23 +1502,23 @@ export default function App() {
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#12151C] via-transparent to-black/20" />
 
-                          <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#F3D184] to-[#D4A349] text-black text-[10px] font-bold shadow">
+                          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#F3D184] to-[#D4A349] text-black text-[9px] sm:text-[10px] font-bold shadow">
                             {project.tag}
                           </span>
                         </div>
 
-                        <div className="p-3.5 pt-2 flex items-end justify-between">
-                          <div>
-                            <h3 className="text-sm font-bold text-white group-hover:text-[#E8BE68] transition">
+                        <div className="p-2.5 sm:p-3.5 pt-1.5 sm:pt-2 flex items-end justify-between gap-1.5">
+                          <div className="min-w-0">
+                            <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-[#E8BE68] transition truncate">
                               {project.title}
                             </h3>
-                            <div className="text-base font-extrabold text-[#E8BE68] mt-0.5">
+                            <div className="text-sm sm:text-base font-extrabold text-[#E8BE68] mt-0.5">
                               {project.priceFormatted}
                             </div>
                           </div>
 
-                          <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 group-hover:scale-105 transition-transform shadow">
-                            <ArrowRight className="w-3.5 h-3.5" />
+                          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 group-hover:scale-105 transition-transform shadow">
+                            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                           </span>
                         </div>
                       </div>
@@ -1450,7 +1529,7 @@ export default function App() {
             </section>
 
             {/* ==============================================================
-5. BOTTOM SECTION (Left Why Choose Us?, Right Cost Calculator)
+                5. BOTTOM SECTION (Left Why Choose Us?, Right Cost Calculator)
                ============================================================== */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-7">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -2019,7 +2098,6 @@ export default function App() {
 
         {(activeRoute === 'services' || activeRoute === 'about' || activeRoute === 'contact') && (
           <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-12">
-            {/* ផ្នែកទី ១៖ កាតសេវាកម្មទាំង ៥ មានរូបភាព + ទម្រង់ Schedule Free Consultation */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
               <div className="lg:col-span-8 space-y-6">
                 <div>
@@ -2028,7 +2106,7 @@ export default function App() {
                   </div>
                   <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
                     {activeRoute === 'services' && 'Professional End-to-End Construction Services'}
-                    {activeRoute === 'about' && ' Building Cambodia’s Skyline  Homes'}
+                    {activeRoute === 'about' && 'Building Cambodia’s Skyline & Luxury Homes'}
                     {activeRoute === 'contact' && 'Visit Our Phnom Penh Design & Engineering Studio'}
                   </h1>
                   <p className="text-xs sm:text-sm text-gray-300 leading-relaxed mt-3">
@@ -2038,16 +2116,15 @@ export default function App() {
                   </p>
                 </div>
 
-                {/* ជួរទី ១៖ កាតសេវាកម្មធំ ២ */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   {[
                     {
                       title: lang === 'km' ? 'សាងសង់លំនៅដ្ឋាន' : 'House Construction',
-                      img: '/service-1.jpg'
+                      img: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=900&q=85'
                     },
                     {
                       title: lang === 'km' ? 'ជួសជុល និងកែលម្អផ្ទះ' : 'Renovation & Remodeling',
-                      img: '/service-2.jpg'
+                      img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85'
                     }
                   ].map((srv, idx) => (
                     <div
@@ -2080,20 +2157,19 @@ export default function App() {
                   ))}
                 </div>
 
-                {/* ជួរទី ២៖ កាតសេវាកម្ម ៣ */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {[
                     {
                       title: lang === 'km' ? 'រចនាផ្នែកខាងក្នុង' : 'Interior Design',
-                      img: '/service-3.jpg'
+                      img: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85'
                     },
                     {
                       title: lang === 'km' ? 'រចនាស្ថាបត្យកម្ម' : 'Architectural Design',
-                      img: '/service-4.jpg'
+                      img: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=85'
                     },
                     {
                       title: lang === 'km' ? 'ផ្គត់ផ្គង់សម្ភារៈសំណង់' : 'Building Material Supply',
-                      img: '/service-5.jpg'
+                      img: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=85'
                     }
                   ].map((srv, idx) => (
                     <div
@@ -2127,7 +2203,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* ទម្រង់ Schedule Free Consultation ខាងស្តាំ */}
               <div className="lg:col-span-4 rounded-2xl bg-[#121722] border border-[#E5B95C]/35 p-5 sm:p-7 shadow-2xl">
                 <h2 className="text-xl font-bold text-white">Schedule Free Consultation</h2>
                 <p className="text-xs text-gray-400 mt-1">
@@ -2197,7 +2272,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* ផ្នែកទី ២៖ រូបភាពក្រុមការងារសាងសង់នៅការដ្ឋានផ្ទាល់ */}
             <div className="rounded-2xl bg-[#121722] border border-[#E5B95C]/30 p-5 sm:p-8 shadow-2xl">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <div className="lg:col-span-5 space-y-3">
@@ -2218,7 +2292,7 @@ export default function App() {
                 <div className="lg:col-span-7">
                   <div className="relative rounded-2xl overflow-hidden border border-[#E5B95C]/40 shadow-xl">
                     <img
-                      src="/team.jpg"
+                      src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85"
                       alt="ក្រុមការងារការដ្ឋានសកម្មរបស់យើង"
                       loading="lazy"
                       decoding="async"
@@ -2239,9 +2313,9 @@ export default function App() {
       </main>
 
       {/* ====================================================================
-6. FOOTER (MOBILE SAFE-AREA & RESPONSIVE STACKING)
+          6. FOOTER (MOBILE SAFE-AREA & RESPONSIVE STACKING)
          ==================================================================== */}
-      <footer className="w-full bg-[#0B0D11] border-t border-[#E8BE68]/40 pb-[env(safe-area-inset-bottom)]">
+      <footer className="w-full bg-[#0B0D11] border-t border-[#E8BE68]/40">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-4 flex flex-col lg:flex-row items-center justify-between gap-4 text-center lg:text-left">
           <BrandLogo size="sm" />
 
@@ -2303,6 +2377,46 @@ export default function App() {
           © 2025 Skyworld Cambodia. All Rights Reserved.
         </div>
       </footer>
+
+      {/* ====================================================================
+          7. MOBILE APP-STYLE BOTTOM NAVIGATION BAR (VISIBLE ON PHONE & TABLET)
+         ==================================================================== */}
+      <nav
+        aria-label="Mobile Quick Navigation"
+        className="xl:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0E1118]/95 backdrop-blur-lg border-t border-[#E8BE68]/35 px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.75)]"
+      >
+        <div className="max-w-md mx-auto grid grid-cols-5 gap-1">
+          {[
+            { id: 'home', label: t.home, icon: Home },
+            { id: 'projects', label: t.projects, icon: Building2 },
+            { id: 'walkthrough', label: t.tour3d, icon: Box, highlight: true },
+            { id: 'calculator', label: t.calculator, icon: Calculator },
+            { id: 'contact', label: t.contact, icon: PhoneCall }
+          ].map((tab) => {
+            const TabIcon = tab.icon;
+            const isActive = activeRoute === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => navigateTo(tab.id)}
+                className={`flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
+                  isActive
+                    ? 'text-[#E8BE68] bg-[#E8BE68]/12 font-bold'
+                    : tab.highlight
+                    ? 'text-[#F6D992]'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                <TabIcon className={`w-4 h-4 mb-0.5 ${isActive ? 'scale-110' : ''}`} />
+                <span className="text-[10px] leading-tight truncate max-w-full px-0.5">
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* ====================================================================
           MODAL 1: PROJECT DETAILS, INTERIOR GALLERY & 3D PREVIEW
@@ -2618,7 +2732,7 @@ export default function App() {
                 <Server className="w-5 h-5 text-[#E5B95C] shrink-0" />
                 <div className="min-w-0">
                   <h3 className="text-sm sm:text-base font-bold text-white truncate">
-                    Full-Stack System Architecture (React + Three.js + APL/DOS)
+                    Full-Stack System Architecture (React + Three.js + Node.js + MySQL)
                   </h3>
                   <p className="text-[11px] text-gray-400 truncate">
                     Live Database Records & Backend Schema Blueprint
