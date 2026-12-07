@@ -1210,8 +1210,30 @@ export default function App() {
               />
               <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0B0D11] via-transparent to-[#0B0D11]/25 pointer-events-none" />
 
-              {/* Mobile Dark Overlay */}
-              <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#0B0D11]/75 via-[#0B0D11]/65 to-[#0B0D11]/90" />
+              {/* Mobile Dark Cloud / Atmospheric Mist Overlay (Matches Desktop Mood) */}
+              <div
+                className="md:hidden absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(11,13,17,0.92) 0%, rgba(11,13,17,0.68) 38%, rgba(11,13,17,0.82) 75%, #0B0D11 100%)'
+                }}
+              />
+              <div
+                className="md:hidden absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'radial-gradient(circle at 80% 25%, rgba(232,190,104,0.16) 0%, rgba(11,13,17,0.55) 65%, rgba(11,13,17,0.92) 100%)'
+                }}
+              />
+
+              {/* Subtle Drifting Cloud/Mist Texture Layer for Both Phone & Desktop */}
+              <div
+                className="absolute inset-0 opacity-35 mix-blend-screen pointer-events-none"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(ellipse at 20% 20%, rgba(255,255,255,0.14) 0%, transparent 55%), radial-gradient(ellipse at 75% 30%, rgba(232,190,104,0.15) 0%, transparent 50%), radial-gradient(ellipse at 45% 80%, rgba(255,255,255,0.08) 0%, transparent 60%)'
+                }}
+              />
 
               {/* Left / Right Slide Arrows (Visible on Both Mobile & Desktop) */}
               <button
