@@ -1190,14 +1190,14 @@ export default function App() {
         {activeRoute === 'home' && (
           <>
             {/* ==============================================================
-                2. FULL-BLEED HERO BANNER (PHONE & DESKTOP MATCHING)
+                2. FULL-BLEED HERO BANNER (PREMIUM MOBILE & DESKTOP DESIGN)
                ============================================================== */}
-            <section className="relative w-full min-h-[460px] sm:min-h-[500px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45">
+            <section className="relative w-full min-h-[510px] sm:min-h-[520px] lg:min-h-[560px] flex items-center overflow-hidden border-b border-[#E8BE68]/45">
               <img
                 src={currentSlide.image}
                 alt={currentSlide.titleMain}
                 decoding="async"
-                className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700"
+                className="absolute inset-0 w-full h-full object-cover object-center scale-[1.03] transition-all duration-700"
               />
 
               {/* Desktop Left-to-Right Dark Gradient */}
@@ -1210,60 +1210,68 @@ export default function App() {
               />
               <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0B0D11] via-transparent to-[#0B0D11]/25 pointer-events-none" />
 
-              {/* Mobile Dark Cloud / Atmospheric Mist Overlay (Matches Desktop Mood) */}
+              {/* Mobile Cinematic Dark Vignette & Cloud Mist Overlay */}
               <div
                 className="md:hidden absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(11,13,17,0.92) 0%, rgba(11,13,17,0.68) 38%, rgba(11,13,17,0.82) 75%, #0B0D11 100%)'
+                    'linear-gradient(180deg, rgba(11,13,17,0.88) 0%, rgba(11,13,17,0.45) 36%, rgba(11,13,17,0.84) 76%, #0B0D11 100%)'
                 }}
               />
               <div
                 className="md:hidden absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'radial-gradient(circle at 80% 25%, rgba(232,190,104,0.16) 0%, rgba(11,13,17,0.55) 65%, rgba(11,13,17,0.92) 100%)'
+                    'radial-gradient(circle at 82% 20%, rgba(232,190,104,0.22) 0%, rgba(11,13,17,0.4) 55%, rgba(11,13,17,0.95) 100%)'
                 }}
               />
 
               {/* Subtle Drifting Cloud/Mist Texture Layer for Both Phone & Desktop */}
               <div
-                className="absolute inset-0 opacity-35 mix-blend-screen pointer-events-none"
+                className="absolute inset-0 opacity-40 mix-blend-screen pointer-events-none"
                 style={{
                   backgroundImage:
-                    'radial-gradient(ellipse at 20% 20%, rgba(255,255,255,0.14) 0%, transparent 55%), radial-gradient(ellipse at 75% 30%, rgba(232,190,104,0.15) 0%, transparent 50%), radial-gradient(ellipse at 45% 80%, rgba(255,255,255,0.08) 0%, transparent 60%)'
+                    'radial-gradient(ellipse at 20% 20%, rgba(255,255,255,0.16) 0%, transparent 55%), radial-gradient(ellipse at 75% 28%, rgba(232,190,104,0.18) 0%, transparent 50%), radial-gradient(ellipse at 45% 82%, rgba(255,255,255,0.1) 0%, transparent 60%)'
                 }}
               />
 
-              {/* Left / Right Slide Arrows (Visible on Both Mobile & Desktop) */}
+              {/* Left / Right Slide Arrows (Sleek Edge Placement on Mobile) */}
               <button
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous Slide"
-                className="flex absolute left-2 sm:left-4 lg:left-6 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
+                className="flex absolute left-1.5 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-black/55 backdrop-blur-md hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/20 hover:border-transparent text-white/90 items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                <ChevronLeft className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
               </button>
 
               <button
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next Slide"
-                className="flex absolute right-2 sm:right-4 lg:right-6 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
+                className="flex absolute right-1.5 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-black/55 backdrop-blur-md hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/20 hover:border-transparent text-white/90 items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                <ChevronRight className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
               </button>
 
               {/* Hero Content */}
-              <div className="relative z-10 max-w-[1380px] mx-auto px-11 sm:px-14 lg:px-16 w-full py-10">
+              <div className="relative z-10 max-w-[1380px] mx-auto px-9 sm:px-14 lg:px-16 w-full pt-8 pb-12 sm:py-10">
+                {/* Mobile Floating Luxury Motto Pill */}
+                <div className="md:hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-[#E8BE68]/35 mb-4 shadow-md">
+                  <Sparkles className="w-3 h-3 text-[#E8BE68]" />
+                  <span className="font-serif italic text-[11px] text-[#F6D992] tracking-wide">
+                    Your Dream Home • Our Mission
+                  </span>
+                </div>
+
                 <div className="max-w-xl relative">
-                  <div className="flex items-end gap-2 sm:gap-3 mb-1.5 min-w-0">
-                    <span className="text-[11px] sm:text-sm font-bold tracking-[0.12em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
+                  <div className="flex items-end gap-2 sm:gap-3 mb-2 min-w-0">
+                    <span className="text-[10px] sm:text-sm font-bold tracking-[0.16em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
                       {currentSlide.eyebrow}
                     </span>
                     <svg
                       viewBox="0 0 220 46"
-                      className="w-24 sm:w-52 h-auto text-[#E8BE68] opacity-95 pointer-events-none -mb-0.5 sm:-mb-1 shrink"
+                      className="w-20 sm:w-52 h-auto text-[#E8BE68] opacity-95 pointer-events-none -mb-0.5 sm:-mb-1 shrink"
                       fill="none"
                     >
                       <path
@@ -1289,27 +1297,33 @@ export default function App() {
                     </svg>
                   </div>
 
-                  <h1 className="text-[32px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.05] text-white">
+                  <h1 className="text-[34px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
                     {currentSlide.titleMain}
-                    <span className="block text-[#E8BE68] mt-0.5">
+                    <span className="block bg-gradient-to-r from-[#F9E2A8] via-[#E8BE68] to-[#C89436] bg-clip-text text-transparent mt-0.5">
                       {currentSlide.titleHighlight}
                     </span>
                   </h1>
 
-                  <p className="mt-2.5 sm:mt-3 text-base sm:text-2xl font-bold text-white tracking-wide leading-snug">
+                  <p className="mt-3 text-[15px] sm:text-2xl font-bold text-white/95 tracking-wide leading-relaxed">
                     {currentSlide.khmerSub}
                   </p>
 
-                  <p className="mt-2 text-xs sm:text-sm text-gray-200 tracking-wide">
-                    {currentSlide.tagline}
-                  </p>
+                  {/* Feature Badges Row */}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-sm text-gray-300 font-medium">
+                    {currentSlide.tagline.split('•').map((tag, idx) => (
+                      <span key={idx} className="inline-flex items-center gap-1.5">
+                        {idx > 0 && <span className="text-[#E8BE68]">•</span>}
+                        <span>{tag.trim()}</span>
+                      </span>
+                    ))}
+                  </div>
 
-                  {/* 2 Side-by-Side Action Buttons on Both Phone & Desktop */}
+                  {/* 2 Sleek Action Buttons on Both Phone & Desktop */}
                   <div className="mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5">
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-3 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
+                      className="group relative overflow-hidden px-3.5 sm:px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-[0_6px_22px_rgba(232,190,104,0.35)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
                     >
                       <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       <span className="truncate">{t.exploreProjects}</span>
@@ -1319,7 +1333,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setVideoModalOpen(true)}
-                      className="group px-3 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#12151C]/90 hover:bg-[#1B202C] border border-[#E8BE68]/60 hover:border-[#F6D992] text-white font-semibold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2.5 shadow-lg transition cursor-pointer"
+                      className="group px-3.5 sm:px-6 py-3 rounded-full bg-[#12151C]/85 backdrop-blur-md hover:bg-[#1B202C] border border-[#E8BE68]/55 hover:border-[#F6D992] text-white font-semibold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2.5 shadow-lg active:scale-[0.98] transition cursor-pointer"
                     >
                       <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
                         <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
@@ -1349,7 +1363,7 @@ export default function App() {
                     type="button"
                     onClick={() => setHeroSlideIdx(idx)}
                     aria-label={`Slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
+                    className={`h-1.5 sm:h-2 rounded-full transition-all duration-200 cursor-pointer ${
                       heroSlideIdx === idx
                         ? 'w-7 bg-[#E8BE68]'
                         : 'w-2 bg-white/45 hover:bg-white/80'
