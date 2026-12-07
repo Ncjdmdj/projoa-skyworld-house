@@ -1190,65 +1190,54 @@ export default function App() {
         {activeRoute === 'home' && (
           <>
             {/* ==============================================================
-                2. FULL-BLEED HERO BANNER (PREMIUM MOBILE & DESKTOP DESIGN)
+                2. FULL-BLEED HERO BANNER (SPLIT FOG ON TEXT, CLEAR HOUSE ON RIGHT)
                ============================================================== */}
-            <section className="relative w-full min-h-[510px] sm:min-h-[520px] lg:min-h-[560px] flex items-center overflow-hidden border-b border-[#E8BE68]/45">
-              <img
-                src={currentSlide.image}
-                alt={currentSlide.titleMain}
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover object-center scale-[1.03] transition-all duration-700"
-              />
+            <section className="relative w-full min-h-[380px] sm:min-h-[480px] lg:min-h-[560px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#0B0D11]">
+              {/* Right-Aligned Crisp House Image (Uncovered on the Right Side) */}
+              <div className="absolute inset-y-0 right-0 w-[78%] sm:w-[75%] lg:w-[72%] overflow-hidden">
+                <img
+                  src={currentSlide.image}
+                  alt={currentSlide.titleMain}
+                  decoding="async"
+                  className="w-full h-full object-cover object-center sm:object-right scale-[1.02] brightness-110 contrast-[1.04] transition-all duration-700"
+                />
 
-              {/* Desktop Left-to-Right Dark Gradient */}
-              <div
-                className="hidden md:block absolute inset-y-0 left-0 w-[68%] lg:w-[64%] pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(90deg, #0B0D11 0%, rgba(11,13,17,0.96) 48%, rgba(11,13,17,0.72) 74%, rgba(11,13,17,0) 100%)'
-                }}
-              />
-              <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0B0D11] via-transparent to-[#0B0D11]/25 pointer-events-none" />
+                {/* Subtle Drifting Clouds on the Clear Sky */}
+                <style>{`
+                  @keyframes cloudFloatSlow {
+                    0% { transform: translate3d(-4%, 0, 0) scale(1.05); }
+                    50% { transform: translate3d(4%, -1.5%, 0) scale(1.08); }
+                    100% { transform: translate3d(-4%, 0, 0) scale(1.05); }
+                  }
+                  .animate-hero-clouds {
+                    animation: cloudFloatSlow 18s ease-in-out infinite;
+                  }
+                `}</style>
+                <img
+                  src="https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1600&q=80"
+                  alt="Dramatic Sky Clouds"
+                  aria-hidden="true"
+                  className="animate-hero-clouds absolute inset-x-0 top-0 h-[55%] w-full object-cover object-top opacity-45 mix-blend-screen pointer-events-none select-none"
+                  style={{
+                    maskImage:
+                      'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)',
+                    WebkitMaskImage:
+                      'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)'
+                  }}
+                />
 
-              {/* Mobile Cinematic Dark Vignette & Cloud Mist Overlay */}
-              <div
-                className="md:hidden absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(11,13,17,0.88) 0%, rgba(11,13,17,0.45) 36%, rgba(11,13,17,0.84) 76%, #0B0D11 100%)'
-                }}
-              />
-              <div
-                className="md:hidden absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'radial-gradient(circle at 82% 20%, rgba(232,190,104,0.22) 0%, rgba(11,13,17,0.4) 55%, rgba(11,13,17,0.95) 100%)'
-                }}
-              />
+                {/* Smooth Split Fog Feathering Only Where Text Meets the House */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, #0B0D11 0%, rgba(11,13,17,0.92) 22%, rgba(11,13,17,0.45) 48%, rgba(11,13,17,0.05) 72%, rgba(11,13,17,0) 100%)'
+                  }}
+                />
+                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0B0D11] to-transparent pointer-events-none" />
+              </div>
 
-              {/* Subtle Drifting Cloud/Mist Texture Layer for Both Phone & Desktop */}
-              <style>{`
-                @keyframes cloudFloatSlow {
-                  0% { transform: translate3d(-4%, 0, 0) scale(1.05); }
-                  50% { transform: translate3d(4%, -1.5%, 0) scale(1.08); }
-                  100% { transform: translate3d(-4%, 0, 0) scale(1.05); }
-                }
-                .animate-hero-clouds {
-                  animation: cloudFloatSlow 18s ease-in-out infinite;
-                }
-              `}</style>
-              <img
-                src="https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1600&q=80"
-                alt="Dramatic Sky Clouds"
-                aria-hidden="true"
-                className="animate-hero-clouds absolute inset-x-0 top-0 h-[62%] w-full object-cover object-top opacity-45 mix-blend-screen pointer-events-none select-none"
-                style={{
-                  maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, transparent 100%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, transparent 100%)'
-                }}
-              />
-
-              {/* Left / Right Slide Arrows (Sleek Edge Placement on Mobile) */}
+              {/* Left / Right Slide Arrows */}
               <button
                 type="button"
                 onClick={prevSlide}
@@ -1267,24 +1256,16 @@ export default function App() {
                 <ChevronRight className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
               </button>
 
-              {/* Hero Content */}
-              <div className="relative z-10 max-w-[1380px] mx-auto px-9 sm:px-14 lg:px-16 w-full pt-8 pb-12 sm:py-10">
-                {/* Mobile Floating Luxury Motto Pill */}
-                <div className="md:hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-[#E8BE68]/35 mb-4 shadow-md">
-                  <Sparkles className="w-3 h-3 text-[#E8BE68]" />
-                  <span className="font-serif italic text-[11px] text-[#F6D992] tracking-wide">
-                    Your Dream Home • Our Mission
-                  </span>
-                </div>
-
-                <div className="max-w-xl relative">
-                  <div className="flex items-end gap-2 sm:gap-3 mb-2 min-w-0">
-                    <span className="text-[10px] sm:text-sm font-bold tracking-[0.16em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
+              {/* Hero Content (Same Structure on Mobile & Desktop) */}
+              <div className="relative z-10 max-w-[1380px] mx-auto px-9 sm:px-14 lg:px-16 w-full py-7 sm:py-10">
+                <div className="max-w-[260px] sm:max-w-xl relative">
+                  <div className="flex items-end gap-1.5 sm:gap-3 mb-1.5 sm:mb-2 min-w-0">
+                    <span className="text-[9px] sm:text-sm font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
                       {currentSlide.eyebrow}
                     </span>
                     <svg
                       viewBox="0 0 220 46"
-                      className="w-20 sm:w-52 h-auto text-[#E8BE68] opacity-95 pointer-events-none -mb-0.5 sm:-mb-1 shrink"
+                      className="w-16 sm:w-52 h-auto text-[#E8BE68] opacity-95 pointer-events-none -mb-0.5 sm:-mb-1 shrink"
                       fill="none"
                     >
                       <path
@@ -1310,35 +1291,35 @@ export default function App() {
                     </svg>
                   </div>
 
-                  <h1 className="text-[34px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+                  <h1 className="text-2xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
                     {currentSlide.titleMain}
                     <span className="block bg-gradient-to-r from-[#F9E2A8] via-[#E8BE68] to-[#C89436] bg-clip-text text-transparent mt-0.5">
                       {currentSlide.titleHighlight}
                     </span>
                   </h1>
 
-                  <p className="mt-3 text-[15px] sm:text-2xl font-bold text-white/95 tracking-wide leading-[1.75] py-0.5">
+                  <p className="mt-2 sm:mt-3 text-xs sm:text-2xl font-bold text-white/95 tracking-wide leading-[1.7] py-0.5">
                     {currentSlide.khmerSub}
                   </p>
 
                   {/* Feature Badges Row */}
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-sm text-gray-300 font-medium">
+                  <div className="mt-1.5 sm:mt-2.5 flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-[10px] sm:text-sm text-gray-300 font-medium">
                     {currentSlide.tagline.split('•').map((tag, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1.5">
+                      <span key={idx} className="inline-flex items-center gap-1 sm:gap-1.5">
                         {idx > 0 && <span className="text-[#E8BE68]">•</span>}
                         <span>{tag.trim()}</span>
                       </span>
                     ))}
                   </div>
 
-                  {/* 2 Sleek Action Buttons on Both Phone & Desktop */}
-                  <div className="mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3.5">
+                  {/* 2 Sleek Action Buttons */}
+                  <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-2 sm:gap-3.5">
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-2.5 sm:px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[10.5px] sm:text-sm flex items-center justify-center gap-1 sm:gap-2 shadow-[0_6px_22px_rgba(232,190,104,0.35)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+                      className="group relative overflow-hidden px-3 sm:px-6 py-2 sm:py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[10px] sm:text-sm flex items-center justify-center gap-1 sm:gap-2 shadow-[0_6px_22px_rgba(232,190,104,0.35)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
                     >
-                      <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                      <Home className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" />
                       <span className="whitespace-nowrap">{t.exploreProjects}</span>
                       <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
@@ -1346,30 +1327,30 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setVideoModalOpen(true)}
-                      className="group px-2.5 sm:px-6 py-3 rounded-full bg-[#12151C]/85 backdrop-blur-md hover:bg-[#1B202C] border border-[#E8BE68]/55 hover:border-[#F6D992] text-white font-semibold text-[10.5px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2.5 shadow-lg active:scale-[0.98] transition cursor-pointer"
+                      className="group px-3 sm:px-6 py-2 sm:py-3 rounded-full bg-[#12151C]/85 backdrop-blur-md hover:bg-[#1B202C] border border-[#E8BE68]/55 hover:border-[#F6D992] text-white font-semibold text-[10px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2.5 shadow-lg active:scale-[0.98] transition cursor-pointer"
                     >
-                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
-                        <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
+                      <span className="w-4 h-4 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
+                        <Play className="w-2 h-2 sm:w-2.5 sm:h-2.5 fill-current ml-0.5" />
                       </span>
                       <span className="whitespace-nowrap">{t.watchVideo}</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Desktop Handwritten Tagline */}
-                <div className="hidden md:block absolute top-10 right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
-                  <div className="font-serif italic text-2xl lg:text-3xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                {/* Handwritten Tagline (Now Visible on Both Mobile & Desktop) */}
+                <div className="block absolute top-4 right-7 sm:top-10 sm:right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
+                  <div className="font-serif italic text-xs sm:text-2xl lg:text-3xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
                     Your Dream Home
                   </div>
-                  <div className="font-serif italic text-xl lg:text-2xl text-[#E8BE68] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                  <div className="font-serif italic text-[11px] sm:text-xl lg:text-2xl text-[#E8BE68] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
                     Our Mission
                   </div>
-                  <div className="mt-1 mx-auto w-28 h-[1.5px] bg-gradient-to-r from-transparent via-[#E8BE68] to-transparent" />
+                  <div className="mt-0.5 sm:mt-1 mx-auto w-14 sm:w-28 h-[1px] sm:h-[1.5px] bg-gradient-to-r from-transparent via-[#E8BE68] to-transparent" />
                 </div>
               </div>
 
               {/* Slide Pagination Dots */}
-              <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+              <div className="absolute bottom-2.5 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2">
                 {HERO_SLIDES.map((s, idx) => (
                   <button
                     key={s.id}
@@ -1378,8 +1359,8 @@ export default function App() {
                     aria-label={`Slide ${idx + 1}`}
                     className={`h-1.5 sm:h-2 rounded-full transition-all duration-200 cursor-pointer ${
                       heroSlideIdx === idx
-                        ? 'w-7 bg-[#E8BE68]'
-                        : 'w-2 bg-white/45 hover:bg-white/80'
+                        ? 'w-6 sm:w-7 bg-[#E8BE68]'
+                        : 'w-1.5 sm:w-2 bg-white/45 hover:bg-white/80'
                     }`}
                   />
                 ))}
