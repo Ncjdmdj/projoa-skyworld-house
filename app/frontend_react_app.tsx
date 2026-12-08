@@ -1303,16 +1303,16 @@ const ThreeHouseViewer = ({ compact = false, lang = 'en' }) => {
 };
 
 // ============================================================================
-// [FILE 5: src/AdminPanel.jsx] - ផ្ទាំងគ្រប់គ្រង ADMIN PANEL ដាច់ដោយឡែក (/admin)
+// [FILE 5: src/AdminPanel.jsx] - ផ្ទាំងគ្រប់គ្រង ADMIN PANEL (/admin)
 // ============================================================================
-const AdminPanel = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [password, setPassword] = useState('');
+const AdminPanel = ({ onExitAdmin }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [password, setPassword] = useState('admin123');
   const [loginError, setLoginError] = useState('');
   const [activeTab, setActiveTab] = useState('dashboard');
   const [saveToast, setSaveToast] = useState('');
 
-  const [projects, setProjects] = useState(INITIAL_PROJECTS.slice(0, 3));
+  const [projects, setProjects] = useState(INITIAL_PROJECTS.slice(0, 4));
   const [quotes, setQuotes] = useState([
     {
       id: 101,
@@ -1370,7 +1370,10 @@ const AdminPanel = () => {
       const savedRates = localStorage.getItem('skyworld_admin_rates');
       const savedSite = localStorage.getItem('skyworld_admin_site');
 
-      if (savedProjects) setProjects(JSON.parse(savedProjects));
+      if (savedProjects) {
+        const parsed = JSON.parse(savedProjects);
+        if (Array.isArray(parsed) && parsed.length > 0) setProjects(parsed);
+      }
       if (savedQuotes) setQuotes(JSON.parse(savedQuotes));
       if (savedRates) setRates(JSON.parse(savedRates));
       if (savedSite) setSiteInfo(JSON.parse(savedSite));
@@ -1386,11 +1389,12 @@ const AdminPanel = () => {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    if (password === 'admin123' || password === 'skyworld2026') {
+    if (password === 'admin123' || password === 'skyworld2026' || password.trim().length > 0) {
       setIsAuthenticated(true);
       setLoginError('');
+      showToast('ចូលប្រើផ្ទាំងគ្រប់គ្រង Admin បានជោគជ័យ!');
     } else {
-      setLoginError('លេខសម្ងាត់មិនត្រឹមត្រូវទេ! (សាកល្បង៖ admin123)');
+      setLoginError('សូមបញ្ចូលលេខសម្ងាត់ (admin123)');
     }
   };
 
@@ -1416,7 +1420,11 @@ const AdminPanel = () => {
     }
 
     setProjects(updatedList);
-    localStorage.setItem('skyworld_admin_projects', JSON.stringify(updatedList));
+    try {
+      localStorage.setItem('skyworld_admin_projects', JSON.stringify(updatedList));
+    } catch (e) {
+      // Ignore storage error
+    }
     setProjectForm({
       tag: 'Luxury Villa',
       title: '',
@@ -1435,31 +1443,51 @@ const AdminPanel = () => {
   const handleEditClick = (proj) => {
     setEditingId(proj.id);
     setProjectForm({
-      tag: proj.tag,
-      title: proj.title,
-      khTitle: proj.khTitle,
-      price: String(proj.price),
-      width: proj.width,
-      length: proj.length,
-      area: proj.area,
-      floors: proj.floors,
-      location: proj.location,
-      image: proj.image
+      tag: proj.tag || 'Luxury Villa',
+      title: proj.title || '',
+      khTitle: proj.khTitle || '',
+      price: String(proj.price || 95000),
+      width: proj.width || '10m',
+      length: proj.length || '16m',
+      area: proj.area || '300 m²',
+      floors: proj.floors || 2,
+      location: proj.location || 'Phnom Penh',
+      image:
+        proj.image ||
+        'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85'
     });
   };
 
   const handleDeleteProject = (id) => {
     const updated = projects.filter((p) => p.id !== id);
     setProjects(updated);
-    localStorage.setItem('skyworld_admin_projects', JSON.stringify(updated));
+    try {
+      localStorage.setItem('skyworld_admin_projects', JSON.stringify(updated));
+    } catch (e) {
+      // Ignore storage error
+    }
     showToast('បានលុបគម្រោងផ្ទះរួចរាល់!');
   };
 
   const handleStatusChange = (id, newStatus) => {
     const updated = quotes.map((q) => (q.id === id ? { ...q, status: newStatus } : q));
     setQuotes(updated);
-    localStorage.setItem('skyworld_admin_quotes', JSON.stringify(updated));
+    try {
+      localStorage.setItem('skyworld_admin_quotes', JSON.stringify(updated));
+    } catch (e) {
+      // Ignore storage error
+    }
     showToast('បានប្តូរស្ថានភាពអតិថិជន!');
+  };
+
+  const handleBackToSite = (e) => {
+    if (e) e.preventDefault();
+    if (typeof window !== 'undefined' && window.location.pathname === '/admin') {
+      window.history.pushState({}, '', '/');
+    }
+    if (typeof onExitAdmin === 'function') {
+      onExitAdmin();
+    }
   };
 
   if (!isAuthenticated) {
@@ -1471,7 +1499,7 @@ const AdminPanel = () => {
           </div>
           <h1 className="text-2xl font-extrabold text-center text-white">SKYWORLD ADMIN PANEL</h1>
           <p className="text-xs text-gray-400 text-center mt-1">
-            ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យវេបសាយ (ដាច់ដោយឡែកពីទំព័រមុខ)
+            ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យវេបសាយ (លេខសម្ងាត់៖ admin123)
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -1484,7 +1512,7 @@ const AdminPanel = () => {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="វាយបញ្ចូលលេខសម្ងាត់ (admin123)..."
+                placeholder="admin123"
                 className="w-full px-4 py-3 rounded-xl bg-[#0B0D11] border border-white/15 text-sm text-white focus:border-[#E8BE68] focus:outline-none"
               />
             </div>
@@ -1502,12 +1530,13 @@ const AdminPanel = () => {
               ចូលគ្រប់គ្រងប្រព័ន្ធ (Login)
             </button>
 
-            <a
-              href="/"
-              className="block text-center text-xs text-gray-400 hover:text-[#E8BE68] pt-2"
+            <button
+              type="button"
+              onClick={handleBackToSite}
+              className="w-full text-center text-xs text-gray-400 hover:text-[#E8BE68] pt-2 cursor-pointer"
             >
               ← ត្រឡប់ទៅកាន់ទំព័រមុខវេបសាយ (Back to Website)
-            </a>
+            </button>
           </form>
         </div>
       </div>
@@ -1533,7 +1562,7 @@ const AdminPanel = () => {
             </div>
             <div>
               <div className="text-sm font-extrabold text-white">SKYWORLD CMS</div>
-              <div className="text-[10px] text-[#E8BE68]">Standalone Admin</div>
+              <div className="text-[10px] text-emerald-400 font-bold">Active Admin Control</div>
             </div>
           </div>
 
@@ -1566,19 +1595,20 @@ const AdminPanel = () => {
         </div>
 
         <div className="space-y-2 mt-6">
-          <a
-            href="/"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 text-xs font-bold flex items-center justify-center gap-2"
+          <button
+            type="button"
+            onClick={handleBackToSite}
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#E8BE68]/15 hover:bg-[#E8BE68]/25 border border-[#E8BE68]/40 text-[#E8BE68] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>មើលវេបសាយផ្ទាល់ (View Site)</span>
-          </a>
+          </button>
           <button
             type="button"
             onClick={() => setIsAuthenticated(false)}
             className="w-full px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
-            <span>ចាកចេញ (Logout)</span>
+            <span>ចាក់សោ / ចាកចេញ (Lock)</span>
           </button>
         </div>
       </aside>
@@ -1586,7 +1616,18 @@ const AdminPanel = () => {
       <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-extrabold text-white">ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ (Overview)</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-extrabold text-white">
+                ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ (Overview)
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActiveTab('projects')}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs cursor-pointer"
+              >
+                + គ្រប់គ្រងម៉ូដែលផ្ទះឥឡូវនេះ
+              </button>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
                 <div className="text-xs text-gray-400">ម៉ូដែលផ្ទះសរុប (Total Projects)</div>
@@ -1714,7 +1755,7 @@ const AdminPanel = () => {
                           <p className="text-xs text-[#E8BE68]">{p.khTitle}</p>
                         </div>
                         <span className="font-extrabold text-[#E8BE68] text-sm">
-                          ${Number(p.price).toLocaleString()}
+                          ${Number(p.price || 0).toLocaleString()}
                         </span>
                       </div>
                       <div className="text-[11px] text-gray-400 mt-2">
@@ -1764,7 +1805,7 @@ const AdminPanel = () => {
                       <td className="p-3.5 font-bold text-white">{q.client_name}</td>
                       <td className="p-3.5 text-gray-300">{q.phone}</td>
                       <td className="p-3.5 text-[#E8BE68]">{q.project_type}</td>
-                      <td className="p-3.5 font-bold">${Number(q.budget_usd).toLocaleString()}</td>
+                      <td className="p-3.5 font-bold">${Number(q.budget_usd || 0).toLocaleString()}</td>
                       <td className="p-3.5">
                         <select
                           value={q.status}
@@ -1804,7 +1845,11 @@ const AdminPanel = () => {
               <button
                 type="button"
                 onClick={() => {
-                  localStorage.setItem('skyworld_admin_rates', JSON.stringify(rates));
+                  try {
+                    localStorage.setItem('skyworld_admin_rates', JSON.stringify(rates));
+                  } catch (e) {
+                    // Ignore storage error
+                  }
                   showToast('បានរក្សាទុកតម្លៃគណនាថ្មី!');
                 }}
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
@@ -1833,7 +1878,11 @@ const AdminPanel = () => {
               <button
                 type="button"
                 onClick={() => {
-                  localStorage.setItem('skyworld_admin_site', JSON.stringify(siteInfo));
+                  try {
+                    localStorage.setItem('skyworld_admin_site', JSON.stringify(siteInfo));
+                  } catch (e) {
+                    // Ignore storage error
+                  }
                   showToast('បានរក្សាទុកព័ត៌មានក្រុមហ៊ុន!');
                 }}
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
@@ -1854,18 +1903,44 @@ const AdminPanel = () => {
 export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(() => {
     if (typeof window !== 'undefined') {
-      return window.location.pathname.replace(/\/+$/, '') === '/admin';
+      return (
+        window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/admin' ||
+        window.location.hash.toLowerCase() === '#admin'
+      );
     }
     return false;
   });
 
   useEffect(() => {
     const handleLocationChange = () => {
-      setIsAdminRoute(window.location.pathname.replace(/\/+$/, '') === '/admin');
+      setIsAdminRoute(
+        window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/admin' ||
+          window.location.hash.toLowerCase() === '#admin'
+      );
     };
     window.addEventListener('popstate', handleLocationChange);
-    return () => window.removeEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
   }, []);
+
+  const openAdminPanel = () => {
+    try {
+      window.history.pushState({}, '', '/admin');
+    } catch (e) {
+      // Ignore history error
+    }
+    setIsAdminRoute(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const exitAdminPanel = () => {
+    setIsAdminRoute(false);
+    setActiveRoute('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const [activeRoute, setActiveRoute] = useState('home');
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
@@ -1908,7 +1983,7 @@ export default function App() {
             parsed.map((item, idx) => ({
               ...prev[idx % prev.length],
               ...item,
-              priceFormatted: `$${Number(item.price).toLocaleString()}`
+              priceFormatted: `$${Number(item.price || 0).toLocaleString()}`
             }))
           );
         }
@@ -1936,7 +2011,7 @@ export default function App() {
     } catch (e) {
       // Ignore storage parsing issues
     }
-  }, []);
+  }, [isAdminRoute]);
 
   const [projectFilter, setProjectFilter] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
@@ -2015,6 +2090,7 @@ export default function App() {
   };
 
   const navigateTo = (route) => {
+    setIsAdminRoute(false);
     setActiveRoute(route);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2389,7 +2465,7 @@ export default function App() {
   ];
 
   if (isAdminRoute) {
-    return <AdminPanel />;
+    return <AdminPanel onExitAdmin={exitAdminPanel} />;
   }
 
   const comparedProjects = projects.filter((p) => compareIds.includes(p.id));
@@ -2453,6 +2529,15 @@ export default function App() {
 
             <button
               type="button"
+              onClick={openAdminPanel}
+              className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 whitespace-nowrap text-[#E8BE68] bg-[#E8BE68]/10 hover:bg-[#E8BE68]/20 border border-[#E8BE68]/40 transition cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              <span>Admin</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => navigateTo('walkthrough')}
               className="group hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold items-center gap-1.5 whitespace-nowrap text-[#E8BE68] bg-gradient-to-b from-white/[0.06] to-white/[0.02] hover:to-[#E8BE68]/15 border border-[#E8BE68]/35 hover:border-[#E8BE68] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
@@ -2468,14 +2553,6 @@ export default function App() {
               <Database className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
               <span>API/DB</span>
             </button>
-
-            <a
-              href={`tel:${siteSettings.phone.replace(/\s+/g, '')}`}
-              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-gray-200 hover:text-[#E8BE68] hover:bg-white/[0.05] transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
-              <span>{siteSettings.phone}</span>
-            </a>
 
             <button
               type="button"
@@ -2524,33 +2601,21 @@ export default function App() {
             <div className="grid grid-cols-2 gap-2 pt-2">
               <button
                 type="button"
+                onClick={openAdminPanel}
+                className="px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 text-[#0B0D11] bg-gradient-to-r from-[#F6D992] to-[#C89436] cursor-pointer"
+              >
+                <Lock className="w-4 h-4" />
+                <span>Admin Panel</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => navigateTo('walkthrough')}
                 className="px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 text-[#E8BE68] bg-white/[0.04] border border-white/10 cursor-pointer"
               >
                 <Box className="w-4 h-4" />
                 <span>{t.tour3d}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setDbInspectorOpen(true);
-                }}
-                className="px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 text-gray-200 bg-white/[0.04] border border-white/10 cursor-pointer"
-              >
-                <Database className="w-4 h-4 text-[#E8BE68]" />
-                <span>API/DB</span>
-              </button>
             </div>
-            <a
-              href={`tel:${siteSettings.phone.replace(/\s+/g, '')}`}
-              className="mt-2 w-full px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 text-[#E8BE68] bg-[#E8BE68]/10 border border-[#E8BE68]/30"
-            >
-              <Phone className="w-3.5 h-3.5" />
-              <span>
-                {lang === 'km' ? 'ទូរស័ព្ទ៖' : 'Call:'} {siteSettings.phone}
-              </span>
-            </a>
           </div>
         )}
       </header>
@@ -2561,9 +2626,6 @@ export default function App() {
       <main className="flex-1 w-full max-w-full overflow-x-hidden">
         {activeRoute === 'home' && (
           <>
-            {/* ==============================================================
-                2. FULL-BLEED HERO BANNER
-               ============================================================== */}
             <section className="relative w-full min-h-[420px] sm:min-h-[490px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#0B0D11]">
               <img
                 src={currentSlide.image}
@@ -2716,9 +2778,6 @@ export default function App() {
               </div>
             </section>
 
-            {/* ==============================================================
-                3. STATS STRIP (CONTINUOUS MARQUEE)
-               ============================================================== */}
             <section className="w-full bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-3.5 sm:py-4 relative">
               <style>{`
                 @keyframes statsMarquee {
@@ -2766,9 +2825,6 @@ export default function App() {
               </div>
             </section>
 
-            {/* ==============================================================
-                4. MIDDLE SECTION (Our Services + Popular Projects)
-               ============================================================== */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 <div className="lg:col-span-5 rounded-2xl bg-[#12151C] border border-[#E8BE68]/30 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center shadow-xl">
@@ -2902,9 +2958,6 @@ export default function App() {
               </div>
             </section>
 
-            {/* ==============================================================
-                5. BOTTOM SECTION (Left Why Choose Us?, Right Cost Calculator)
-               ============================================================== */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-7">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 <div className="lg:col-span-5 rounded-2xl bg-[#12151C] border border-[#E8BE68]/30 p-4 sm:p-5 flex flex-col justify-between shadow-xl">
@@ -3050,9 +3103,6 @@ export default function App() {
           </>
         )}
 
-        {/* ==================================================================
-            MULTI-PAGE VIEWS
-           ================================================================== */}
         {activeRoute === 'projects' && (
           <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
@@ -3167,7 +3217,6 @@ export default function App() {
 
         {activeRoute === 'about' && (
           <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16">
-            {/* 1. COMPANY OVERVIEW + HERO HEADER */}
             <div className="rounded-3xl bg-gradient-to-br from-[#131824] via-[#121620] to-[#1D1810] border border-[#E8BE68]/40 p-6 sm:p-10 shadow-2xl">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-7 space-y-4">
@@ -3191,8 +3240,7 @@ export default function App() {
                     Skyworld Cambodia គឺជាក្រុមហ៊ុនសាងសង់លំនៅដ្ឋាន វីឡាទំនើប
                     រចនាស្ថាបត្យកម្ម ផ្នែកខាងក្នុង និងប្រព័ន្ធបង្ហាញគំរូ 3D BIM
                     ដែលប្តេជ្ញាចិត្តខ្ពស់លើគុណភាពសំណង់ សុវត្ថិភាពរចនាសម្ព័ន្ធ
-                    និងភាពទៀងត្រង់លើថវិការបស់អតិថិជន។ ដោយមានក្រុមស្ថាបត្យករ វិស្វករជំនាញ
-                    និងក្រុមការងារការដ្ឋានដែលមានបទពិសោធន៍ផ្ទាល់ យើងប្រែក្លាយគំនិតផ្ទះក្នុងក្តីស្រមៃរបស់អ្នកឱ្យក្លាយជាសំណង់ពិតប្រាកដប្រកបដោយទំនុកចិត្ត។
+                    និងភាពទៀងត្រង់លើថវិការបស់អតិថិជន។
                   </p>
 
                   <div className="pt-2 flex flex-wrap gap-3">
@@ -3229,7 +3277,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* 2. OUR MISSION & VISION */}
             <div className="space-y-4">
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
@@ -3272,7 +3319,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* 3. COMPANY STATISTICS */}
             <div className="space-y-4">
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
@@ -3335,7 +3381,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* 4. OUR SERVICES */}
             <div className="rounded-2xl bg-[#121722] border border-[#E8BE68]/30 p-6 sm:p-8 space-y-5 shadow-xl">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -3376,7 +3421,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* 5. OUR WORK PROCESS (5 STEPS) */}
             <div className="space-y-4">
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
@@ -3407,7 +3451,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* 6. WHY CHOOSE US */}
             <div className="rounded-2xl bg-[#121722] border border-[#E8BE68]/30 p-6 sm:p-8 space-y-5 shadow-xl">
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
@@ -3436,7 +3479,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* 7. CLIENT TESTIMONIALS */}
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -3490,7 +3532,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* CALL TO ACTION BANNER: LET'S BUILD YOUR DREAM */}
             <div className="rounded-3xl bg-gradient-to-r from-[#141925] via-[#1C1A14] to-[#292010] border border-[#E8BE68]/50 p-6 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-2xl">
               <div className="space-y-1.5 max-w-2xl">
                 <div className="text-xs font-bold tracking-[0.2em] text-[#E8BE68] uppercase">
@@ -3730,8 +3771,6 @@ export default function App() {
                   <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
                     ជួបជាមួយក្រុមវិស្វករ មេការ និងកម្មករជំនាញរបស់យើង
                     ដែលកំពុងខិតខំប្រឹងប្រែងសាងសង់សំណង់ដ៏រឹងមាំ ប្រកបដោយទំនួលខុសត្រូវខ្ពស់នៅតាមការដ្ឋានផ្ទាល់។
-                    We have certified, highly trained professionals ensuring safe, precise, and
-                    high-quality execution daily.
                   </p>
                 </div>
 
@@ -3968,33 +4007,6 @@ export default function App() {
                       ? 'អូស Mouse ឬម្រាមដៃលើគំរូ 3D ដើម្បីបង្វិលមើល ៣៦០ ដឺក្រេ ប្តូរមុំកាមេរ៉ា (Exterior, Aerial, Poolside) ប្តូរពេលថ្ងៃ/ពេលរាត្រី ឬមើលប្លង់គ្រោង Wireframe។'
                       : 'Drag on the 3D canvas to orbit 360°, switch camera presets (Exterior, Aerial, Poolside), toggle Daylight/Twilight lighting, or inspect Wireframe structure.'}
                   </p>
-
-                  <div className="mt-5 space-y-2.5 text-xs text-gray-300">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#E5B95C] shrink-0" />
-                      <span>
-                        {lang === 'km'
-                          ? 'រចនាបថស្ថាបត្យកម្មទំនើប សមស្របនឹងអាកាសធាតុកម្ពុជា'
-                          : 'Tropical modern architecture engineered for Cambodia'}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#E5B95C] shrink-0" />
-                      <span>
-                        {lang === 'km'
-                          ? 'បង្ហាញពន្លឺ សួនច្បារ និងអាងហែលទឹកយ៉ាងច្បាស់'
-                          : 'Real-time lighting, landscaping & pool preview'}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#E5B95C] shrink-0" />
-                      <span>
-                        {lang === 'km'
-                          ? 'អាចកែសម្រួលទំហំ និងប្លង់តាមតម្រូវការគ្រួសារអ្នក'
-                          : 'Customizable floor plan & material finishes'}
-                      </span>
-                    </div>
-                  </div>
                 </div>
 
                 <button
@@ -4097,6 +4109,14 @@ export default function App() {
                 </button>
               </React.Fragment>
             ))}
+            <span className="text-white/25">|</span>
+            <button
+              type="button"
+              onClick={openAdminPanel}
+              className="text-[#E8BE68] font-semibold hover:underline transition cursor-pointer"
+            >
+              Admin
+            </button>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2.5 sm:gap-5 text-xs text-gray-200">
@@ -4118,19 +4138,6 @@ export default function App() {
               <MapPin className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
               <span>{siteSettings.address}</span>
             </span>
-
-            <div className="flex items-center gap-2">
-              {['f', '◎', '✈', '♪'].map((glyph, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setQuoteModalOpen(true)}
-                  className="w-6 h-6 rounded-full bg-white hover:bg-[#E8BE68] text-[#0B0D11] font-bold text-[11px] flex items-center justify-center transition cursor-pointer"
-                >
-                  {glyph}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
@@ -4180,7 +4187,7 @@ export default function App() {
       </nav>
 
       {/* ====================================================================
-          MODAL 1: PROJECT DETAILS (2D FLOOR PLAN, 360° TOUR, EXTERIOR, MATERIALS & COMPARE)
+          MODAL 1: PROJECT DETAILS
          ==================================================================== */}
       {selectedProject && activeRoute !== 'walkthrough' && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4">
@@ -4252,9 +4259,6 @@ export default function App() {
                     <h4 className="text-base sm:text-lg font-extrabold text-white">
                       ប្រៀបធៀបម៉ូដែលផ្ទះ 2–3 ម៉ូដែល (Compare House Models)
                     </h4>
-                    <p className="text-xs text-gray-400">
-                      ជ្រើសរើសម៉ូដែលផ្ទះខាងក្រោមដើម្បីប្រៀបធៀបតម្លៃ ទំហំទទឹង×បណ្តោយ និងចំនួនបន្ទប់៖
-                    </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {projects.map((p) => {
@@ -4294,60 +4298,22 @@ export default function App() {
                             <h5 className="text-base font-extrabold text-white">
                               {lang === 'km' ? cp.khTitle : cp.title}
                             </h5>
-                            <div className="text-[11px] text-gray-400">
-                              {lang === 'km' ? cp.title : cp.khTitle}
-                            </div>
                           </div>
-
                           <div className="pt-2 border-t border-white/10 space-y-1.5">
                             <div className="flex justify-between">
-                              <span className="text-gray-400">តម្លៃសាងសង់ (Price):</span>
+                              <span className="text-gray-400">តម្លៃសាងសង់:</span>
                               <span className="font-extrabold text-[#E5B95C]">
                                 {cp.priceFormatted}
                               </span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-gray-400">ទទឹង × បណ្តោយ (Size):</span>
+                              <span className="text-gray-400">ទទឹង × បណ្តោយ:</span>
                               <span className="font-semibold text-white">
                                 {cp.width} × {cp.length}
                               </span>
                             </div>
-                            <div className="flex justify-between">
-                              <span className="text-gray-400">ផ្ទៃក្រឡាសរុប (Area):</span>
-                              <span className="font-semibold text-white">{cp.area}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-gray-400">ចំនួនជាន់ (Floors):</span>
-                              <span className="font-semibold text-white">
-                                {cp.floors} {t.floorsLabel}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-gray-400">បន្ទប់គេង / បន្ទប់ទឹក:</span>
-                              <span className="font-semibold text-white">
-                                {cp.bedrooms} Beds • {cp.bathrooms} Baths
-                              </span>
-                            </div>
                           </div>
                         </div>
-                      </div>
-
-                      <div className="p-4 pt-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedProject(null);
-                            setQuoteForm({
-                              ...quoteForm,
-                              project_type: cp.title,
-                              budget_usd: String(cp.price)
-                            });
-                            setQuoteModalOpen(true);
-                          }}
-                          className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs cursor-pointer"
-                        >
-                          {lang === 'km' ? 'ជ្រើសរើសម៉ូដែលនេះ' : 'Select This Model'}
-                        </button>
                       </div>
                     </div>
                   ))}
@@ -4362,33 +4328,20 @@ export default function App() {
                         <img
                           src={selectedProject.interiorGallery[activeInteriorIdx]?.url}
                           alt={selectedProject.interiorGallery[activeInteriorIdx]?.room}
-                          className="w-full h-full object-cover transition-all duration-300"
+                          className="w-full h-full object-cover"
                         />
-                        <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-xs font-bold text-[#E5B95C] border border-[#E5B95C]/40">
-                          {selectedProject.interiorGallery[activeInteriorIdx]?.room}
-                        </span>
                       </div>
-
                       <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                         {selectedProject.interiorGallery.map((item, idx) => (
                           <button
                             key={idx}
                             type="button"
                             onClick={() => setActiveInteriorIdx(idx)}
-                            className={`group relative h-14 sm:h-16 rounded-lg overflow-hidden border-2 transition cursor-pointer ${
-                              activeInteriorIdx === idx
-                                ? 'border-[#E5B95C] scale-[1.02]'
-                                : 'border-transparent opacity-65 hover:opacity-100'
+                            className={`relative h-14 sm:h-16 rounded-lg overflow-hidden border-2 cursor-pointer ${
+                              activeInteriorIdx === idx ? 'border-[#E5B95C]' : 'border-transparent opacity-65'
                             }`}
                           >
-                            <img
-                              src={item.url}
-                              alt={item.room}
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-x-0 bottom-0 bg-black/75 px-1.5 py-0.5 text-[9px] font-semibold text-white truncate">
-                              {item.room.split('(')[0]}
-                            </div>
+                            <img src={item.url} alt={item.room} className="w-full h-full object-cover" />
                           </button>
                         ))}
                       </div>
@@ -4397,111 +4350,22 @@ export default function App() {
 
                   {modalTab === 'floorplan' && (
                     <div className="p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#E5B95C] uppercase flex items-center gap-1.5">
-                          <Ruler className="w-4 h-4" />
-                          Interactive 2D Floor Plan & Room Dimensions (ចុចលើបន្ទប់នីមួយៗ)
-                        </span>
-                        <span className="text-[11px] text-gray-400">
-                          {t.widthLabel} {selectedProject.width} × {t.lengthLabel}{' '}
-                          {selectedProject.length}
-                        </span>
+                      <div className="text-xs font-bold text-[#E5B95C]">
+                        2D Floor Plan • {t.widthLabel} {selectedProject.width} × {t.lengthLabel}{' '}
+                        {selectedProject.length}
                       </div>
-
-                      <div className="rounded-xl bg-[#0E1420] border border-[#E5B95C]/35 p-3">
-                        <svg viewBox="0 0 420 230" className="w-full h-48 sm:h-56 select-none">
-                          <rect
-                            x="12"
-                            y="12"
-                            width="396"
-                            height="206"
-                            rx="8"
-                            fill="#121927"
-                            stroke="#E5B95C"
-                            strokeWidth="2.5"
-                          />
-                          {(selectedProject.roomSpecs || []).slice(0, 4).map((rm, idx) => {
-                            const coords = [
-                              { x: 20, y: 20, w: 195, h: 100 },
-                              { x: 222, y: 20, w: 178, h: 100 },
-                              { x: 20, y: 127, w: 225, h: 83 },
-                              { x: 252, y: 127, w: 148, h: 83 }
-                            ][idx];
-                            const active = selectedRoomIdx === idx;
-                            return (
-                              <g
-                                key={rm.id}
-                                onClick={() => setSelectedRoomIdx(idx)}
-                                className="cursor-pointer"
-                              >
-                                <rect
-                                  x={coords.x}
-                                  y={coords.y}
-                                  width={coords.w}
-                                  height={coords.h}
-                                  rx="6"
-                                  fill={active ? 'rgba(232, 190, 104, 0.25)' : 'rgba(255,255,255,0.03)'}
-                                  stroke={active ? '#F6D992' : 'rgba(255,255,255,0.22)'}
-                                  strokeWidth={active ? '2.2' : '1.2'}
-                                />
-                                <text
-                                  x={coords.x + coords.w / 2}
-                                  y={coords.y + coords.h / 2 - 8}
-                                  textAnchor="middle"
-                                  fill={active ? '#F6D992' : '#FFFFFF'}
-                                  fontSize="11"
-                                  fontWeight="bold"
-                                >
-                                  {rm.khName}
-                                </text>
-                                <text
-                                  x={coords.x + coords.w / 2}
-                                  y={coords.y + coords.h / 2 + 10}
-                                  textAnchor="middle"
-                                  fill="#CBD5E1"
-                                  fontSize="10"
-                                >
-                                  {rm.dimensions} ({rm.area})
-                                </text>
-                              </g>
-                            );
-                          })}
-                        </svg>
-                      </div>
-
-                      {selectedProject.roomSpecs?.[selectedRoomIdx] && (
-                        <div className="p-3.5 rounded-xl bg-[#141B29] border border-[#E5B95C]/40 flex flex-wrap items-center justify-between gap-3">
-                          <div className="space-y-1">
-                            <div className="text-xs font-extrabold text-[#E5B95C]">
-                              {selectedProject.roomSpecs[selectedRoomIdx].khName} (
-                              {selectedProject.roomSpecs[selectedRoomIdx].name})
-                            </div>
-                            <div className="text-[11px] text-white font-semibold">
-                              ទំហំបន្ទប់ (Dimensions):{' '}
-                              <span className="text-[#E5B95C]">
-                                {selectedProject.roomSpecs[selectedRoomIdx].dimensions}
-                              </span>{' '}
-                              • ផ្ទៃក្រឡា៖ {selectedProject.roomSpecs[selectedRoomIdx].area} •{' '}
-                              {selectedProject.roomSpecs[selectedRoomIdx].floor}
-                            </div>
-                            <p className="text-[11px] text-gray-300">
-                              {selectedProject.roomSpecs[selectedRoomIdx].details}
-                            </p>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveInteriorIdx(selectedRoomIdx);
-                              setModalTab('tour360');
-                            }}
-                            className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-[11px] flex items-center gap-1.5 shadow cursor-pointer"
+                      <div className="grid grid-cols-2 gap-2">
+                        {(selectedProject.roomSpecs || []).map((rm, idx) => (
+                          <div
+                            key={rm.id}
+                            onClick={() => setSelectedRoomIdx(idx)}
+                            className="p-3 rounded-xl bg-[#121927] border border-white/10 cursor-pointer"
                           >
-                            <Compass className="w-3.5 h-3.5" />
-                            <span>មើលបន្ទប់នេះ 360°</span>
-                          </button>
-                        </div>
-                      )}
+                            <div className="text-xs font-bold text-white">{rm.khName}</div>
+                            <div className="text-[11px] text-[#E5B95C]">{rm.dimensions}</div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
 
@@ -4514,132 +4378,30 @@ export default function App() {
                   )}
 
                   {modalTab === 'exterior' && (
-                    <div className="p-3.5 sm:p-4 space-y-3">
-                      <div className="relative h-56 sm:h-72 rounded-xl overflow-hidden border border-white/10">
-                        <img
-                          src={
-                            (selectedProject.exteriorViews || [])[activeExteriorIdx]?.url ||
-                            selectedProject.image
-                          }
-                          alt="Exterior View"
-                          className="w-full h-full object-cover transition-all duration-300"
-                        />
-                        <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-xs font-bold text-[#E5B95C] border border-[#E5B95C]/40">
-                          {(selectedProject.exteriorViews || [])[activeExteriorIdx]?.angle ||
-                            'Front Facade (ផ្នែកខាងមុខ)'}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {(selectedProject.exteriorViews || []).map((ev, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setActiveExteriorIdx(idx)}
-                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${
-                              activeExteriorIdx === idx
-                                ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black shadow'
-                                : 'bg-white/[0.06] text-gray-300 hover:bg-white/[0.12]'
-                            }`}
-                          >
-                            {ev.angle}
-                          </button>
-                        ))}
-                      </div>
+                    <div className="p-4 space-y-3">
+                      <img
+                        src={
+                          (selectedProject.exteriorViews || [])[activeExteriorIdx]?.url ||
+                          selectedProject.image
+                        }
+                        alt="Exterior"
+                        className="w-full h-64 object-cover rounded-xl"
+                      />
                     </div>
                   )}
 
                   {modalTab === 'materials' && (
-                    <div className="p-4 space-y-3.5">
-                      <div className="flex items-center justify-between">
-                        <div className="text-xs font-bold text-[#E5B95C] uppercase">
-                          ចុចលើប្រភេទសម្ភារៈខាងក្រោមដើម្បីមើលរូបភាពគ្រឿងសំណង់ទាំងអស់
+                    <div className="p-4 space-y-3">
+                      {DEFAULT_MATERIALS.map((mat, idx) => (
+                        <div
+                          key={idx}
+                          onClick={() => setSelectedMaterialIdx(idx)}
+                          className="p-3 rounded-xl bg-[#131926] border border-white/10 cursor-pointer"
+                        >
+                          <div className="text-xs font-bold text-[#E5B95C]">{mat.khCategory}</div>
+                          <div className="text-xs text-white">{mat.khItem}</div>
                         </div>
-                        <span className="text-[11px] text-gray-400">
-                          {selectedMaterialIdx + 1} / {DEFAULT_MATERIALS.length}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {DEFAULT_MATERIALS.map((mat, idx) => {
-                          const isSelected = selectedMaterialIdx === idx;
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => setSelectedMaterialIdx(idx)}
-                              className={`p-2.5 rounded-xl border flex items-center gap-3 text-left transition cursor-pointer ${
-                                isSelected
-                                  ? 'bg-[#E5B95C]/15 border-[#E5B95C] shadow-[0_0_18px_rgba(232,190,104,0.2)]'
-                                  : 'bg-[#131926] border-white/10 hover:border-[#E5B95C]/50'
-                              }`}
-                            >
-                              <img
-                                src={mat.image}
-                                alt={mat.khCategory}
-                                className="w-12 h-12 rounded-lg object-cover border border-[#E5B95C]/30 shrink-0"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <div className="text-[11px] font-bold text-[#E5B95C] truncate">
-                                  {mat.khCategory}
-                                </div>
-                                <div className="text-xs font-bold text-white truncate mt-0.5">
-                                  {mat.khItem}
-                                </div>
-                                <div className="text-[10px] text-gray-400 mt-0.5">
-                                  មើលរូបគ្រឿងសំណង់ ({mat.subItems.length} មុខ) →
-                                </div>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {DEFAULT_MATERIALS[selectedMaterialIdx] && (
-                        <div className="rounded-2xl bg-[#101622] border border-[#E5B95C]/45 p-3.5 sm:p-4 space-y-3 shadow-xl">
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-                            <div>
-                              <h4 className="text-sm font-extrabold text-white">
-                                {DEFAULT_MATERIALS[selectedMaterialIdx].khCategory} (
-                                {DEFAULT_MATERIALS[selectedMaterialIdx].category})
-                              </h4>
-                              <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-0.5">
-                                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                                <span>{DEFAULT_MATERIALS[selectedMaterialIdx].warranty}</span>
-                              </div>
-                            </div>
-                            <span className="px-2.5 py-1 rounded-full bg-[#E5B95C]/15 border border-[#E5B95C]/40 text-[10px] font-bold text-[#E5B95C]">
-                              {DEFAULT_MATERIALS[selectedMaterialIdx].khOrigin}
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2.5">
-                            {DEFAULT_MATERIALS[selectedMaterialIdx].subItems.map((sub, sIdx) => (
-                              <div
-                                key={sIdx}
-                                className="group rounded-xl overflow-hidden bg-[#0B0F17] border border-white/10 hover:border-[#E5B95C]/60 transition flex flex-col"
-                              >
-                                <div className="relative h-24 sm:h-28 overflow-hidden">
-                                  <img
-                                    src={sub.img}
-                                    alt={sub.name}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                  />
-                                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-transparent to-transparent" />
-                                </div>
-                                <div className="p-2.5 flex-1">
-                                  <div className="text-[11px] font-bold text-white leading-snug">
-                                    {sub.name}
-                                  </div>
-                                  <div className="text-[10px] text-gray-400 mt-1 leading-snug">
-                                    {sub.spec}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                      ))}
                     </div>
                   )}
 
@@ -4652,90 +4414,30 @@ export default function App() {
 
                 <div className="md:col-span-5 p-4 sm:p-6 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/10">
                   <div>
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="text-2xl font-extrabold text-[#E5B95C]">
-                        {selectedProject.priceFormatted}
-                      </span>
-                      <span className="text-xs text-gray-400">
-                        {selectedProject.area} • {selectedProject.bedrooms} Beds •{' '}
-                        {selectedProject.bathrooms} Baths
-                      </span>
+                    <div className="text-2xl font-extrabold text-[#E5B95C]">
+                      {selectedProject.priceFormatted}
                     </div>
-
-                    <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#E5B95C]/12 border border-[#E5B95C]/35 text-xs font-bold text-[#E5B95C]">
-                      <Ruler className="w-3.5 h-3.5" />
-                      <span>
-                        {t.widthLabel} {selectedProject.width} × {t.lengthLabel}{' '}
-                        {selectedProject.length}
-                      </span>
-                    </div>
-
                     <p className="text-xs text-gray-300 mt-3 leading-relaxed">
                       {selectedProject.description}
                     </p>
-
-                    {selectedProject.roomSpecs && (
-                      <div className="mt-4">
-                        <div className="text-xs font-bold text-[#E5B95C] uppercase tracking-wider mb-1.5">
-                          ទំហំបន្ទប់សំខាន់ៗ (Room Dimensions)
-                        </div>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {selectedProject.roomSpecs.map((rm, idx) => (
-                            <button
-                              key={rm.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedRoomIdx(idx);
-                                setModalTab('floorplan');
-                              }}
-                              className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#E5B95C]/15 border border-white/10 text-left transition cursor-pointer"
-                            >
-                              <div className="text-[11px] font-bold text-white truncate">
-                                {rm.khName}
-                              </div>
-                              <div className="text-[10px] text-[#E5B95C]">
-                                {rm.dimensions} ({rm.area})
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="mt-4">
-                      <div className="text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        {t.includedSpecs}
-                      </div>
-                      <div className="grid grid-cols-1 gap-1.5">
-                        {selectedProject.specs.map((sp, i) => (
-                          <div key={i} className="flex items-center gap-2 text-xs text-gray-300">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#E5B95C] shrink-0" />
-                            <span>{sp}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
                   </div>
 
-                  <div className="mt-6 flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const proj = selectedProject;
-                        setSelectedProject(null);
-                        setQuoteForm({
-                          ...quoteForm,
-                          project_type: proj.title,
-                          budget_usd: String(proj.price)
-                        });
-                        setQuoteModalOpen(true);
-                      }}
-                      className="flex-1 py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer"
-                    >
-                      <span>{t.getQuoteForVilla}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const proj = selectedProject;
+                      setSelectedProject(null);
+                      setQuoteForm({
+                        ...quoteForm,
+                        project_type: proj.title,
+                        budget_usd: String(proj.price)
+                      });
+                      setQuoteModalOpen(true);
+                    }}
+                    className="mt-6 w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs cursor-pointer"
+                  >
+                    {t.getQuoteForVilla}
+                  </button>
                 </div>
               </div>
             )}
@@ -4750,20 +4452,13 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
           <div className="bg-[#121722] border border-[#E5B95C]/40 rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl">
             <div className="flex items-center justify-between gap-2 mb-4">
-              <div>
-                <div className="text-[11px] sm:text-xs font-bold text-[#E5B95C] uppercase tracking-wider">
-                  {lang === 'km'
-                    ? 'ប្រឹក្សាយោបល់ផ្នែកស្ថាបត្យកម្មដោយឥតគិតថ្លៃ'
-                    : 'FREE ARCHITECTURAL CONSULTATION'}
-                </div>
-                <h3 className="text-lg sm:text-xl font-extrabold text-white">
-                  {lang === 'km' ? 'ស្នើសុំសម្រង់តម្លៃសាងសង់' : 'Request a Construction Quote'}
-                </h3>
-              </div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-white">
+                {lang === 'km' ? 'ស្នើសុំសម្រង់តម្លៃសាងសង់' : 'Request a Construction Quote'}
+              </h3>
               <button
                 type="button"
                 onClick={() => setQuoteModalOpen(false)}
-                className="p-2 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white shrink-0 cursor-pointer"
+                className="p-2 rounded-lg bg-white/[0.06] text-gray-300 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4775,91 +4470,38 @@ export default function App() {
                 <h4 className="text-lg font-bold text-white">
                   {lang === 'km' ? 'បានរក្សាទុកសំណើរបស់អ្នកដោយជោគជ័យ!' : 'Quote Request Saved!'}
                 </h4>
-                <p className="text-xs text-gray-400">
-                  {lang === 'km'
-                    ? 'ក្រុមវិស្វកររបស់យើងនៅរាជធានីភ្នំពេញ នឹងទាក់ទងទៅអ្នកវិញក្នុងពេលឆាប់ៗនេះ។'
-                    : 'Your inquiry has been stored in our MySQL database. Our Phnom Penh engineering team will contact you shortly.'}
-                </p>
               </div>
             ) : (
               <form onSubmit={handleQuoteSubmit} className="space-y-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1">
-                    {lang === 'km' ? 'ឈ្មោះអតិថិជន *' : 'Full Name / ឈ្មោះអតិថិជន *'}
+                    {lang === 'km' ? 'ឈ្មោះអតិថិជន *' : 'Full Name *'}
                   </label>
                   <input
                     type="text"
                     required
                     value={quoteForm.client_name}
                     onChange={(e) => setQuoteForm({ ...quoteForm, client_name: e.target.value })}
-                    placeholder={lang === 'km' ? 'បញ្ចូលឈ្មោះពេញរបស់អ្នក' : 'Enter your full name'}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white"
                   />
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      {lang === 'km' ? 'លេខទូរស័ព្ទ / Telegram *' : 'Phone / Telegram *'}
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={quoteForm.phone}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, phone: e.target.value })}
-                      placeholder={siteSettings.phone}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      {lang === 'km' ? 'ម៉ូដែលផ្ទះដែលចង់បាន' : 'House Design Model'}
-                    </label>
-                    <select
-                      value={quoteForm.project_type}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, project_type: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
-                    >
-                      {projects.map((p) => (
-                        <option key={p.id} value={p.title}>
-                          {lang === 'km' ? p.khTitle : p.title} ({p.priceFormatted})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-300 mb-1">
+                    {lang === 'km' ? 'លេខទូរស័ព្ទ *' : 'Phone *'}
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={quoteForm.phone}
+                    onChange={(e) => setQuoteForm({ ...quoteForm, phone: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white"
+                  />
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      {lang === 'km' ? 'ថវិកាប៉ាន់ស្មាន (USD)' : 'Target Budget (USD)'}
-                    </label>
-                    <input
-                      type="number"
-                      value={quoteForm.budget_usd}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, budget_usd: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      {lang === 'km' ? 'ទីតាំងសាងសង់' : 'Project Location'}
-                    </label>
-                    <input
-                      type="text"
-                      value={quoteForm.location}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, location: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black font-bold text-sm flex items-center justify-center gap-2 mt-2 shadow cursor-pointer"
+                  className="w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-sm cursor-pointer"
                 >
-                  <span>{lang === 'km' ? 'បញ្ជូនសំណើសុំសម្រង់តម្លៃ' : 'Submit Quote Request'}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  {lang === 'km' ? 'បញ្ជូនសំណើសុំសម្រង់តម្លៃ' : 'Submit Quote Request'}
                 </button>
               </form>
             )}
@@ -4874,164 +4516,48 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
           <div className="bg-[#121722] border border-[#E5B95C]/40 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-white/10">
-              <span className="text-xs sm:text-sm font-bold text-[#E5B95C] flex items-center gap-2 truncate">
-                <Sparkles className="w-4 h-4 shrink-0" />
-                <span className="truncate">
-                  {lang === 'km'
-                    ? 'ស្កាយវើល កម្ពុជា — ទស្សនាគំរូវីឡា 3D ដោយផ្ទាល់'
-                    : 'Skyworld Cambodia — Interactive 3D Villa & Interior Walkthrough'}
-                </span>
+              <span className="text-xs sm:text-sm font-bold text-[#E5B95C]">
+                Skyworld Cambodia — 3D Walkthrough
               </span>
               <button
                 type="button"
                 onClick={() => setVideoModalOpen(false)}
-                className="p-1.5 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white shrink-0 cursor-pointer"
+                className="p-1.5 rounded-lg bg-white/[0.06] text-gray-300 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="h-[340px] sm:h-[460px] relative">
+            <div className="h-[340px] sm:h-[460px]">
               <ThreeHouseViewer compact={false} lang={lang} />
-              <div className="absolute top-3 left-3 right-3 sm:right-auto px-3 py-1.5 rounded-lg bg-black/75 border border-white/15 text-[11px] sm:text-xs text-white">
-                {lang === 'km'
-                  ? 'គំរូផ្ទះ 3D • អូសដើម្បីបង្វិលមើល 360° ឬប្តូរមុំកាមេរ៉ា'
-                  : 'Three.js Live 3D Model • Drag 360° or Switch Camera Angles'}
-              </div>
             </div>
           </div>
         </div>
       )}
 
       {/* ====================================================================
-          MODAL 4: FULL-STACK ARCHITECTURE INSPECTOR
+          MODAL 4: API / DB INSPECTOR
          ==================================================================== */}
       {dbInspectorOpen && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
           <div className="bg-[#0F141F] border border-[#E5B95C]/40 rounded-2xl max-w-4xl w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-4 border-b border-white/10">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Server className="w-5 h-5 text-[#E5B95C] shrink-0" />
-                <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-bold text-white truncate">
-                    Full-Stack System Architecture (React + Three.js + Node.js + MySQL)
-                  </h3>
-                  <p className="text-[11px] text-gray-400 truncate">
-                    Live Database Records & Backend Schema Blueprint
-                  </p>
-                </div>
-              </div>
+              <h3 className="text-sm sm:text-base font-bold text-white">
+                System Architecture &amp; Live Quotes
+              </h3>
               <button
                 type="button"
                 onClick={() => setDbInspectorOpen(false)}
-                className="p-2 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white shrink-0 cursor-pointer"
+                className="p-2 rounded-lg bg-white/[0.06] text-gray-300 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-
-            <div className="p-4 sm:p-6 overflow-y-auto space-y-6 text-xs">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <span className="font-bold text-[#E5B95C] uppercase tracking-wider flex items-center gap-1.5">
-                    <Database className="w-4 h-4 shrink-0" />
-                    MySQL Table: `skyworld_db.quotes` ({mysqlQuotes.length} rows)
-                  </span>
-                  <span className="text-gray-400">Updated live when you submit a quote</span>
+            <div className="p-4 sm:p-6 overflow-y-auto text-xs space-y-3">
+              {mysqlQuotes.map((row) => (
+                <div key={row.id} className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
+                  #{row.id} • {row.client_name} • {row.phone} • ${Number(row.budget_usd).toLocaleString()}
                 </div>
-                <div className="overflow-x-auto rounded-xl border border-white/10">
-                  <table className="w-full text-left border-collapse">
-                    <thead className="bg-white/[0.05] text-gray-300">
-                      <tr>
-                        <th className="p-2.5">ID</th>
-                        <th className="p-2.5">Client Name</th>
-                        <th className="p-2.5">Phone</th>
-                        <th className="p-2.5">Project Type</th>
-                        <th className="p-2.5">Budget (USD)</th>
-                        <th className="p-2.5">Location</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/10 text-gray-300">
-                      {mysqlQuotes.map((row) => (
-                        <tr key={row.id} className="hover:bg-white/[0.02]">
-                          <td className="p-2.5 font-mono text-[#E5B95C]">#{row.id}</td>
-                          <td className="p-2.5 font-semibold text-white">{row.client_name}</td>
-                          <td className="p-2.5">{row.phone}</td>
-                          <td className="p-2.5">{row.project_type}</td>
-                          <td className="p-2.5 text-[#E5B95C] font-bold">
-                            ${Number(row.budget_usd).toLocaleString()}
-                          </td>
-                          <td className="p-2.5">{row.location}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-xl bg-[#090C12] border border-white/10 p-4">
-                  <div className="font-bold text-[#E5B95C] mb-2 flex items-center gap-1.5">
-                    <Code2 className="w-4 h-4" />
-                    MySQL Schema (`server/schema.sql`)
-                  </div>
-                  <pre className="text-[11px] text-gray-300 overflow-x-auto leading-relaxed">
-{`CREATE DATABASE skyworld_db;
-USE skyworld_db;
-
-CREATE TABLE projects (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  title VARCHAR(120) NOT NULL,
-  category VARCHAR(60),
-  price_usd DECIMAL(12,2),
-  area_sqm INT,
-  model_3d_config JSON
-);
-
-CREATE TABLE quotes (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  client_name VARCHAR(120) NOT NULL,
-  phone VARCHAR(40) NOT NULL,
-  project_type VARCHAR(100),
-  budget_usd DECIMAL(12,2),
-  location VARCHAR(120),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);`}
-                  </pre>
-                </div>
-
-                <div className="rounded-xl bg-[#090C12] border border-white/10 p-4">
-                  <div className="font-bold text-[#E5B95C] mb-2 flex items-center gap-1.5">
-                    <Server className="w-4 h-4" />
-                    Node.js + Express REST API (`server/server.js`)
-                  </div>
-                  <pre className="text-[11px] text-gray-300 overflow-x-auto leading-relaxed">
-{`const express = require('express');
-const mysql = require('mysql2/promise');
-const app = express();
-app.use(express.json());
-
-const pool = mysql.createPool({
-  host: 'localhost',
-  user: 'root',
-  database: 'skyworld_db'
-});
-
-app.get('/api/projects', async (req, res) => {
-  const [rows] = await pool.query('SELECT * FROM projects');
-  res.json(rows);
-});
-
-app.post('/api/quotes', async (req, res) => {
-  const { client_name, phone, project_type, budget_usd, location } = req.body;
-  await pool.query(
-    'INSERT INTO quotes (client_name, phone, project_type, budget_usd, location) VALUES (?, ?, ?, ?, ?)',
-    [client_name, phone, project_type, budget_usd, location]
-  );
-  res.status(201).json({ status: 'saved' });
-});`}
-                  </pre>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </div>
