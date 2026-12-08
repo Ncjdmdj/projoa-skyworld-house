@@ -34,56 +34,208 @@ import {
   Menu,
   Sliders,
   BookOpen,
-  Check
+  Check,
+  Layers,
+  Ruler,
+  Hammer,
+  Camera,
+  Scale
 } from 'lucide-react';
 
 // ============================================================================
-// HERO CAROUSEL SLIDES
+// [FILE 1: src/data/skyworldData.js] - ទិន្នន័យគម្រោង សេវាកម្ម និងសម្ភារៈសំណង់
 // ============================================================================
-const HERO_SLIDES = [
+const INITIAL_HERO_SLIDES = [
   {
     id: 1,
     eyebrow: 'BUILDING DREAMS TOGETHER',
+    khEyebrow: 'រួមគ្នាសាងសង់ក្តីស្រមៃរបស់អ្នក',
     titleMain: 'Building Skyworld',
+    khTitleMain: 'សាងសង់ ស្កាយវើល',
     titleHighlight: 'Cambodia',
+    khTitleHighlight: 'កម្ពុជា',
     khmerSub: 'សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក',
     tagline: 'Modern Design • Premium Quality • Trusted Quality',
+    khTagline: 'រចនាបថទំនើប • គុណភាពខ្ពស់ • ទំនុកចិត្ត និងស្តង់ដារ',
     image:
       'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1920&q=90'
   },
   {
     id: 2,
     eyebrow: 'ARCHITECTURAL EXCELLENCE',
+    khEyebrow: 'ឧត្តមភាពនៃស្ថាបត្យកម្មទំនើប',
     titleMain: 'Luxury Modern',
+    khTitleMain: 'វីឡាទំនើប',
     titleHighlight: 'Villas',
+    khTitleHighlight: 'ប្រណីតឥតខ្ចោះ',
     khmerSub: 'រចនាបថទំនើប សំណង់រឹងមាំ ប្រណីតភាពឥតខ្ចោះ',
     tagline: '3D BIM Visualization • Turnkey Construction • Phnom Penh',
+    khTagline: 'បង្ហាញគំរូ 3D • សាងសង់រួចរាល់ ១០០% • រាជធានីភ្នំពេញ',
     image:
       'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&q=90'
   },
   {
     id: 3,
     eyebrow: 'TRUSTED ACROSS CAMBODIA',
+    khEyebrow: 'ទទួលបានទំនុកចិត្តទូទាំងប្រទេសកម្ពុជា',
     titleMain: 'Smart Family',
+    khTitleMain: 'គេហដ្ឋានគ្រួសារ',
     titleHighlight: 'Residences',
+    khTitleHighlight: 'ទាន់សម័យ',
     khmerSub: 'សាងសង់ដោយវិស្វករជំនាញ និងធានាគុណភាពខ្ពស់',
     tagline: 'On-Time Delivery • Transparent Budget • 24/7 Support',
+    khTagline: 'ប្រគល់ជូនទាន់ពេលវេលា • តម្លៃច្បាស់លាស់ • គាំទ្រ 24/7',
     image:
       'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1920&q=90'
   }
 ];
 
-// ============================================================================
-// INITIAL CATALOG RECORDS (Matches MySQL `skyworld_db.projects` table)
-// ============================================================================
+const DEFAULT_MATERIALS = [
+  {
+    category: 'Structure & Concrete',
+    khCategory: 'គ្រឿងបង្គុំ និងបេតុង',
+    item: 'B35 Ready-Mix Concrete & SD390 Deformed Steel',
+    khItem: 'បេតុងលាយស្រេច B35 និងដែកថ្នាំងអំពៅ SD390 រឹងមាំខ្ពស់',
+    origin: 'SCG / Certified Standard',
+    khOrigin: 'ស្តង់ដារ SCG / អន្តរជាតិ',
+    image:
+      'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&q=85',
+    warranty: 'ធានាគុណភាពគ្រឿងបង្គុំរឹងមាំរយៈពេល ១៥ ឆ្នាំ (15-Year Structural Warranty)',
+    subItems: [
+      {
+        name: 'បេតុងលាយស្រេចកម្រិត B35 (Ready-Mix Concrete)',
+        spec: 'កម្លាំងសង្កត់ 35 MPa សម្រាប់គ្រឹះ និងសសរធ្នឹម',
+        img: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'ដែកថ្នាំងអំពៅ SD390 / SD400 (Deformed Steel Bars)',
+        spec: 'ដែកស្តង់ដារ JIS ធន់នឹងកម្លាំងទាញ និងរញ្ជួយ',
+        img: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'ស៊ីម៉ង់ត៍ SCG Super Cement',
+        spec: 'សាច់ម៉ដ្ឋ រឹងមាំ មិនងាយប្រេះស្រាំ',
+        img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'ឥដ្ឋក្រហម និងឥដ្ឋប្លុកស្រាល AAC',
+        spec: 'កាត់បន្ថយកម្តៅ និងទប់សំឡេងពីខាងក្រៅបានល្អ',
+        img: 'https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=700&q=85'
+      }
+    ]
+  },
+  {
+    category: 'Flooring & Wall Tiles',
+    khCategory: 'ឥដ្ឋការ៉ូ និងកម្រាលឈើ',
+    item: '60×120cm Anti-Slip Marble Porcelain & Burmese Teak',
+    khItem: 'ការ៉ូថ្មម៉ាប 60×120cm មិនរអិល និងឈើប្រណីត',
+    origin: 'Italy / Thailand',
+    khOrigin: 'នាំចូលពី អ៊ីតាលី / ថៃ',
+    image:
+      'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=800&q=85',
+    warranty: 'ធានាគុណភាពពណ៌ និងភាពធន់ ១០ ឆ្នាំ',
+    subItems: [
+      {
+        name: 'ការ៉ូថ្មម៉ាប Porcelain 60×120cm (បន្ទប់ទទួលភ្ញៀវ)',
+        spec: 'ផ្ទៃរលោងភ្លឺចែងចាំង ធន់នឹងការឆ្កូត',
+        img: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'កម្រាលឈើប្រណីត Engineered Burmese Teak (បន្ទប់គេង)',
+        spec: 'ផ្តល់ភាពកក់ក្តៅ មិនងាយសឹករេចរឹល និងការពារសត្វល្អិត',
+        img: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'ការ៉ូប្រឆាំងការរអិល Anti-Slip R11 (បន្ទប់ទឹក និងអាងហែលទឹក)',
+        spec: 'សុវត្ថិភាពខ្ពស់ពេលសើមទឹក',
+        img: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'កាវបិទការ៉ូ Weber Tile Adhesive & Grout',
+        spec: 'ស្អិតជាប់រឹងមាំ ការពារការរបើកឬផតការ៉ូ',
+        img: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=700&q=85'
+      }
+    ]
+  },
+  {
+    category: 'Glass & Windows',
+    khCategory: 'កញ្ចក់ និងទ្វារបង្អួច',
+    item: '12mm Tempered Low-E Double Glazed Acoustic Glass',
+    khItem: 'កញ្ចក់ការពារកម្តៅ និងសំឡេង Low-E កម្រាស់ 12mm',
+    origin: 'Euro-Spec Aluminum',
+    khOrigin: 'ស៊ុមអាលុយមីញ៉ូមស្តង់ដារអឺរ៉ុប',
+    image:
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=85',
+    warranty: 'ធានាប្រព័ន្ធស៊ុម និងកៅស៊ូការពារទឹកភ្លៀង ១០ ឆ្នាំ',
+    subItems: [
+      {
+        name: 'កញ្ចក់ Low-E Double Glazed 12mm',
+        spec: 'កាត់បន្ថយកម្តៅព្រះអាទិត្យបាន ៧០% និងកាត់បន្ថយសំឡេងរំខាន',
+        img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'ស៊ុមអាលុយមីញ៉ូម Euro-Profile កម្រាស់ 2.0mm',
+        spec: 'បាញ់ថ្នាំ Powder Coating មិនងាយហើរពណ៌ឬច្រែះ',
+        img: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'គ្រឿងបន្លាស់សោ និងត្រចៀកទ្វារ Kinlong / Hafele',
+        spec: 'បិទបើករលូន ស្ងាត់ល្អ និងមានសុវត្ថិភាពខ្ពស់',
+        img: 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'កៅស៊ូ EPDM ការពារជម្រាបទឹក និងធូលី',
+        spec: 'ការពារទឹកភ្លៀង និងខ្យល់បក់ខ្លាំង ១០០%',
+        img: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=85'
+      }
+    ]
+  },
+  {
+    category: 'Paint & Waterproofing',
+    khCategory: 'ថ្នាំលាប និងការពារជម្រាបទឹក',
+    item: 'Jotun Jotashield Extreme Weather-Resistant Coating',
+    khItem: 'ថ្នាំលាប Jotun Jotashield ធន់នឹងអាកាសធាតុ និងការពារជម្រាបទឹក',
+    origin: 'Norway / Malaysia',
+    khOrigin: 'ផលិតផល ន័រវែស / ម៉ាឡេស៊ី',
+    image:
+      'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800&q=85',
+    warranty: 'ធានាគុណភាពពណ៌មិនរបក ឬស្លេករយៈពេល ៨ ឆ្នាំ (Jotun Certified)',
+    subItems: [
+      {
+        name: 'ថ្នាំលាបផ្នែកខាងក្រៅ Jotun Jotashield AntiFade',
+        spec: 'ការពារកម្តៅ UV ធន់នឹងភ្លៀងខ្លាំង មិនងាយកាន់ស្លែឬធូលី',
+        img: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'ថ្នាំលាបផ្នែកខាងក្នុង Jotun Majestic True Beauty',
+        spec: 'សាច់ម៉ដ្ឋរលោង គ្មានក្លិនឈួល និងងាយស្រួលជូតសម្អាត',
+        img: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'ថ្នាំទ្រនាប់ការពារជាតិក្បុង Jotun Ultra Primer',
+        spec: 'ជួយឱ្យថ្នាំពណ៌ស្អិតជាប់ជញ្ជាំងបានយូរអង្វែង',
+        img: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        name: 'ម្សៅបៀក Skim Coat & ថ្នាំការពារជម្រាបទឹក Sika TopSeal-107',
+        spec: 'លាបការពារជម្រាបទឹកដំបូល បន្ទប់ទឹក និងជញ្ជាំងខាងក្រៅ',
+        img: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=700&q=85'
+      }
+    ]
+  }
+];
+
 const INITIAL_PROJECTS = [
   {
     id: 1,
     tag: 'Luxury Villa',
+    khTag: 'វីឡាប្រណីត',
     title: 'Modern Villa',
     khTitle: 'វីឡាទំនើបប្រណីត',
     price: 120000,
     priceFormatted: '$120,000',
+    width: '10m',
+    length: '16m',
     area: '320 m²',
     floors: 2,
     bedrooms: 4,
@@ -91,6 +243,24 @@ const INITIAL_PROJECTS = [
     location: 'Chroy Changvar, Phnom Penh',
     image:
       'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85',
+    exteriorViews: [
+      {
+        angle: 'Front Facade (ផ្នែកខាងមុខ)',
+        url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=85'
+      },
+      {
+        angle: 'Side & Pool View (ផ្នែកចំហៀង និងអាងហែលទឹក)',
+        url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=85'
+      },
+      {
+        angle: 'Rear Garden Terrace (ផ្នែកខាងក្រោយផ្ទះ)',
+        url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85'
+      },
+      {
+        angle: 'Evening Lighting (ទិដ្ឋភាពពេលរាត្រី)',
+        url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=85'
+      }
+    ],
     interiorGallery: [
       {
         room: 'Living Room (បន្ទប់ទទួលភ្ញៀវ)',
@@ -109,18 +279,64 @@ const INITIAL_PROJECTS = [
         url: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=1000&q=85'
       }
     ],
+    roomSpecs: [
+      {
+        id: 'living',
+        name: 'Living Room',
+        khName: 'បន្ទប់ទទួលភ្ញៀវ',
+        dimensions: '7.5m × 5.8m',
+        area: '43.5 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'ពិដានខ្ពស់ 6.5m ភ្ជាប់កញ្ចក់ Low-E ទទួលពន្លឺធម្មជាតិ និងមើលឃើញអាងហែលទឹក។'
+      },
+      {
+        id: 'kitchen',
+        name: 'Modern Kitchen',
+        khName: 'ផ្ទះបាយ និងកន្លែងញ៉ាំអាហារ',
+        dimensions: '5.5m × 4.2m',
+        area: '23.1 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'បំពាក់តុថ្មម៉ាប Island និងទូផ្ទះបាយប្រណីតស្តង់ដារអឺរ៉ុប។'
+      },
+      {
+        id: 'master',
+        name: 'Master Bedroom',
+        khName: 'បន្ទប់គេងមេគ្រួសារ',
+        dimensions: '6.2m × 5.0m',
+        area: '31.0 m²',
+        floor: 'Second Floor (E1)',
+        details: 'មានយ៉រលំហែឯកជន បន្ទប់ទឹកប្រណីត និងទូសម្លៀកបំពាក់ Walk-in Closet។'
+      },
+      {
+        id: 'bath',
+        name: 'Luxury Bathroom',
+        khName: 'បន្ទប់ទឹកប្រណីត',
+        dimensions: '3.6m × 2.8m',
+        area: '10.1 m²',
+        floor: 'Second Floor (E1)',
+        details: 'ការ៉ូថ្មម៉ាបមិនរអិល អាងងូតទឹក និងឧបករណ៍បន្ទប់ទឹកម៉ាក Kohler/TOTO។'
+      }
+    ],
     description:
       'Double-height glass facade luxury villa with cantilevered timber soffits, infinity reflecting pool, and warm architectural LED illumination.',
-    specs: ['Reinforced Concrete Frame', 'Low-E Tempered Glass', 'Smart Home Automation', 'Teak Wood Accents'],
+    specs: [
+      'Reinforced Concrete Frame',
+      'Low-E Tempered Glass',
+      'Smart Home Automation',
+      'Teak Wood Accents'
+    ],
     modelConfig: { width: 7.5, depth: 5.5, floors: 2, hasPool: true, accentColor: 0xe5b95c }
   },
   {
     id: 2,
     tag: 'Family House',
+    khTag: 'ផ្ទះគ្រួសារ',
     title: 'Family House',
     khTitle: 'ផ្ទះគ្រួសារទាន់សម័យ',
     price: 85000,
     priceFormatted: '$85,000',
+    width: '8m',
+    length: '15m',
     area: '240 m²',
     floors: 2,
     bedrooms: 3,
@@ -128,6 +344,20 @@ const INITIAL_PROJECTS = [
     location: 'Sen Sok, Phnom Penh',
     image:
       'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=85',
+    exteriorViews: [
+      {
+        angle: 'Front Facade (ផ្នែកខាងមុខ)',
+        url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=85'
+      },
+      {
+        angle: 'Side View (ផ្នែកចំហៀង)',
+        url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=85'
+      },
+      {
+        angle: 'Rear View (ផ្នែកខាងក្រោយ)',
+        url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85'
+      }
+    ],
     interiorGallery: [
       {
         room: 'Living Room (បន្ទប់ទទួលភ្ញៀវ)',
@@ -142,18 +372,55 @@ const INITIAL_PROJECTS = [
         url: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1000&q=85'
       }
     ],
+    roomSpecs: [
+      {
+        id: 'living',
+        name: 'Living Room',
+        khName: 'បន្ទប់ទទួលភ្ញៀវ',
+        dimensions: '6.5m × 4.8m',
+        area: '31.2 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'បន្ទប់ទទួលភ្ញៀវធំទូលាយ មានខ្យល់ចេញចូលធម្មជាតិគ្រប់គ្រាន់។'
+      },
+      {
+        id: 'kitchen',
+        name: 'Dining & Kitchen',
+        khName: 'ផ្ទះបាយ និងកន្លែងញ៉ាំអាហារ',
+        dimensions: '5.0m × 4.0m',
+        area: '20.0 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'ផ្ទះបាយបើកទូលាយ ងាយស្រួលរៀបចំអាហារជុំគ្រួសារ។'
+      },
+      {
+        id: 'master',
+        name: 'Family Bedroom',
+        khName: 'បន្ទប់គេងគ្រួសារ',
+        dimensions: '5.4m × 4.5m',
+        area: '24.3 m²',
+        floor: 'Second Floor (E1)',
+        details: 'បន្ទប់គេងធំមានបង្អួចកញ្ចក់ធំ និងបន្ទប់ទឹកផ្ទាល់ខ្លួន។'
+      }
+    ],
     description:
       'Spacious modern tropical family residence engineered for natural cross-ventilation, shaded sky terraces, and multi-generational comfort.',
-    specs: ['Thermal Insulated Roof', '2-Car Covered Garage', 'Open-Concept Kitchen', '10-Year Structural Warranty'],
+    specs: [
+      'Thermal Insulated Roof',
+      '2-Car Covered Garage',
+      'Open-Concept Kitchen',
+      '10-Year Structural Warranty'
+    ],
     modelConfig: { width: 6.2, depth: 5.0, floors: 2, hasPool: false, accentColor: 0xd4af37 }
   },
   {
     id: 3,
     tag: 'Modern House',
+    khTag: 'ផ្ទះទំនើប',
     title: 'Modern House',
     khTitle: 'ផ្ទះម៉ូតទំនើប ស៊ីវិល័យ',
     price: 65000,
     priceFormatted: '$65,000',
+    width: '7m',
+    length: '13m',
     area: '185 m²',
     floors: 2,
     bedrooms: 3,
@@ -161,6 +428,16 @@ const INITIAL_PROJECTS = [
     location: 'Chbar Ampov, Phnom Penh',
     image:
       'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85',
+    exteriorViews: [
+      {
+        angle: 'Front Facade (ផ្នែកខាងមុខ)',
+        url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85'
+      },
+      {
+        angle: 'Side Angle (ផ្នែកចំហៀង)',
+        url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=85'
+      }
+    ],
     interiorGallery: [
       {
         room: 'Living Area (កន្លែងទទួលភ្ញៀវ)',
@@ -175,18 +452,55 @@ const INITIAL_PROJECTS = [
         url: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1000&q=85'
       }
     ],
+    roomSpecs: [
+      {
+        id: 'living',
+        name: 'Living Area',
+        khName: 'កន្លែងទទួលភ្ញៀវ',
+        dimensions: '5.5m × 4.2m',
+        area: '23.1 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'រចនាបែប Minimalist ទំនើប សន្សំសំចៃទីធ្លា និងភ្លឺស្រឡះ។'
+      },
+      {
+        id: 'kitchen',
+        name: 'Compact Kitchen',
+        khName: 'ផ្ទះបាយទាន់សម័យ',
+        dimensions: '4.2m × 3.5m',
+        area: '14.7 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'ផ្ទះបាយបំពាក់ទូជញ្ជាំងពេញលេញ និងប្រព័ន្ធបឺតផ្សែង។'
+      },
+      {
+        id: 'master',
+        name: 'Cozy Bedroom',
+        khName: 'បន្ទប់គេង',
+        dimensions: '4.8m × 4.0m',
+        area: '19.2 m²',
+        floor: 'Second Floor (E1)',
+        details: 'បន្ទប់គេងផាសុកភាព មានយ៉រខាងមុខស្រូបខ្យល់អាកាស។'
+      }
+    ],
     description:
       'Contemporary geometric silhouette combining crisp white stucco, wrap-around glass balconies, and warm evening exterior lighting.',
-    specs: ['Natural Stone Cladding', 'Frameless Glass Railings', 'Solar-Ready Rooftop', 'Custom Cabinetry'],
+    specs: [
+      'Natural Stone Cladding',
+      'Frameless Glass Railings',
+      'Solar-Ready Rooftop',
+      'Custom Cabinetry'
+    ],
     modelConfig: { width: 5.6, depth: 4.6, floors: 2, hasPool: false, accentColor: 0xf3c669 }
   },
   {
     id: 4,
     tag: 'Luxury Villa',
+    khTag: 'វីឡាប្រណីត',
     title: 'Luxury Villa',
     khTitle: 'វីឡាប្រណីត ស្កាយវើល',
     price: 95000,
     priceFormatted: '$95,000',
+    width: '9m',
+    length: '15.5m',
     area: '275 m²',
     floors: 2,
     bedrooms: 4,
@@ -194,6 +508,16 @@ const INITIAL_PROJECTS = [
     location: 'Mean Chey, Phnom Penh',
     image:
       'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=85',
+    exteriorViews: [
+      {
+        angle: 'Front Facade (ផ្នែកខាងមុខ)',
+        url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=85'
+      },
+      {
+        angle: 'Side Courtyard (ផ្នែកចំហៀង)',
+        url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=85'
+      }
+    ],
     interiorGallery: [
       {
         room: 'Grand Living Hall (បន្ទប់ទទួលភ្ញៀវធំ)',
@@ -208,18 +532,55 @@ const INITIAL_PROJECTS = [
         url: 'https://images.unsplash.com/photo-1617325247661-675ab4b64ae2?auto=format&fit=crop&w=1000&q=85'
       }
     ],
+    roomSpecs: [
+      {
+        id: 'living',
+        name: 'Grand Living Hall',
+        khName: 'បន្ទប់ទទួលភ្ញៀវធំ',
+        dimensions: '7.0m × 5.2m',
+        area: '36.4 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'បន្ទប់ទទួលភ្ញៀវបែបប្រណីត ភ្ជាប់សួនច្បារខាងមុខផ្ទះ។'
+      },
+      {
+        id: 'kitchen',
+        name: 'Island Kitchen',
+        khName: 'ផ្ទះបាយបែបអឺរ៉ុប',
+        dimensions: '5.2m × 4.0m',
+        area: '20.8 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'បំពាក់គ្រឿងបរិក្ខារទំនើប និងតុថ្មម៉ាបធំទូលាយ។'
+      },
+      {
+        id: 'master',
+        name: 'Suite Bedroom',
+        khName: 'បន្ទប់គេងប្រណីត',
+        dimensions: '5.8m × 4.8m',
+        area: '27.8 m²',
+        floor: 'Second Floor (E1)',
+        details: 'បន្ទប់គេងធំទូលាយ បំពាក់ភ្លើង LED ទន់ភ្លន់។'
+      }
+    ],
     description:
       'Executive contemporary villa featuring private courtyard terrace, double-volume living hall, and bespoke warm gold architectural trims.',
-    specs: ['2-Story Steel & Concrete', 'Private Landscaped Garden', 'High-Efficiency Glazing', 'Full Smart Security'],
+    specs: [
+      '2-Story Steel & Concrete',
+      'Private Landscaped Garden',
+      'High-Efficiency Glazing',
+      'Full Smart Security'
+    ],
     modelConfig: { width: 6.8, depth: 5.2, floors: 2, hasPool: true, accentColor: 0xe5b95c }
   },
   {
     id: 5,
     tag: 'Executive Villa',
+    khTag: 'ភូមិគ្រឹះប្រណីត',
     title: 'Skyworld Grand Mansion',
     khTitle: 'ភូមិគ្រឹះ ស្កាយវើល ហ្គ្រេន',
     price: 210000,
     priceFormatted: '$210,000',
+    width: '12m',
+    length: '20m',
     area: '480 m²',
     floors: 3,
     bedrooms: 5,
@@ -227,6 +588,16 @@ const INITIAL_PROJECTS = [
     location: 'BKK1, Phnom Penh',
     image:
       'https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=900&q=85',
+    exteriorViews: [
+      {
+        angle: 'Front Mansion Facade (ផ្នែកខាងមុខភូមិគ្រឹះ)',
+        url: 'https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=1000&q=85'
+      },
+      {
+        angle: 'Poolside Pavilion (អាងហែលទឹក និងចំហៀង)',
+        url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=85'
+      }
+    ],
     interiorGallery: [
       {
         room: 'Royal Living Lounge (បន្ទប់ទទួលភ្ញៀវប្រណីត)',
@@ -241,18 +612,55 @@ const INITIAL_PROJECTS = [
         url: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=85'
       }
     ],
+    roomSpecs: [
+      {
+        id: 'living',
+        name: 'Royal Living Lounge',
+        khName: 'បន្ទប់ទទួលភ្ញៀវធំលំដាប់អភិជន',
+        dimensions: '9.0m × 6.5m',
+        area: '58.5 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'សាលទទួលភ្ញៀវធំបំផុត តុបតែងថ្មម៉ាបធម្មជាតិ និងជណ្តើរយន្តឯកជន។'
+      },
+      {
+        id: 'kitchen',
+        name: 'Chef Kitchen',
+        khName: 'ផ្ទះបាយធំទូលាយ',
+        dimensions: '6.5m × 4.8m',
+        area: '31.2 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'បែងចែកផ្ទះបាយសើម និងផ្ទះបាយស្ងួតដាច់ដោយឡែក។'
+      },
+      {
+        id: 'master',
+        name: 'Penthouse Bedroom',
+        khName: 'បន្ទប់គេងជាន់ទី ៣',
+        dimensions: '8.0m × 6.0m',
+        area: '48.0 m²',
+        floor: 'Third Floor (E2)',
+        details: 'បន្ទប់គេងជាន់កំពូល មានសួនលើដំបូល និងអាងត្រាំទឹក Jacuzzi។'
+      }
+    ],
     description:
       'Three-story flagship residence featuring private rooftop lounge, resort lap pool, double-volume living hall, and bespoke marble finishes.',
-    specs: ['3-Story Structural Frame', 'Private Elevator Shaft', 'Resort Lap Pool', 'Full Smart Home'],
+    specs: [
+      '3-Story Structural Frame',
+      'Private Elevator Shaft',
+      'Resort Lap Pool',
+      'Full Smart Home'
+    ],
     modelConfig: { width: 8.5, depth: 6.0, floors: 3, hasPool: true, accentColor: 0xe5b95c }
   },
   {
     id: 6,
     tag: 'Resort Residence',
+    khTag: 'វីឡាលំហែ',
     title: 'Siem Reap Courtyard Villa',
     khTitle: 'វីឡាលំហែ បែបរីសត',
     price: 145000,
     priceFormatted: '$145,000',
+    width: '11m',
+    length: '18m',
     area: '360 m²',
     floors: 2,
     bedrooms: 4,
@@ -260,6 +668,16 @@ const INITIAL_PROJECTS = [
     location: 'Siem Reap, Cambodia',
     image:
       'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85',
+    exteriorViews: [
+      {
+        angle: 'Resort Courtyard Front (ផ្នែកខាងមុខ)',
+        url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85'
+      },
+      {
+        angle: 'Tropical Garden Side (សួនច្បារចំហៀង)',
+        url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=85'
+      }
+    ],
     interiorGallery: [
       {
         room: 'Open Tropical Living (កន្លែងទទួលភ្ញៀវបែបរីសត)',
@@ -274,14 +692,48 @@ const INITIAL_PROJECTS = [
         url: 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1000&q=85'
       }
     ],
+    roomSpecs: [
+      {
+        id: 'living',
+        name: 'Open Tropical Living',
+        khName: 'កន្លែងទទួលភ្ញៀវបែបរីសត',
+        dimensions: '7.8m × 5.5m',
+        area: '42.9 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'បើកចំហរទទួលខ្យល់អាកាសបរិសុទ្ធ និងទេសភាពសួនត្រូពិច។'
+      },
+      {
+        id: 'kitchen',
+        name: 'Teak & Marble Kitchen',
+        khName: 'ផ្ទះបាយឈើប្រណីត',
+        dimensions: '5.5m × 4.2m',
+        area: '23.1 m²',
+        floor: 'Ground Floor (E0)',
+        details: 'រួមបញ្ចូលឈើប្រណីតខ្មែរ និងថ្មម៉ាបទំនើប។'
+      },
+      {
+        id: 'master',
+        name: 'Garden View Bedroom',
+        khName: 'បន្ទប់គេងមើលឃើញសួន',
+        dimensions: '6.0m × 5.0m',
+        area: '30.0 m²',
+        floor: 'Second Floor (E1)',
+        details: 'បន្ទប់គេងស្ងប់ស្ងាត់ ហ៊ុមព័ទ្ធដោយដើមឈើបៃតង។'
+      }
+    ],
     description:
       'Inspired by Khmer tropical modernism with deep cantilevered eaves, lush courtyard gardens, and indoor-outdoor living pavilions.',
-    specs: ['Tropical Deep Overhangs', 'Saltwater Pool', 'Hardwood Louvers', 'Rainwater Harvesting'],
+    specs: [
+      'Tropical Deep Overhangs',
+      'Saltwater Pool',
+      'Hardwood Louvers',
+      'Rainwater Harvesting'
+    ],
     modelConfig: { width: 7.8, depth: 5.6, floors: 2, hasPool: true, accentColor: 0xd4af37 }
   }
 ];
 
-const BLOG_POSTS = [
+const INITIAL_BLOG_POSTS = [
   {
     id: 1,
     category: 'Construction Guide',
@@ -317,10 +769,18 @@ const BLOG_POSTS = [
   }
 ];
 
+const INITIAL_SERVICES_LIST = [
+  { id: 1, en: 'House Construction', km: 'សាងសង់លំនៅដ្ឋាន' },
+  { id: 2, en: 'Renovation & Remodeling', km: 'ជួសជុល និងកែលម្អផ្ទះ' },
+  { id: 3, en: 'Interior Design', km: 'រចនាផ្នែកខាងក្នុង' },
+  { id: 4, en: 'Architectural Design', km: 'រចនាស្ថាបត្យកម្ម' },
+  { id: 5, en: 'Building Material Supply', km: 'ផ្គត់ផ្គង់សម្ភារៈសំណង់' }
+];
+
 // ============================================================================
-// CUSTOM SVG BRAND LOGO
+// [FILE 2: src/components/BrandLogo.jsx] - ឡូហ្គោ Skyworld Cambodia
 // ============================================================================
-const BrandLogo = ({ size = 'md' }) => {
+const BrandLogo = ({ size = 'md', brandTitle = 'SKYWORLD', brandHighlight = 'CAMBODIA', brandTagline = 'Build Your Dream' }) => {
   const scale = size === 'sm' ? 'h-8' : 'h-8 sm:h-11';
   return (
     <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none">
@@ -349,10 +809,10 @@ const BrandLogo = ({ size = 'md' }) => {
       </div>
       <div className="leading-tight">
         <div className="text-xs sm:text-base font-extrabold tracking-wide text-white whitespace-nowrap">
-          SKYWORLD <span className="text-[#E8BE68]">CAMBODIA</span>
+          {brandTitle} <span className="text-[#E8BE68]">{brandHighlight}</span>
         </div>
         <div className="text-[9px] sm:text-[10px] font-semibold tracking-widest text-[#E8BE68]/90 uppercase">
-          Build Your Dream
+          {brandTagline}
         </div>
       </div>
     </div>
@@ -360,9 +820,117 @@ const BrandLogo = ({ size = 'md' }) => {
 };
 
 // ============================================================================
-// INTERACTIVE THREE.JS 3D HOUSE VIEWER (WITH PROCEDURAL VILLA FALLBACK)
+// [FILE 3: src/components/Room360Viewer.jsx] - មុខងារមើលបន្ទប់ 360°
 // ============================================================================
-const ThreeHouseViewer = ({ compact = false }) => {
+const Room360Viewer = ({ rooms = [], activeIdx = 0, onSelectIdx }) => {
+  const [panX, setPanX] = useState(50);
+  const [zoom, setZoom] = useState(1.22);
+  const [dragging, setDragging] = useState(false);
+  const startXRef = useRef(0);
+
+  const currentRoom = rooms[activeIdx] || rooms[0];
+
+  const handlePointerDown = (e) => {
+    setDragging(true);
+    startXRef.current = e.clientX;
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startXRef.current;
+    startXRef.current = e.clientX;
+    setPanX((prev) => Math.max(0, Math.min(100, prev - dx * 0.16)));
+  };
+
+  const handlePointerUp = () => {
+    setDragging(false);
+  };
+
+  return (
+    <div className="p-3.5 sm:p-4 space-y-3 select-none">
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+        style={{ touchAction: 'none' }}
+        className="relative h-60 sm:h-72 rounded-xl overflow-hidden border border-[#E5B95C]/45 cursor-grab active:cursor-grabbing bg-black"
+      >
+        {currentRoom && (
+          <img
+            src={currentRoom.url}
+            alt={currentRoom.room}
+            draggable={false}
+            style={{
+              objectPosition: `${panX}% 50%`,
+              transform: `scale(${zoom})`
+            }}
+            className="w-full h-full object-cover transition-transform duration-150 pointer-events-none"
+          />
+        )}
+
+        <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-[#E5B95C]/50 text-[11px] font-bold text-[#E5B95C] flex items-center gap-1.5">
+          <Compass className="w-3.5 h-3.5 animate-spin" style={{ animationDuration: '9s' }} />
+          <span>360° Panoramic Room Tour • អូសឆ្វេង-ស្តាំដើម្បីមើលជុំវិញបន្ទប់</span>
+        </div>
+
+        <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/80 backdrop-blur-md border border-white/15 rounded-full p-1">
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(1.05, Number((z - 0.15).toFixed(2))))}
+            className="w-6 h-6 rounded-full hover:bg-white/15 text-xs font-bold text-white cursor-pointer"
+          >
+            -
+          </button>
+          <span className="text-[10px] font-bold text-[#E5B95C] px-1">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(1.85, Number((z + 0.15).toFixed(2))))}
+            className="w-6 h-6 rounded-full hover:bg-white/15 text-xs font-bold text-white cursor-pointer"
+          >
+            +
+          </button>
+        </div>
+
+        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+          <span className="px-3 py-1 rounded-full bg-black/85 border border-[#E5B95C]/40 text-xs font-bold text-white">
+            {currentRoom?.room}
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-black/75 text-[10px] text-gray-300">
+            Angle: {Math.round((panX / 100) * 360)}°
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {rooms.map((r, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => {
+              onSelectIdx(idx);
+              setPanX(50);
+            }}
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${
+              activeIdx === idx
+                ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black shadow'
+                : 'bg-white/[0.06] text-gray-300 hover:bg-white/[0.12]'
+            }`}
+          >
+            {r.room.split('(')[0].trim()}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// [FILE 4: src/components/ThreeHouseViewer.jsx] - មុខងារមើលផ្ទះ 3D (Three.js)
+// ============================================================================
+const ThreeHouseViewer = ({ compact = false, lang = 'en' }) => {
   const mountRef = useRef(null);
   const cameraRef = useRef(null);
   const [daylight, setDaylight] = useState(true);
@@ -426,32 +994,26 @@ const ThreeHouseViewer = ({ compact = false }) => {
         wireframe
       });
 
-      // Plinth / Deck
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.35, 7.2), darkAccentMat);
       plinth.position.set(0, 0.175, 0);
       group.add(plinth);
 
-      // Ground Floor Structure
       const gfBody = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.5, 4.8), wallMat);
       gfBody.position.set(-0.6, 1.6, -0.4);
       group.add(gfBody);
 
-      // Ground Floor Glass Front
       const gfGlass = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.1, 0.15), glassMat);
       gfGlass.position.set(-0.6, 1.5, 2.02);
       group.add(gfGlass);
 
-      // Second Floor Cantilevered Volume
       const sfBody = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.4, 5.2), wallMat);
       sfBody.position.set(-0.2, 4.1, -0.1);
       group.add(sfBody);
 
-      // Second Floor Glass Facade
       const sfGlass = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.9, 0.15), glassMat);
       sfGlass.position.set(-0.2, 4.1, 2.52);
       group.add(sfGlass);
 
-      // Gold Architectural Trims & Roof Slab
       const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.3, 6.0), darkAccentMat);
       roofSlab.position.set(-0.1, 5.45, 0.1);
       group.add(roofSlab);
@@ -460,7 +1022,6 @@ const ThreeHouseViewer = ({ compact = false }) => {
       goldTrim.position.set(-0.1, 5.62, 0.1);
       group.add(goldTrim);
 
-      // Infinity Pool
       const pool = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 4.6), poolMat);
       pool.position.set(3.2, 0.32, 0.8);
       group.add(pool);
@@ -656,12 +1217,18 @@ const ThreeHouseViewer = ({ compact = false }) => {
     };
   }, [daylight, wireframe]);
 
+  const presetLabels = {
+    exterior: lang === 'km' ? 'ខាងក្រៅ' : 'Exterior',
+    aerial: lang === 'km' ? 'ពីលើអាកាស' : 'Aerial',
+    poolside: lang === 'km' ? 'អាងហែលទឹក' : 'Poolside'
+  };
+
   return (
     <div className="relative w-full h-full bg-[#0B0F17] select-none overflow-hidden">
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
       {loadingModel && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs font-semibold text-[#E8BE68] pointer-events-none">
-          Loading 3D Villa Model...
+          {lang === 'km' ? 'កំពុងទាញយកគំរូផ្ទះ 3D...' : 'Loading 3D Villa Model...'}
         </div>
       )}
       {!compact && (
@@ -672,13 +1239,13 @@ const ThreeHouseViewer = ({ compact = false }) => {
                 key={view}
                 type="button"
                 onClick={() => setCameraPreset(view)}
-                className={`px-2.5 sm:px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold capitalize transition-all cursor-pointer ${
+                className={`px-2.5 sm:px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-all cursor-pointer ${
                   cameraPreset === view
                     ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold shadow'
                     : 'text-gray-300 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
-                {view}
+                {presetLabels[view]}
               </button>
             ))}
           </div>
@@ -692,12 +1259,12 @@ const ThreeHouseViewer = ({ compact = false }) => {
               {daylight ? (
                 <>
                   <Sun className="w-3.5 h-3.5 text-[#E8BE68]" />
-                  <span>Daylight</span>
+                  <span>{lang === 'km' ? 'ពេលថ្ងៃ' : 'Daylight'}</span>
                 </>
               ) : (
                 <>
                   <Moon className="w-3.5 h-3.5 text-[#E8BE68]" />
-                  <span>Twilight</span>
+                  <span>{lang === 'km' ? 'ពេលរាត្រី' : 'Twilight'}</span>
                 </>
               )}
             </button>
@@ -711,7 +1278,7 @@ const ThreeHouseViewer = ({ compact = false }) => {
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>Wireframe</span>
+              <span>{lang === 'km' ? 'ប្លង់គ្រោង' : 'Wireframe'}</span>
             </button>
           </div>
         </div>
@@ -720,17 +1287,91 @@ const ThreeHouseViewer = ({ compact = false }) => {
   );
 };
 
+// ============================================================================
+// [FILE 5: src/App.jsx] - កម្មវិធីមេនៃគេហទំព័រ (ភ្ជាប់គ្រប់ផ្នែកទាំងអស់ចូលគ្នា)
+// ============================================================================
 export default function App() {
   const [activeRoute, setActiveRoute] = useState('home');
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lang, setLang] = useState('en');
 
-  const [projects] = useState(INITIAL_PROJECTS);
+  // Dynamic CMS States (អាចភ្ជាប់ទិន្នន័យពី Admin Panel ដែលរក្សាទុកក្នុង localStorage)
+  const [heroSlides, setHeroSlides] = useState(INITIAL_HERO_SLIDES);
+  const [projects, setProjects] = useState(INITIAL_PROJECTS);
+  const [servicesList, setServicesList] = useState(INITIAL_SERVICES_LIST);
+  const [blogPosts, setBlogPosts] = useState(INITIAL_BLOG_POSTS);
+  const [tierRates, setTierRates] = useState({
+    economy: { rate: 280, kh: 'ស្តង់ដារសន្សំសំចៃ' },
+    standard: { rate: 375, kh: 'ស្តង់ដារទំនើបគុណភាពខ្ពស់' },
+    luxury: { rate: 520, kh: 'ប្រណីតភាពកម្រិតកំពូល' }
+  });
+  const [poolPrice, setPoolPrice] = useState(14500);
+  const [siteSettings, setSiteSettings] = useState({
+    brandTitle: 'SKYWORLD',
+    brandHighlight: 'CAMBODIA',
+    brandTagline: 'Build Your Dream',
+    phone: '+855 12 345 678',
+    email: 'info@skyworld.com',
+    address: 'Phnom Penh, Cambodia',
+    statProjects: '500+',
+    statClients: '1,000+',
+    statYears: '15+',
+    statLocation: 'Phnom Penh'
+  });
+
+  // ទាញទិន្នន័យដែល Admin បានកែប្រែពី localStorage (ប្រសិនបើមាន)
+  useEffect(() => {
+    try {
+      const savedProjects = localStorage.getItem('skyworld_admin_projects');
+      const savedRates = localStorage.getItem('skyworld_admin_rates');
+      const savedSite = localStorage.getItem('skyworld_admin_site');
+
+      if (savedProjects) {
+        const parsed = JSON.parse(savedProjects);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setProjects((prev) =>
+            parsed.map((item, idx) => ({
+              ...prev[idx % prev.length],
+              ...item,
+              priceFormatted: `$${Number(item.price).toLocaleString()}`
+            }))
+          );
+        }
+      }
+      if (savedRates) {
+        const r = JSON.parse(savedRates);
+        setTierRates({
+          economy: { rate: Number(r.economy) || 280, kh: 'ស្តង់ដារសន្សំសំចៃ' },
+          standard: { rate: Number(r.standard) || 375, kh: 'ស្តង់ដារទំនើបគុណភាពខ្ពស់' },
+          luxury: { rate: Number(r.luxury) || 520, kh: 'ប្រណីតភាពកម្រិតកំពូល' }
+        });
+        if (r.pool) setPoolPrice(Number(r.pool));
+      }
+      if (savedSite) {
+        const s = JSON.parse(savedSite);
+        setSiteSettings((prev) => ({
+          ...prev,
+          phone: s.phone || prev.phone,
+          email: s.email || prev.email,
+          address: s.address || prev.address,
+          statProjects: s.completedProjects || prev.statProjects,
+          statClients: s.happyClients || prev.statClients
+        }));
+      }
+    } catch (e) {
+      // Ignore storage parsing issues
+    }
+  }, []);
+
   const [projectFilter, setProjectFilter] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
   const [modalTab, setModalTab] = useState('interior');
   const [activeInteriorIdx, setActiveInteriorIdx] = useState(0);
+  const [activeExteriorIdx, setActiveExteriorIdx] = useState(0);
+  const [selectedRoomIdx, setSelectedRoomIdx] = useState(0);
+  const [selectedMaterialIdx, setSelectedMaterialIdx] = useState(0);
+  const [compareIds, setCompareIds] = useState([1, 2, 3]);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [dbInspectorOpen, setDbInspectorOpen] = useState(false);
@@ -778,6 +1419,25 @@ export default function App() {
     setSelectedProject(project);
     setModalTab(defaultTab);
     setActiveInteriorIdx(0);
+    setActiveExteriorIdx(0);
+    setSelectedRoomIdx(0);
+    setSelectedMaterialIdx(0);
+    setCompareIds((prev) => {
+      if (prev.includes(project.id)) return prev;
+      return [project.id, ...prev.slice(0, 2)];
+    });
+  };
+
+  const toggleCompareProject = (projId) => {
+    setCompareIds((prev) => {
+      if (prev.includes(projId)) {
+        return prev.length > 1 ? prev.filter((id) => id !== projId) : prev;
+      }
+      if (prev.length >= 3) {
+        return [...prev.slice(1), projId];
+      }
+      return [...prev, projId];
+    });
   };
 
   const navigateTo = (route) => {
@@ -804,6 +1464,8 @@ export default function App() {
       langBtn: 'ខ្មែរ',
       exploreProjects: 'Explore Projects',
       watchVideo: 'Watch Video',
+      dreamHomeTop: 'Your Dream Home',
+      dreamHomeSub: 'Our Mission',
       completedProjects: 'Completed Projects',
       happyClients: 'Happy Clients',
       yearsExperience: 'Years Experience',
@@ -816,7 +1478,18 @@ export default function App() {
       whyChooseUs: 'Why Choose Us?',
       whyChooseUsSub: 'Your trusted partner in construction',
       calcTitle: 'Construction Cost Calculator',
-      calcSub: 'Estimate your dream home cost'
+      calcSub: 'Estimate your dream home cost',
+      selectHouseType: 'Select House Type',
+      selectSize: 'Select Size',
+      estimatedCostLabel: 'Estimated Cost',
+      lockQuoteBtn: 'Lock Quote →',
+      interiorAnd3d: 'Interior & 3D',
+      orderBuild: 'Order Build',
+      floorsLabel: 'Floors',
+      widthLabel: 'Width',
+      lengthLabel: 'Length',
+      getQuoteForVilla: 'Get Quote for This Villa',
+      includedSpecs: 'Included Specifications'
     },
     km: {
       home: 'ទំព័រដើម',
@@ -831,6 +1504,8 @@ export default function App() {
       langBtn: 'EN',
       exploreProjects: 'មើលគម្រោង',
       watchVideo: 'ទស្សនាវីដេអូ',
+      dreamHomeTop: 'ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក',
+      dreamHomeSub: 'គឺជាបេសកកម្មរបស់យើង',
       completedProjects: 'គម្រោងបានបញ្ចប់',
       happyClients: 'អតិថិជនពេញចិត្ត',
       yearsExperience: 'ឆ្នាំនៃបទពិសោធន៍',
@@ -843,28 +1518,62 @@ export default function App() {
       whyChooseUs: 'ហេតុអ្វីជ្រើសរើសយើង?',
       whyChooseUsSub: 'ដៃគូសាងសង់ដែលអ្នកអាចទុកចិត្តបាន',
       calcTitle: 'ម៉ាស៊ីនគណនាតម្លៃសាងសង់',
-      calcSub: 'ប៉ាន់ស្មានថវិកាសាងសង់ផ្ទះក្នុងក្តីស្រមៃ'
+      calcSub: 'ប៉ាន់ស្មានថវិកាសាងសង់ផ្ទះក្នុងក្តីស្រមៃ',
+      selectHouseType: 'ជ្រើសរើសប្រភេទផ្ទះ',
+      selectSize: 'ជ្រើសរើសទំហំផ្ទះ',
+      estimatedCostLabel: 'តម្លៃប៉ាន់ស្មានសរុប',
+      lockQuoteBtn: 'កក់សម្រង់តម្លៃ →',
+      interiorAnd3d: 'រូបខាងក្នុង & 3D',
+      orderBuild: 'កុម្ម៉ង់សាងសង់',
+      floorsLabel: 'ជាន់',
+      widthLabel: 'ទទឹង',
+      lengthLabel: 'បណ្តោយ',
+      getQuoteForVilla: 'សុំសម្រង់តម្លៃសម្រាប់ផ្ទះនេះ',
+      includedSpecs: 'លក្ខណៈបច្ចេកទេសដែលរួមបញ្ចូល'
     }
   };
 
   const t = uiText[lang] || uiText.en;
 
+  const houseTypeLabels = {
+    'Modern Villa': lang === 'km' ? 'វីឡាទំនើបប្រណីត (Modern Villa)' : 'Modern Villa',
+    'Family House': lang === 'km' ? 'ផ្ទះគ្រួសារទាន់សម័យ (Family House)' : 'Family House',
+    'Modern House': lang === 'km' ? 'ផ្ទះម៉ូតទំនើប (Modern House)' : 'Modern House',
+    'Luxury Villa': lang === 'km' ? 'វីឡាប្រណីត (Luxury Villa)' : 'Luxury Villa'
+  };
+
+  const locationLabels = {
+    'Phnom Penh': lang === 'km' ? 'រាជធានីភ្នំពេញ' : 'Phnom Penh',
+    'Siem Reap': lang === 'km' ? 'ខេត្តសៀមរាប' : 'Siem Reap',
+    Kampot: lang === 'km' ? 'ខេត្តកំពត' : 'Kampot',
+    Sihanoukville: lang === 'km' ? 'ខេត្តព្រះសីហនុ' : 'Sihanoukville'
+  };
+
+  const categoryLabels = {
+    All: lang === 'km' ? 'ទាំងអស់' : 'All',
+    'Luxury Villa': lang === 'km' ? 'វីឡាប្រណីត' : 'Luxury Villa',
+    'Family House': lang === 'km' ? 'ផ្ទះគ្រួសារ' : 'Family House',
+    'Modern House': lang === 'km' ? 'ផ្ទះទំនើប' : 'Modern House',
+    'Executive Villa': lang === 'km' ? 'ភូមិគ្រឹះប្រណីត' : 'Executive Villa',
+    'Resort Residence': lang === 'km' ? 'វីឡាលំហែ' : 'Resort Residence'
+  };
+
   const prevSlide = () => {
-    setHeroSlideIdx((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
+    setHeroSlideIdx((prev) => (prev === 0 ? heroSlides.length - 1 : prev - 1));
   };
 
   const nextSlide = () => {
-    setHeroSlideIdx((prev) => (prev === HERO_SLIDES.length - 1 ? 0 : prev + 1));
+    setHeroSlideIdx((prev) => (prev === heroSlides.length - 1 ? 0 : prev + 1));
   };
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setHeroSlideIdx((prev) => (prev === HERO_SLIDES.length - 1 ? 0 : prev + 1));
-    }, 5000);
+      setHeroSlideIdx((prev) => (prev === heroSlides.length - 1 ? 0 : prev + 1));
+    }, 5500);
     return () => clearInterval(timer);
-  }, []);
+  }, [heroSlides.length]);
 
-  const currentSlide = HERO_SLIDES[heroSlideIdx] || HERO_SLIDES[0];
+  const currentSlide = heroSlides[heroSlideIdx] || heroSlides[0];
 
   const navItems = [
     { id: 'home', label: t.home, icon: Home },
@@ -876,22 +1585,7 @@ export default function App() {
     { id: 'contact', label: t.contact, icon: PhoneCall }
   ];
 
-  const ourServicesChecklist =
-    lang === 'km'
-      ? [
-          'សាងសង់លំនៅដ្ឋាន',
-          'ជួសជុល និងកែលម្អផ្ទះ',
-          'រចនាផ្នែកខាងក្នុង',
-          'រចនាស្ថាបត្យកម្ម',
-          'ផ្គត់ផ្គង់សម្ភារៈសំណង់'
-        ]
-      : [
-          'House Construction',
-          'Renovation & Remodeling',
-          'Interior Design',
-          'Architectural Design',
-          'Building Material Supply'
-        ];
+  const ourServicesChecklist = servicesList.map((srv) => (lang === 'km' ? srv.km : srv.en));
 
   const whyChooseUsItems =
     lang === 'km'
@@ -908,16 +1602,10 @@ export default function App() {
           { icon: Headphones, line1: '24/7', line2: 'Support' }
         ];
 
-  const tierRates = {
-    economy: { rate: 280, kh: 'ស្តង់ដារសន្សំសំចៃ' },
-    standard: { rate: 375, kh: 'ស្តង់ដារទំនើបគុណភាពខ្ពស់' },
-    luxury: { rate: 520, kh: 'ប្រណីតភាពកម្រិតកំពូល' }
-  };
-
   const baseConstructionCost = calcArea * tierRates[calcTier].rate + (calcFloors - 1) * 6500;
   const design3DFee = 2500;
-  const poolCost = calcIncludePool ? 14500 : 0;
-  const estimatedTotal = baseConstructionCost + design3DFee + poolCost;
+  const currentPoolCost = calcIncludePool ? poolPrice : 0;
+  const estimatedTotal = baseConstructionCost + design3DFee + currentPoolCost;
 
   const quickSizeMap = {
     '120 m²': 120,
@@ -1022,11 +1710,17 @@ export default function App() {
   };
 
   const statsList = [
-    { icon: Home, value: '500+', label: t.completedProjects },
-    { icon: Users, value: '1,000+', label: t.happyClients },
-    { icon: Trophy, value: '15+', label: t.yearsExperience },
-    { icon: MapPin, value: 'Phnom Penh', label: t.phnomPenhSub }
+    { icon: Home, value: siteSettings.statProjects, label: t.completedProjects },
+    { icon: Users, value: siteSettings.statClients, label: t.happyClients },
+    { icon: Trophy, value: siteSettings.statYears, label: t.yearsExperience },
+    {
+      icon: MapPin,
+      value: lang === 'km' ? 'ភ្នំពេញ' : siteSettings.statLocation,
+      label: t.phnomPenhSub
+    }
   ];
+
+  const comparedProjects = projects.filter((p) => compareIds.includes(p.id));
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#0B0D11] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black pb-16 xl:pb-0">
@@ -1037,7 +1731,7 @@ export default function App() {
       )}
 
       {/* ====================================================================
-          1. TOP HEADER / NAVBAR (MOBILE & DESKTOP OPTIMIZED)
+          1. TOP HEADER / NAVBAR (CLEAN WEBSITE HEADER WITHOUT ADMIN BUTTON)
          ==================================================================== */}
       <header className="sticky top-0 z-40 w-full bg-[#0B0D11]/95 backdrop-blur-md border-b border-[#E8BE68]/25">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
@@ -1046,7 +1740,11 @@ export default function App() {
             onClick={() => navigateTo('home')}
             className="text-left focus:outline-none min-w-0 shrink cursor-pointer"
           >
-            <BrandLogo />
+            <BrandLogo
+              brandTitle={siteSettings.brandTitle}
+              brandHighlight={siteSettings.brandHighlight}
+              brandTagline={siteSettings.brandTagline}
+            />
           </button>
 
           <nav className="hidden xl:flex items-center gap-1">
@@ -1100,11 +1798,11 @@ export default function App() {
             </button>
 
             <a
-              href="tel:+85512345678"
+              href={`tel:${siteSettings.phone.replace(/\s+/g, '')}`}
               className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-gray-200 hover:text-[#E8BE68] hover:bg-white/[0.05] transition-colors"
             >
               <Phone className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
-              <span>+855 12 345 678</span>
+              <span>{siteSettings.phone}</span>
             </a>
 
             <button
@@ -1173,11 +1871,13 @@ export default function App() {
               </button>
             </div>
             <a
-              href="tel:+85512345678"
+              href={`tel:${siteSettings.phone.replace(/\s+/g, '')}`}
               className="mt-2 w-full px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 text-[#E8BE68] bg-[#E8BE68]/10 border border-[#E8BE68]/30"
             >
               <Phone className="w-3.5 h-3.5" />
-              <span>Call: +855 12 345 678</span>
+              <span>
+                {lang === 'km' ? 'ទូរស័ព្ទ៖' : 'Call:'} {siteSettings.phone}
+              </span>
             </a>
           </div>
         )}
@@ -1190,43 +1890,37 @@ export default function App() {
         {activeRoute === 'home' && (
           <>
             {/* ==============================================================
-                2. FULL-BLEED HERO BANNER (SMOOTH CINEMATIC FADE LIKE DESKTOP)
+                2. FULL-BLEED HERO BANNER
                ============================================================== */}
-            <section className="relative w-full min-h-[380px] sm:min-h-[480px] lg:min-h-[560px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#0B0D11]">
-              {/* Right-Aligned Crisp House Image */}
-              <div className="absolute inset-y-0 right-0 w-[86%] sm:w-[80%] lg:w-[76%] overflow-hidden">
-                <img
-                  src={currentSlide.image}
-                  alt={currentSlide.titleMain}
-                  decoding="async"
-                  className="w-full h-full object-cover object-right scale-[1.01] brightness-105 contrast-[1.03] transition-all duration-700"
-                />
+            <section className="relative w-full min-h-[420px] sm:min-h-[490px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#0B0D11]">
+              <img
+                src={currentSlide.image}
+                alt={currentSlide.titleMain}
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover object-right sm:object-center transition-all duration-700"
+              />
 
-                {/* Smooth Silky Left-to-Right Vignette Fade (Matches Desktop Screenshot) */}
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      'linear-gradient(90deg, #0B0D11 0%, #0B0D11 16%, rgba(11,13,17,0.92) 34%, rgba(11,13,17,0.62) 54%, rgba(11,13,17,0.22) 74%, rgba(11,13,17,0.04) 100%)'
-                  }}
-                />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(90deg, #0B0D11 0%, rgba(11,13,17,0.97) 34%, rgba(11,13,17,0.72) 58%, rgba(11,13,17,0.18) 82%, rgba(11,13,17,0.05) 100%)'
+                }}
+              />
 
-                {/* Subtle Bottom Vignette Blend */}
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      'linear-gradient(0deg, #0B0D11 0%, rgba(11,13,17,0.45) 18%, rgba(11,13,17,0) 45%)'
-                  }}
-                />
-              </div>
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(11,13,17,0.35) 0%, rgba(11,13,17,0) 35%, rgba(11,13,17,0) 72%, #0B0D11 100%)'
+                }}
+              />
 
-              {/* Left / Right Slide Arrows */}
               <button
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous Slide"
-                className="flex absolute left-1.5 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-black/55 backdrop-blur-md hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/20 hover:border-transparent text-white/90 items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
+                className="flex absolute left-1.5 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
               </button>
@@ -1235,21 +1929,29 @@ export default function App() {
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next Slide"
-                className="flex absolute right-1.5 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-black/55 backdrop-blur-md hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/20 hover:border-transparent text-white/90 items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
+                className="flex absolute right-1.5 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
               >
                 <ChevronRight className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
               </button>
 
-              {/* Hero Content (Same Structure on Mobile & Desktop) */}
-              <div className="relative z-10 max-w-[1380px] mx-auto px-9 sm:px-14 lg:px-16 w-full py-7 sm:py-10">
-                <div className="max-w-[260px] sm:max-w-xl relative">
-                  <div className="flex items-end gap-1.5 sm:gap-3 mb-1.5 sm:mb-2 min-w-0">
-                    <span className="text-[9px] sm:text-sm font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
-                      {currentSlide.eyebrow}
+              <div className="relative z-10 max-w-[1380px] mx-auto px-9 sm:px-14 lg:px-16 w-full py-10 sm:py-12">
+                <div className="text-right mb-3 sm:hidden select-none pointer-events-none transform -rotate-3 pr-1">
+                  <div className="font-serif italic text-sm text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                    {t.dreamHomeTop}
+                  </div>
+                  <div className="font-serif italic text-xs text-[#E8BE68] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                    {t.dreamHomeSub}
+                  </div>
+                </div>
+
+                <div className="max-w-[78%] sm:max-w-xl relative">
+                  <div className="flex items-end gap-2 sm:gap-3 mb-1.5 min-w-0">
+                    <span className="text-[10px] sm:text-sm font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
+                      {lang === 'km' ? currentSlide.khEyebrow : currentSlide.eyebrow}
                     </span>
                     <svg
                       viewBox="0 0 220 46"
-                      className="w-16 sm:w-52 h-auto text-[#E8BE68] opacity-95 pointer-events-none -mb-0.5 sm:-mb-1 shrink"
+                      className="hidden sm:block w-28 sm:w-52 h-auto text-[#E8BE68] opacity-95 pointer-events-none -mb-0.5 sm:-mb-1 shrink"
                       fill="none"
                     >
                       <path
@@ -1275,76 +1977,67 @@ export default function App() {
                     </svg>
                   </div>
 
-                  <h1 className="text-2xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
-                    {currentSlide.titleMain}
-                    <span className="block bg-gradient-to-r from-[#F9E2A8] via-[#E8BE68] to-[#C89436] bg-clip-text text-transparent mt-0.5">
-                      {currentSlide.titleHighlight}
+                  <h1 className="text-[28px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.12] sm:leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
+                    {lang === 'km' ? currentSlide.khTitleMain : currentSlide.titleMain}
+                    <span className="block text-[#E8BE68] mt-0.5">
+                      {lang === 'km' ? currentSlide.khTitleHighlight : currentSlide.titleHighlight}
                     </span>
                   </h1>
 
-                  <p className="mt-2 sm:mt-3 text-xs sm:text-2xl font-bold text-white/95 tracking-wide leading-[1.7] py-0.5">
+                  <p className="mt-2.5 sm:mt-3 text-sm sm:text-2xl font-bold text-white tracking-wide leading-relaxed">
                     {currentSlide.khmerSub}
                   </p>
 
-                  {/* Feature Badges Row */}
-                  <div className="mt-1.5 sm:mt-2.5 flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-[10px] sm:text-sm text-gray-300 font-medium">
-                    {currentSlide.tagline.split('•').map((tag, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1 sm:gap-1.5">
-                        {idx > 0 && <span className="text-[#E8BE68]">•</span>}
-                        <span>{tag.trim()}</span>
-                      </span>
-                    ))}
-                  </div>
+                  <p className="mt-1.5 text-[11px] sm:text-sm text-gray-200 tracking-wide">
+                    {lang === 'km' ? currentSlide.khTagline : currentSlide.tagline}
+                  </p>
 
-                  {/* 2 Sleek Action Buttons */}
-                  <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-2 sm:gap-3.5">
+                  <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3.5">
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-3 sm:px-6 py-2 sm:py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[10px] sm:text-sm flex items-center justify-center gap-1 sm:gap-2 shadow-[0_6px_22px_rgba(232,190,104,0.35)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+                      className="group relative overflow-hidden px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-sm inline-flex items-center justify-center gap-1.5 sm:gap-2 shadow-[0_6px_22px_rgba(232,190,104,0.35)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
                     >
-                      <Home className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" />
-                      <span className="whitespace-nowrap">{t.exploreProjects}</span>
-                      <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform shrink-0" />
+                      <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                      <span>{t.exploreProjects}</span>
+                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setVideoModalOpen(true)}
-                      className="group px-3 sm:px-6 py-2 sm:py-3 rounded-full bg-[#12151C]/85 backdrop-blur-md hover:bg-[#1B202C] border border-[#E8BE68]/55 hover:border-[#F6D992] text-white font-semibold text-[10px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2.5 shadow-lg active:scale-[0.98] transition cursor-pointer"
+                      className="group px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#12151C]/90 hover:bg-[#1B202C] border border-[#E8BE68]/65 hover:border-[#F6D992] text-white font-semibold text-[11px] sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg transition cursor-pointer whitespace-nowrap"
                     >
-                      <span className="w-4 h-4 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
-                        <Play className="w-2 h-2 sm:w-2.5 sm:h-2.5 fill-current ml-0.5" />
+                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
+                        <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                       </span>
-                      <span className="whitespace-nowrap">{t.watchVideo}</span>
+                      <span>{t.watchVideo}</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Handwritten Tagline (Now Visible on Both Mobile & Desktop) */}
-                <div className="block absolute top-4 right-7 sm:top-10 sm:right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
-                  <div className="font-serif italic text-xs sm:text-2xl lg:text-3xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
-                    Your Dream Home
+                <div className="hidden sm:block absolute top-8 right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
+                  <div className="font-serif italic text-2xl lg:text-3xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                    {t.dreamHomeTop}
                   </div>
-                  <div className="font-serif italic text-[11px] sm:text-xl lg:text-2xl text-[#E8BE68] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
-                    Our Mission
+                  <div className="font-serif italic text-xl lg:text-2xl text-[#E8BE68] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                    {t.dreamHomeSub}
                   </div>
-                  <div className="mt-0.5 sm:mt-1 mx-auto w-14 sm:w-28 h-[1px] sm:h-[1.5px] bg-gradient-to-r from-transparent via-[#E8BE68] to-transparent" />
+                  <div className="mt-1 mx-auto w-28 h-[1.5px] bg-gradient-to-r from-transparent via-[#E8BE68] to-transparent" />
                 </div>
               </div>
 
-              {/* Slide Pagination Dots */}
-              <div className="absolute bottom-2.5 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2">
-                {HERO_SLIDES.map((s, idx) => (
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+                {heroSlides.map((s, idx) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setHeroSlideIdx(idx)}
                     aria-label={`Slide ${idx + 1}`}
-                    className={`h-1.5 sm:h-2 rounded-full transition-all duration-200 cursor-pointer ${
+                    className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
                       heroSlideIdx === idx
-                        ? 'w-6 sm:w-7 bg-[#E8BE68]'
-                        : 'w-1.5 sm:w-2 bg-white/45 hover:bg-white/80'
+                        ? 'w-7 bg-[#E8BE68]'
+                        : 'w-2 bg-white/45 hover:bg-white/80'
                     }`}
                   />
                 ))}
@@ -1352,25 +2045,19 @@ export default function App() {
             </section>
 
             {/* ==============================================================
-                3. STATS STRIP (CONTINUOUS MARQUEE ON BOTH PHONE & DESKTOP)
+                3. STATS STRIP (CONTINUOUS MARQUEE)
                ============================================================== */}
-            <section className="w-full max-w-[100vw] bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-3.5 sm:py-4 relative">
+            <section className="w-full bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-3.5 sm:py-4 relative">
               <style>{`
                 @keyframes statsMarquee {
-                  0% { transform: translate3d(0%, 0, 0); }
+                  0% { transform: translate3d(0, 0, 0); }
                   100% { transform: translate3d(-50%, 0, 0); }
                 }
                 .animate-stats-marquee {
                   display: flex;
-                  flex-wrap: nowrap;
                   width: max-content;
                   will-change: transform;
-                  animation: statsMarquee 16s linear infinite;
-                }
-                @media (min-width: 768px) {
-                  .animate-stats-marquee {
-                    animation-duration: 22s;
-                  }
+                  animation: statsMarquee 18s linear infinite;
                 }
                 .animate-stats-marquee:hover {
                   animation-play-state: paused;
@@ -1381,14 +2068,14 @@ export default function App() {
                 {[0, 1].map((loopIndex) => (
                   <div
                     key={loopIndex}
-                    className="flex flex-nowrap items-center shrink-0 gap-6 sm:gap-16 pr-6 sm:pr-16"
+                    className="flex items-center shrink-0 gap-8 sm:gap-16 pr-8 sm:pr-16"
                   >
                     {statsList.map((st, i) => {
                       const StIcon = st.icon;
                       return (
                         <div
                           key={`${loopIndex}-${i}`}
-                          className="flex items-center gap-3 sm:gap-3.5 shrink-0 border-l border-white/12 pl-5 sm:pl-12"
+                          className="flex items-center gap-3 sm:gap-3.5 border-l border-white/15 pl-6 sm:pl-12 shrink-0"
                         >
                           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#E8BE68]/12 border border-[#E8BE68]/35 flex items-center justify-center shrink-0">
                             <StIcon className="w-4 h-4 sm:w-5 sm:h-5 text-[#E8BE68]" />
@@ -1512,15 +2199,21 @@ export default function App() {
                           <div className="absolute inset-0 bg-gradient-to-t from-[#12151C] via-transparent to-black/20" />
 
                           <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#F3D184] to-[#D4A349] text-black text-[9px] sm:text-[10px] font-bold shadow">
-                            {project.tag}
+                            {lang === 'km' ? project.khTag : project.tag}
+                          </span>
+                          <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-semibold text-gray-200">
+                            {project.width} × {project.length}
                           </span>
                         </div>
 
                         <div className="p-2.5 sm:p-3.5 pt-1.5 sm:pt-2 flex items-end justify-between gap-1.5">
                           <div className="min-w-0">
                             <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-[#E8BE68] transition truncate">
-                              {project.title}
+                              {lang === 'km' ? project.khTitle : project.title}
                             </h3>
+                            <div className="text-[10px] text-gray-400 mt-0.5">
+                              {t.widthLabel} {project.width} × {t.lengthLabel} {project.length}
+                            </div>
                             <div className="text-sm sm:text-base font-extrabold text-[#E8BE68] mt-0.5">
                               {project.priceFormatted}
                             </div>
@@ -1594,11 +2287,11 @@ export default function App() {
                           onChange={(e) => setQuickHouseType(e.target.value)}
                           className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-lg bg-[#F4F5F7] text-[#0B0D11] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#E8BE68] cursor-pointer shadow-sm"
                         >
-                          <option value="">Select House Type</option>
-                          <option value="Modern Villa">Modern Villa</option>
-                          <option value="Family House">Family House</option>
-                          <option value="Modern House">Modern House</option>
-                          <option value="Luxury Villa">Luxury Villa</option>
+                          <option value="">{t.selectHouseType}</option>
+                          <option value="Modern Villa">{houseTypeLabels['Modern Villa']}</option>
+                          <option value="Family House">{houseTypeLabels['Family House']}</option>
+                          <option value="Modern House">{houseTypeLabels['Modern House']}</option>
+                          <option value="Luxury Villa">{houseTypeLabels['Luxury Villa']}</option>
                         </select>
                         <ChevronDown className="w-3.5 h-3.5 text-gray-700 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
@@ -1610,11 +2303,11 @@ export default function App() {
                           onChange={(e) => setQuickSize(e.target.value)}
                           className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-lg bg-[#F4F5F7] text-[#0B0D11] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#E8BE68] cursor-pointer shadow-sm"
                         >
-                          <option value="">Select Size</option>
-                          <option value="120 m²">100 sqm</option>
-                          <option value="180 m²">150 sqm</option>
-                          <option value="250 m²">220 sqm</option>
-                          <option value="350 m²">350 sqm</option>
+                          <option value="">{t.selectSize}</option>
+                          <option value="120 m²">{lang === 'km' ? '១២០ ម៉ែត្រការ៉េ (120 m²)' : '120 sqm'}</option>
+                          <option value="180 m²">{lang === 'km' ? '១៨០ ម៉ែត្រការ៉េ (180 m²)' : '180 sqm'}</option>
+                          <option value="250 m²">{lang === 'km' ? '២៥០ ម៉ែត្រការ៉េ (250 m²)' : '250 sqm'}</option>
+                          <option value="350 m²">{lang === 'km' ? '៣៥០ ម៉ែត្រការ៉េ (350 m²)' : '350 sqm'}</option>
                         </select>
                         <ChevronDown className="w-3.5 h-3.5 text-gray-700 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
@@ -1626,10 +2319,10 @@ export default function App() {
                           onChange={(e) => setQuickLocation(e.target.value)}
                           className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-lg bg-[#F4F5F7] text-[#0B0D11] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#E8BE68] cursor-pointer shadow-sm"
                         >
-                          <option value="Phnom Penh">Phnom Penh</option>
-                          <option value="Siem Reap">Siem Reap</option>
-                          <option value="Kampot">Kampot</option>
-                          <option value="Sihanoukville">Sihanoukville</option>
+                          <option value="Phnom Penh">{locationLabels['Phnom Penh']}</option>
+                          <option value="Siem Reap">{locationLabels['Siem Reap']}</option>
+                          <option value="Kampot">{locationLabels.Kampot}</option>
+                          <option value="Sihanoukville">{locationLabels.Sihanoukville}</option>
                         </select>
                         <ChevronDown className="w-3.5 h-3.5 text-gray-700 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
@@ -1638,8 +2331,13 @@ export default function App() {
                     {quickEstimateAmount !== null && (
                       <div className="mt-3 px-3.5 py-2.5 rounded-lg bg-black/75 border border-[#E8BE68]/50 flex flex-wrap items-center justify-between gap-2">
                         <div className="text-xs text-gray-200">
-                          Estimated Cost ({quickHouseType || 'Custom Villa'} •{' '}
-                          {quickSize || '200 sqm'} • {quickLocation}):{' '}
+                          {t.estimatedCostLabel} (
+                          {quickHouseType
+                            ? houseTypeLabels[quickHouseType]
+                            : lang === 'km'
+                            ? 'វីឡាផ្ទាល់ខ្លួន'
+                            : 'Custom Villa'}{' '}
+                          • {quickSize || '200 m²'} • {locationLabels[quickLocation]}):{' '}
                           <span className="text-sm font-extrabold text-[#E8BE68] ml-1">
                             ${quickEstimateAmount.toLocaleString()}
                           </span>
@@ -1657,7 +2355,7 @@ export default function App() {
                           }}
                           className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#0B0D11] font-bold text-[11px] hover:brightness-110 transition shadow cursor-pointer"
                         >
-                          Lock Quote →
+                          {t.lockQuoteBtn}
                         </button>
                       </div>
                     )}
@@ -1688,10 +2386,14 @@ export default function App() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
               <div>
                 <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
-                  ARCHITECTURAL PORTFOLIO • MYSQL LIVE CATALOG
+                  {lang === 'km'
+                    ? 'ស្នាដៃស្ថាបត្យកម្ម • គម្រោងសាងសង់ពិតប្រាកដ'
+                    : 'ARCHITECTURAL PORTFOLIO • MYSQL LIVE CATALOG'}
                 </div>
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
-                  COMPLETED AND TURNKEY VILLA PROJECTS
+                  {lang === 'km'
+                    ? 'គម្រោងវីឡាទំនើប និងគេហដ្ឋានដែលបានសាងសង់'
+                    : 'COMPLETED AND TURNKEY VILLA PROJECTS'}
                 </h1>
               </div>
 
@@ -1708,7 +2410,7 @@ export default function App() {
                           : 'bg-[#131824] text-gray-300 border border-white/10 hover:border-[#E5B95C]/50'
                       }`}
                     >
-                      {cat}
+                      {categoryLabels[cat] || cat}
                     </button>
                   )
                 )}
@@ -1733,10 +2435,11 @@ export default function App() {
                         className="w-full h-full object-cover hover:scale-105 transition duration-500"
                       />
                       <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md text-xs font-semibold text-[#E5B95C] border border-[#E5B95C]/30">
-                        {project.tag}
+                        {lang === 'km' ? project.khTag : project.tag}
                       </span>
                       <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-black/80 text-xs text-gray-200">
-                        {project.area} • {project.floors} Floors
+                        {project.width} × {project.length} ({project.area}) • {project.floors}{' '}
+                        {t.floorsLabel}
                       </span>
                     </div>
 
@@ -1744,13 +2447,16 @@ export default function App() {
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <h3 className="text-lg sm:text-xl font-bold text-white">
-                            {project.title}
+                            {lang === 'km' ? project.khTitle : project.title}
                           </h3>
                           <span className="text-lg sm:text-xl font-extrabold text-[#E5B95C]">
                             {project.priceFormatted}
                           </span>
                         </div>
-                        <div className="text-xs text-[#E5B95C]/90 mt-0.5">{project.khTitle}</div>
+                        <div className="text-xs text-[#E5B95C]/90 mt-0.5">
+                          {lang === 'km' ? project.title : project.khTitle} • {t.widthLabel}{' '}
+                          {project.width} × {t.lengthLabel} {project.length}
+                        </div>
                         <p className="text-xs text-gray-400 mt-3 leading-relaxed">
                           {project.description}
                         </p>
@@ -1763,7 +2469,7 @@ export default function App() {
                           className="px-3.5 sm:px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white transition flex items-center gap-1.5 cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5 text-[#E5B95C]" />
-                          <span>Interior & 3D</span>
+                          <span>{t.interiorAnd3d}</span>
                         </button>
                         <button
                           type="button"
@@ -1777,7 +2483,7 @@ export default function App() {
                           }}
                           className="px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black text-xs font-bold flex items-center gap-1.5 transition shadow cursor-pointer"
                         >
-                          <span>Order Build</span>
+                          <span>{t.orderBuild}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -1794,10 +2500,16 @@ export default function App() {
               <div>
                 <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-[#E5B95C] uppercase">
                   <Box className="w-4 h-4" />
-                  <span>THREE.JS WEBGL ARCHITECTURAL VISUALIZER</span>
+                  <span>
+                    {lang === 'km'
+                      ? 'ប្រព័ន្ធបង្ហាញគំរូស្ថាបត្យកម្ម 3D'
+                      : 'THREE.JS WEBGL ARCHITECTURAL VISUALIZER'}
+                  </span>
                 </div>
                 <h1 className="text-xl sm:text-3xl font-extrabold text-white mt-1">
-                  Interactive 3D Luxury Villa Walkthrough
+                  {lang === 'km'
+                    ? 'ទស្សនាគំរូវីឡាទំនើប 3D ដោយផ្ទាល់'
+                    : 'Interactive 3D Luxury Villa Walkthrough'}
                 </h1>
               </div>
 
@@ -1813,7 +2525,7 @@ export default function App() {
                         : 'bg-[#121722] text-gray-300 border-white/10 hover:border-[#E5B95C]/50'
                     }`}
                   >
-                    {p.title} ({p.priceFormatted})
+                    {lang === 'km' ? p.khTitle : p.title} ({p.priceFormatted})
                   </button>
                 ))}
               </div>
@@ -1821,38 +2533,62 @@ export default function App() {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-9 h-[360px] sm:h-[560px] rounded-2xl overflow-hidden border border-[#E5B95C]/40 shadow-2xl">
-                <ThreeHouseViewer compact={false} />
+                <ThreeHouseViewer compact={false} lang={lang} />
               </div>
 
               <div className="lg:col-span-3 rounded-2xl bg-[#121722] border border-white/10 p-5 flex flex-col justify-between">
                 <div>
                   <h3 className="text-lg font-bold text-white">
-                    {selectedProject ? selectedProject.title : 'Modern Villa'}
+                    {selectedProject
+                      ? lang === 'km'
+                        ? selectedProject.khTitle
+                        : selectedProject.title
+                      : lang === 'km'
+                      ? 'វីឡាទំនើបប្រណីត'
+                      : 'Modern Villa'}
                   </h3>
                   <p className="text-xs text-[#E5B95C] mt-0.5">
-                    {selectedProject ? selectedProject.khTitle : 'វីឡាទំនើបប្រណីត ស្កាយវើល'}
+                    {selectedProject
+                      ? lang === 'km'
+                        ? selectedProject.title
+                        : selectedProject.khTitle
+                      : 'វីឡាទំនើបប្រណីត ស្កាយវើល'}
                   </p>
 
                   <div className="mt-4 space-y-2.5 text-xs">
                     <div className="flex justify-between py-2 border-b border-white/10">
-                      <span className="text-gray-400">Turnkey Estimate</span>
+                      <span className="text-gray-400">
+                        {lang === 'km' ? 'តម្លៃសាងសង់ប៉ាន់ស្មាន' : 'Turnkey Estimate'}
+                      </span>
                       <span className="font-bold text-[#E5B95C]">
                         {selectedProject ? selectedProject.priceFormatted : '$120,000'}
                       </span>
                     </div>
                     <div className="flex justify-between py-2 border-b border-white/10">
-                      <span className="text-gray-400">Total Floor Area</span>
+                      <span className="text-gray-400">
+                        {lang === 'km' ? 'ទំហំទទឹង × បណ្តោយ' : 'House Dimensions'}
+                      </span>
+                      <span className="font-semibold text-white">
+                        {selectedProject
+                          ? `${selectedProject.width} × ${selectedProject.length}`
+                          : '10m × 16m'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-white/10">
+                      <span className="text-gray-400">
+                        {lang === 'km' ? 'ផ្ទៃក្រឡាសរុប' : 'Total Floor Area'}
+                      </span>
                       <span className="font-semibold text-white">
                         {selectedProject ? selectedProject.area : '320 m²'}
                       </span>
                     </div>
                     <div className="flex justify-between py-2 border-b border-white/10">
-                      <span className="text-gray-400">Structure</span>
-                      <span className="font-semibold text-white">Reinforced Concrete + Glass</span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-white/10">
-                      <span className="text-gray-400">Build Timeline</span>
-                      <span className="font-semibold text-white">6 – 8 Months</span>
+                      <span className="text-gray-400">
+                        {lang === 'km' ? 'រយៈពេលសាងសង់' : 'Build Timeline'}
+                      </span>
+                      <span className="font-semibold text-white">
+                        {lang === 'km' ? '៦ – ៨ ខែ' : '6 – 8 Months'}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1863,7 +2599,9 @@ export default function App() {
                     onClick={() => setQuoteModalOpen(true)}
                     className="w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 shadow cursor-pointer"
                   >
-                    <span>Request Blueprint & Quote</span>
+                    <span>
+                      {lang === 'km' ? 'សុំប្លង់ និងសម្រង់តម្លៃ' : 'Request Blueprint & Quote'}
+                    </span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                   <button
@@ -1871,7 +2609,9 @@ export default function App() {
                     onClick={() => navigateTo('calculator')}
                     className="w-full py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white font-semibold text-xs cursor-pointer"
                   >
-                    Customize Dimensions in Calculator
+                    {lang === 'km'
+                      ? 'គណនាតម្លៃតាមទំហំផ្ទាល់ខ្លួន'
+                      : 'Customize Dimensions in Calculator'}
                   </button>
                 </div>
               </div>
@@ -1883,7 +2623,7 @@ export default function App() {
           <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
             <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
               <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
-                INSTANT ESTIMATION ENGINE
+                {lang === 'km' ? 'ប្រព័ន្ធគណនាតម្លៃស្វ័យប្រវត្តិ' : 'INSTANT ESTIMATION ENGINE'}
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
                 {t.calcTitle}
@@ -1899,7 +2639,9 @@ export default function App() {
                   <div className="flex justify-between text-xs sm:text-sm font-semibold mb-2">
                     <span className="text-gray-300 flex items-center gap-2">
                       <Sliders className="w-4 h-4 text-[#E5B95C]" />
-                      Total Construction Area (ទំហំផ្ទៃសាងសង់)
+                      {lang === 'km'
+                        ? 'ទំហំផ្ទៃសាងសង់សរុប (m²)'
+                        : 'Total Construction Area (ទំហំផ្ទៃសាងសង់)'}
                     </span>
                     <span className="text-[#E5B95C] font-extrabold text-base sm:text-lg">
                       {calcArea} m²
@@ -1915,15 +2657,15 @@ export default function App() {
                     className="w-full accent-[#E5B95C] cursor-pointer"
                   />
                   <div className="flex justify-between text-[11px] text-gray-500 mt-1">
-                    <span>80 m² (Compact)</span>
-                    <span>320 m² (Modern Villa)</span>
-                    <span>800 m² (Grand Mansion)</span>
+                    <span>80 m² ({lang === 'km' ? 'ផ្ទះតូចល្មម' : 'Compact'})</span>
+                    <span>320 m² ({lang === 'km' ? 'វីឡាទំនើប' : 'Modern Villa'})</span>
+                    <span>800 m² ({lang === 'km' ? 'ភូមិគ្រឹះធំ' : 'Grand Mansion'})</span>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-300 mb-2.5">
-                    Number of Floors (ចំនួនជាន់)
+                    {lang === 'km' ? 'ចំនួនជាន់ (Floors)' : 'Number of Floors (ចំនួនជាន់)'}
                   </label>
                   <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     {[1, 2, 3].map((fl) => (
@@ -1937,7 +2679,12 @@ export default function App() {
                             : 'bg-[#0D111A] text-gray-300 border-white/10 hover:border-[#E5B95C]/50'
                         }`}
                       >
-                        {fl} {fl === 1 ? 'Floor (E0)' : `Floors (E0–E${fl - 1})`}
+                        {fl}{' '}
+                        {lang === 'km'
+                          ? 'ជាន់'
+                          : fl === 1
+                          ? 'Floor (E0)'
+                          : `Floors (E0–E${fl - 1})`}
                       </button>
                     ))}
                   </div>
@@ -1945,7 +2692,9 @@ export default function App() {
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-300 mb-2.5">
-                    Architectural Finish Grade (កម្រិតគុណភាពសំណង់)
+                    {lang === 'km'
+                      ? 'កម្រិតគុណភាពសំណង់ និងសម្ភារៈ'
+                      : 'Architectural Finish Grade (កម្រិតគុណភាពសំណង់)'}
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {Object.entries(tierRates).map(([key, info]) => (
@@ -1972,10 +2721,14 @@ export default function App() {
                 <div className="flex items-center justify-between gap-4 pt-2">
                   <div>
                     <div className="text-sm font-semibold text-white">
-                      Include Private Infinity Swimming Pool
+                      {lang === 'km'
+                        ? 'បន្ថែមអាងហែលទឹកឯកជន (Infinity Pool)'
+                        : 'Include Private Infinity Swimming Pool'}
                     </div>
                     <div className="text-xs text-gray-400">
-                      Adds architectural pool deck, filtration & underwater LED (+$14,500)
+                      {lang === 'km'
+                        ? `បន្ថែមអាងហែលទឹក និងប្រព័ន្ធចម្រោះទឹក (+$${poolPrice.toLocaleString()})`
+                        : `Adds architectural pool deck, filtration & underwater LED (+$${poolPrice.toLocaleString()})`}
                     </div>
                   </div>
                   <button
@@ -1997,19 +2750,22 @@ export default function App() {
               <div className="lg:col-span-5 rounded-2xl bg-gradient-to-b from-[#171D2B] to-[#10141E] border border-[#E5B95C]/40 p-5 sm:p-8 flex flex-col justify-between shadow-2xl">
                 <div>
                   <div className="text-xs font-bold tracking-widest text-[#E5B95C] uppercase">
-                    ESTIMATED TURNKEY BUDGET
+                    {lang === 'km' ? 'ថវិកាសាងសង់សរុបប៉ាន់ស្មាន' : 'ESTIMATED TURNKEY BUDGET'}
                   </div>
                   <div className="text-3xl sm:text-5xl font-extrabold text-white mt-2">
                     ${estimatedTotal.toLocaleString()}
                   </div>
                   <p className="text-xs text-gray-400 mt-1">
-                    Includes structural engineering, MEP, architectural finish & 3D BIM modeling.
+                    {lang === 'km'
+                      ? 'រួមបញ្ចូលការសាងសង់គ្រឿងបង្គុំ ប្រព័ន្ធទឹកភ្លើង និងគំរូប្លង់ 3D។'
+                      : 'Includes structural engineering, MEP, architectural finish & 3D BIM modeling.'}
                   </p>
 
                   <div className="mt-6 space-y-3 text-xs border-t border-white/10 pt-4">
                     <div className="flex justify-between gap-2">
                       <span className="text-gray-400">
-                        Base Build ({calcArea} m² × ${tierRates[calcTier].rate})
+                        {lang === 'km' ? 'តម្លៃសាងសង់មូលដ្ឋាន' : 'Base Build'} ({calcArea} m² × $
+                        {tierRates[calcTier].rate})
                       </span>
                       <span className="font-semibold text-white shrink-0">
                         ${baseConstructionCost.toLocaleString()}
@@ -2017,16 +2773,20 @@ export default function App() {
                     </div>
                     <div className="flex justify-between gap-2">
                       <span className="text-gray-400">
-                        3D Architectural & Structural Blueprint
+                        {lang === 'km'
+                          ? 'ប្លង់ស្ថាបត្យកម្ម 3D និងគ្រឿងបង្គុំ'
+                          : '3D Architectural & Structural Blueprint'}
                       </span>
                       <span className="font-semibold text-white shrink-0">
                         ${design3DFee.toLocaleString()}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-gray-400">Swimming Pool & Courtyard</span>
+                      <span className="text-gray-400">
+                        {lang === 'km' ? 'អាងហែលទឹក និងសួនច្បារ' : 'Swimming Pool & Courtyard'}
+                      </span>
                       <span className="font-semibold text-white shrink-0">
-                        ${poolCost.toLocaleString()}
+                        ${currentPoolCost.toLocaleString()}
                       </span>
                     </div>
                   </div>
@@ -2040,7 +2800,11 @@ export default function App() {
                   >
                     <span>
                       {calcSavedToast
-                        ? 'Preparing Official Quote...'
+                        ? lang === 'km'
+                          ? 'កំពុងរៀបចំសម្រង់តម្លៃ...'
+                          : 'Preparing Official Quote...'
+                        : lang === 'km'
+                        ? 'រក្សាទុកតម្លៃ & សុំសម្រង់តម្លៃផ្លូវការ'
                         : 'Lock In Estimate & Request Quote'}
                     </span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
@@ -2055,15 +2819,19 @@ export default function App() {
           <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
             <div className="mb-6 sm:mb-8">
               <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
-                ARCHITECTURE & CONSTRUCTION INSIGHTS
+                {lang === 'km'
+                  ? 'ចំណេះដឹងផ្នែកស្ថាបត្យកម្ម និងសំណង់'
+                  : 'ARCHITECTURE & CONSTRUCTION INSIGHTS'}
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
-                Skyworld Cambodia Journal & Guides
+                {lang === 'km'
+                  ? 'អត្ថបទ និងមគ្គុទ្ទេសក៍សាងសង់ ស្កាយវើល កម្ពុជា'
+                  : 'Skyworld Cambodia Journal & Guides'}
               </h1>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {BLOG_POSTS.map((post) => (
+              {blogPosts.map((post) => (
                 <article
                   key={post.id}
                   className="rounded-2xl overflow-hidden bg-[#121722] border border-white/10 hover:border-[#E5B95C]/50 transition flex flex-col justify-between shadow-xl"
@@ -2082,9 +2850,11 @@ export default function App() {
                     <div className="p-5">
                       <div className="text-[11px] text-gray-400">{post.date}</div>
                       <h2 className="text-lg font-bold text-white mt-1 leading-snug">
-                        {post.title}
+                        {lang === 'km' ? post.khTitle : post.title}
                       </h2>
-                      <div className="text-xs text-[#E5B95C] mt-1">{post.khTitle}</div>
+                      <div className="text-xs text-[#E5B95C] mt-1">
+                        {lang === 'km' ? post.title : post.khTitle}
+                      </div>
                       <p className="text-xs text-gray-400 mt-3 leading-relaxed">{post.excerpt}</p>
                     </div>
                   </div>
@@ -2095,7 +2865,11 @@ export default function App() {
                       onClick={() => setQuoteModalOpen(true)}
                       className="text-xs font-bold text-[#E5B95C] hover:underline flex items-center gap-1.5 cursor-pointer"
                     >
-                      <span>Consult an Architect on This Topic</span>
+                      <span>
+                        {lang === 'km'
+                          ? 'ពិគ្រោះយោបល់ជាមួយស្ថាបត្យករ'
+                          : 'Consult an Architect on This Topic'}
+                      </span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -2111,12 +2885,22 @@ export default function App() {
               <div className="lg:col-span-8 space-y-6">
                 <div>
                   <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
-                    SKYWORLD CAMBODIA • BUILD YOUR DREAM
+                    {siteSettings.brandTitle} {siteSettings.brandHighlight} •{' '}
+                    {siteSettings.brandTagline}
                   </div>
                   <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
-                    {activeRoute === 'services' && 'Professional End-to-End Construction Services'}
-                    {activeRoute === 'about' && 'Building Cambodia’s Skyline & Luxury Homes'}
-                    {activeRoute === 'contact' && 'Visit Our Phnom Penh Design & Engineering Studio'}
+                    {activeRoute === 'services' &&
+                      (lang === 'km'
+                        ? 'សេវាកម្មសាងសង់ប្រកបដោយវិជ្ជាជីវៈ និងស្តង់ដារខ្ពស់'
+                        : 'Professional End-to-End Construction Services')}
+                    {activeRoute === 'about' &&
+                      (lang === 'km'
+                        ? 'អំពីក្រុមហ៊ុនសាងសង់ ស្កាយវើល កម្ពុជា'
+                        : 'Building Cambodia’s Skyline & Luxury Homes')}
+                    {activeRoute === 'contact' &&
+                      (lang === 'km'
+                        ? 'ទំនាក់ទំនងការិយាល័យកណ្តាលនៅរាជធានីភ្នំពេញ'
+                        : 'Visit Our Phnom Penh Design & Engineering Studio')}
                   </h1>
                   <p className="text-xs sm:text-sm text-gray-300 leading-relaxed mt-3">
                     សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក — We unite Khmer architectural heritage with
@@ -2213,15 +2997,19 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-4 rounded-2xl bg-[#121722] border border-[#E5B95C]/35 p-5 sm:p-7 shadow-2xl">
-                <h2 className="text-xl font-bold text-white">Schedule Free Consultation</h2>
+                <h2 className="text-xl font-bold text-white">
+                  {lang === 'km' ? 'ណាត់ជួបពិគ្រោះយោបល់ដោយឥតគិតថ្លៃ' : 'Schedule Free Consultation'}
+                </h2>
                 <p className="text-xs text-gray-400 mt-1">
-                  Submit your project details directly to our engineering team.
+                  {lang === 'km'
+                    ? 'បំពេញព័ត៌មានគម្រោងរបស់អ្នក ក្រុមវិស្វករយើងនឹងទាក់ទងទៅវិញភ្លាមៗ។'
+                    : 'Submit your project details directly to our engineering team.'}
                 </p>
 
                 <form onSubmit={handleQuoteSubmit} className="mt-5 space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      Full Name / ឈ្មោះពេញ
+                      {lang === 'km' ? 'ឈ្មោះពេញ *' : 'Full Name / ឈ្មោះពេញ'}
                     </label>
                     <input
                       type="text"
@@ -2235,20 +3023,20 @@ export default function App() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-semibold text-gray-300 mb-1">
-                        Phone / លេខទូរស័ព្ទ
+                        {lang === 'km' ? 'លេខទូរស័ព្ទ *' : 'Phone / លេខទូរស័ព្ទ'}
                       </label>
                       <input
                         type="tel"
                         required
                         value={quoteForm.phone}
                         onChange={(e) => setQuoteForm({ ...quoteForm, phone: e.target.value })}
-                        placeholder="+855 12 345 678"
+                        placeholder={siteSettings.phone}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-300 mb-1">
-                        Estimated Budget (USD)
+                        {lang === 'km' ? 'ថវិកាប៉ាន់ស្មាន (USD)' : 'Estimated Budget (USD)'}
                       </label>
                       <input
                         type="number"
@@ -2260,13 +3048,13 @@ export default function App() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      Location / ទីតាំងសាងសង់
+                      {lang === 'km' ? 'ទីតាំងសាងសង់' : 'Location / ទីតាំងសាងសង់'}
                     </label>
                     <input
                       type="text"
                       value={quoteForm.location}
                       onChange={(e) => setQuoteForm({ ...quoteForm, location: e.target.value })}
-                      placeholder="Phnom Penh, Cambodia"
+                      placeholder={siteSettings.address}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
                     />
                   </div>
@@ -2275,7 +3063,7 @@ export default function App() {
                     className="w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black font-bold text-sm flex items-center justify-center gap-2 shadow cursor-pointer transition"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Submit Inquiry</span>
+                    <span>{lang === 'km' ? 'បញ្ជូនព័ត៌មាន' : 'Submit Inquiry'}</span>
                   </button>
                 </form>
               </div>
@@ -2288,13 +3076,20 @@ export default function App() {
                     SKYWORLD CAMBODIA • MEET THE TEAM
                   </div>
                   <h2 className="text-xl sm:text-3xl font-extrabold text-white leading-tight">
-                    Our Dedicated On-Site Construction Team
+                    {lang === 'km'
+                      ? 'ក្រុមការងារសាងសង់ដ៏ជំនាញនៅការដ្ឋានផ្ទាល់'
+                      : 'Our Dedicated On-Site Construction Team'}
                     <span className="block text-base sm:text-xl text-[#E5B95C] mt-1">
-                      (ក្រុមការងារសាងសង់ដ៏ជំនាញនៅការដ្ឋានផ្ទាល់)
+                      {lang === 'km'
+                        ? '(Our Dedicated On-Site Construction Team)'
+                        : '(ក្រុមការងារសាងសង់ដ៏ជំនាញនៅការដ្ឋានផ្ទាល់)'}
                     </span>
                   </h2>
                   <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                    ជួបជាមួយក្រុមវិស្វករ មេការ និងកម្មករជំនាញរបស់យើង ដែលកំពុងខិតខំប្រឹងប្រែងសាងសង់សំណង់ដ៏រឹងមាំ ប្រកបដោយទំនួលខុសត្រូវខ្ពស់នៅតាមការដ្ឋានផ្ទាល់។ We have certified, highly trained professionals ensuring safe, precise, and high-quality execution daily.
+                    ជួបជាមួយក្រុមវិស្វករ មេការ និងកម្មករជំនាញរបស់យើង
+                    ដែលកំពុងខិតខំប្រឹងប្រែងសាងសង់សំណង់ដ៏រឹងមាំ ប្រកបដោយទំនួលខុសត្រូវខ្ពស់នៅតាមការដ្ឋានផ្ទាល់។
+                    We have certified, highly trained professionals ensuring safe, precise, and
+                    high-quality execution daily.
                   </p>
                 </div>
 
@@ -2322,11 +3117,16 @@ export default function App() {
       </main>
 
       {/* ====================================================================
-          6. FOOTER (MOBILE SAFE-AREA & RESPONSIVE STACKING)
+          6. FOOTER
          ==================================================================== */}
       <footer className="w-full bg-[#0B0D11] border-t border-[#E8BE68]/40">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-4 flex flex-col lg:flex-row items-center justify-between gap-4 text-center lg:text-left">
-          <BrandLogo size="sm" />
+          <BrandLogo
+            size="sm"
+            brandTitle={siteSettings.brandTitle}
+            brandHighlight={siteSettings.brandHighlight}
+            brandTagline={siteSettings.brandTagline}
+          />
 
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-4 text-xs text-gray-200">
             {[
@@ -2351,20 +3151,23 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2.5 sm:gap-5 text-xs text-gray-200">
-            <a href="tel:+85512345678" className="flex items-center gap-1.5 hover:text-[#E8BE68]">
+            <a
+              href={`tel:${siteSettings.phone.replace(/\s+/g, '')}`}
+              className="flex items-center gap-1.5 hover:text-[#E8BE68]"
+            >
               <Phone className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
-              <span>+855 12 345 678</span>
+              <span>{siteSettings.phone}</span>
             </a>
             <a
-              href="mailto:info@skyworld.com"
+              href={`mailto:${siteSettings.email}`}
               className="flex items-center gap-1.5 hover:text-[#E8BE68]"
             >
               <Mail className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
-              <span>info@skyworld.com</span>
+              <span>{siteSettings.email}</span>
             </a>
             <span className="flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
-              <span>Phnom Penh, Cambodia</span>
+              <span>{siteSettings.address}</span>
             </span>
 
             <div className="flex items-center gap-2">
@@ -2383,12 +3186,12 @@ export default function App() {
         </div>
 
         <div className="border-t border-white/[0.06] py-2.5 px-4 text-center text-[11px] text-gray-400">
-          © 2025 Skyworld Cambodia. All Rights Reserved.
+          © 2025 {siteSettings.brandTitle} {siteSettings.brandHighlight}. All Rights Reserved.
         </div>
       </footer>
 
       {/* ====================================================================
-          7. MOBILE APP-STYLE BOTTOM NAVIGATION BAR (VISIBLE ON PHONE & TABLET)
+          7. MOBILE APP-STYLE BOTTOM NAVIGATION BAR
          ==================================================================== */}
       <nav
         aria-label="Mobile Quick Navigation"
@@ -2428,155 +3231,565 @@ export default function App() {
       </nav>
 
       {/* ====================================================================
-          MODAL 1: PROJECT DETAILS, INTERIOR GALLERY & 3D PREVIEW
+          MODAL 1: PROJECT DETAILS (2D FLOOR PLAN, 360° TOUR, EXTERIOR, MATERIALS & COMPARE)
          ==================================================================== */}
       {selectedProject && activeRoute !== 'walkthrough' && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-[#121722] border border-[#E5B95C]/40 rounded-2xl max-w-5xl w-full max-h-[90dvh] overflow-y-auto shadow-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/10">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4">
+          <div className="bg-[#121722] border border-[#E5B95C]/45 rounded-2xl max-w-6xl w-full max-h-[92dvh] overflow-y-auto shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 py-3.5 border-b border-white/10">
               <div className="min-w-0">
-                <span className="text-[11px] sm:text-xs font-bold text-[#E5B95C] uppercase">
-                  {selectedProject.tag} • {selectedProject.location}
+                <span className="text-[10px] sm:text-xs font-bold text-[#E5B95C] uppercase">
+                  {selectedProject.tag} • {selectedProject.location} • {t.widthLabel}{' '}
+                  {selectedProject.width} × {t.lengthLabel} {selectedProject.length}
                 </span>
-                <h3 className="text-lg sm:text-xl font-extrabold text-white truncate">
+                <h3 className="text-base sm:text-xl font-extrabold text-white truncate">
                   {selectedProject.title} ({selectedProject.khTitle})
                 </h3>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="flex items-center bg-[#0A0E17] p-1 rounded-full border border-white/15">
-                  <button
-                    type="button"
-                    onClick={() => setModalTab('interior')}
-                    className={`px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition cursor-pointer ${
-                      modalTab === 'interior'
-                        ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black'
-                        : 'text-gray-300 hover:text-white'
-                    }`}
-                  >
-                    រូបខាងក្នុងផ្ទះ ({selectedProject.interiorGallery?.length || 0})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setModalTab('3d')}
-                    className={`px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition cursor-pointer ${
-                      modalTab === '3d'
-                        ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black'
-                        : 'text-gray-300 hover:text-white'
-                    }`}
-                  >
-                    3D Model
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(null)}
-                  className="p-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.15] text-gray-300 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                className="p-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.15] text-gray-300 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-7 bg-[#0B0F17] flex flex-col justify-between">
-                {modalTab === 'interior' && selectedProject.interiorGallery?.length > 0 ? (
-                  <div className="p-3.5 sm:p-4 space-y-3">
-                    <div className="relative h-56 sm:h-72 rounded-xl overflow-hidden border border-white/10">
-                      <img
-                        src={selectedProject.interiorGallery[activeInteriorIdx]?.url}
-                        alt={selectedProject.interiorGallery[activeInteriorIdx]?.room}
-                        className="w-full h-full object-cover transition-all duration-300"
-                      />
-                      <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-xs font-bold text-[#E5B95C] border border-[#E5B95C]/40">
-                        {selectedProject.interiorGallery[activeInteriorIdx]?.room}
+            <div className="px-4 sm:px-6 py-2.5 bg-[#0C1018] border-b border-white/10 flex items-center gap-1.5 overflow-x-auto">
+              {[
+                {
+                  id: 'interior',
+                  label: `${lang === 'km' ? 'រូបខាងក្នុង' : 'Interior'} (${
+                    selectedProject.interiorGallery?.length || 0
+                  })`,
+                  icon: Eye
+                },
+                { id: 'floorplan', label: '2D Floor Plan & Dimensions', icon: Layers },
+                { id: 'tour360', label: '360° Room Tour', icon: Compass },
+                { id: 'exterior', label: 'Exterior Design', icon: Camera },
+                { id: 'materials', label: 'Material Details', icon: Hammer },
+                {
+                  id: 'compare',
+                  label: `Compare House (${comparedProjects.length})`,
+                  icon: Scale
+                },
+                { id: '3d', label: '3D Model', icon: Box }
+              ].map((tab) => {
+                const TabIcon = tab.icon;
+                const active = modalTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setModalTab(tab.id)}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
+                      active
+                        ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black shadow'
+                        : 'bg-white/[0.05] text-gray-300 hover:text-white hover:bg-white/[0.1]'
+                    }`}
+                  >
+                    <TabIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {modalTab === 'compare' ? (
+              <div className="p-4 sm:p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-base sm:text-lg font-extrabold text-white">
+                      ប្រៀបធៀបម៉ូដែលផ្ទះ 2–3 ម៉ូដែល (Compare House Models)
+                    </h4>
+                    <p className="text-xs text-gray-400">
+                      ជ្រើសរើសម៉ូដែលផ្ទះខាងក្រោមដើម្បីប្រៀបធៀបតម្លៃ ទំហំទទឹង×បណ្តោយ និងចំនួនបន្ទប់៖
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {projects.map((p) => {
+                      const isSelected = compareIds.includes(p.id);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => toggleCompareProject(p.id)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#E5B95C]/20 border-[#E5B95C] text-[#E5B95C]'
+                              : 'bg-white/[0.04] border-white/15 text-gray-400 hover:text-white'
+                          }`}
+                        >
+                          {isSelected ? '✓ ' : '+ '}
+                          {lang === 'km' ? p.khTitle : p.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {comparedProjects.map((cp) => (
+                    <div
+                      key={cp.id}
+                      className="rounded-2xl bg-[#0D111A] border border-[#E5B95C]/35 overflow-hidden flex flex-col justify-between"
+                    >
+                      <div>
+                        <img src={cp.image} alt={cp.title} className="w-full h-36 object-cover" />
+                        <div className="p-4 space-y-2.5 text-xs">
+                          <div>
+                            <span className="text-[10px] font-bold text-[#E5B95C] uppercase">
+                              {lang === 'km' ? cp.khTag : cp.tag}
+                            </span>
+                            <h5 className="text-base font-extrabold text-white">
+                              {lang === 'km' ? cp.khTitle : cp.title}
+                            </h5>
+                            <div className="text-[11px] text-gray-400">
+                              {lang === 'km' ? cp.title : cp.khTitle}
+                            </div>
+                          </div>
+
+                          <div className="pt-2 border-t border-white/10 space-y-1.5">
+                            <div className="flex justify-between">
+                              <span className="text-gray-400">តម្លៃសាងសង់ (Price):</span>
+                              <span className="font-extrabold text-[#E5B95C]">
+                                {cp.priceFormatted}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-400">ទទឹង × បណ្តោយ (Size):</span>
+                              <span className="font-semibold text-white">
+                                {cp.width} × {cp.length}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-400">ផ្ទៃក្រឡាសរុប (Area):</span>
+                              <span className="font-semibold text-white">{cp.area}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-400">ចំនួនជាន់ (Floors):</span>
+                              <span className="font-semibold text-white">
+                                {cp.floors} {t.floorsLabel}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-400">បន្ទប់គេង / បន្ទប់ទឹក:</span>
+                              <span className="font-semibold text-white">
+                                {cp.bedrooms} Beds • {cp.bathrooms} Baths
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-4 pt-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedProject(null);
+                            setQuoteForm({
+                              ...quoteForm,
+                              project_type: cp.title,
+                              budget_usd: String(cp.price)
+                            });
+                            setQuoteModalOpen(true);
+                          }}
+                          className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs cursor-pointer"
+                        >
+                          {lang === 'km' ? 'ជ្រើសរើសម៉ូដែលនេះ' : 'Select This Model'}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-12">
+                <div className="md:col-span-7 bg-[#0B0F17] flex flex-col justify-between">
+                  {modalTab === 'interior' && selectedProject.interiorGallery?.length > 0 && (
+                    <div className="p-3.5 sm:p-4 space-y-3">
+                      <div className="relative h-56 sm:h-72 rounded-xl overflow-hidden border border-white/10">
+                        <img
+                          src={selectedProject.interiorGallery[activeInteriorIdx]?.url}
+                          alt={selectedProject.interiorGallery[activeInteriorIdx]?.room}
+                          className="w-full h-full object-cover transition-all duration-300"
+                        />
+                        <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-xs font-bold text-[#E5B95C] border border-[#E5B95C]/40">
+                          {selectedProject.interiorGallery[activeInteriorIdx]?.room}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                        {selectedProject.interiorGallery.map((item, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setActiveInteriorIdx(idx)}
+                            className={`group relative h-14 sm:h-16 rounded-lg overflow-hidden border-2 transition cursor-pointer ${
+                              activeInteriorIdx === idx
+                                ? 'border-[#E5B95C] scale-[1.02]'
+                                : 'border-transparent opacity-65 hover:opacity-100'
+                            }`}
+                          >
+                            <img
+                              src={item.url}
+                              alt={item.room}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-x-0 bottom-0 bg-black/75 px-1.5 py-0.5 text-[9px] font-semibold text-white truncate">
+                              {item.room.split('(')[0]}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {modalTab === 'floorplan' && (
+                    <div className="p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#E5B95C] uppercase flex items-center gap-1.5">
+                          <Ruler className="w-4 h-4" />
+                          Interactive 2D Floor Plan & Room Dimensions (ចុចលើបន្ទប់នីមួយៗ)
+                        </span>
+                        <span className="text-[11px] text-gray-400">
+                          {t.widthLabel} {selectedProject.width} × {t.lengthLabel}{' '}
+                          {selectedProject.length}
+                        </span>
+                      </div>
+
+                      <div className="rounded-xl bg-[#0E1420] border border-[#E5B95C]/35 p-3">
+                        <svg viewBox="0 0 420 230" className="w-full h-48 sm:h-56 select-none">
+                          <rect
+                            x="12"
+                            y="12"
+                            width="396"
+                            height="206"
+                            rx="8"
+                            fill="#121927"
+                            stroke="#E5B95C"
+                            strokeWidth="2.5"
+                          />
+                          {(selectedProject.roomSpecs || []).slice(0, 4).map((rm, idx) => {
+                            const coords = [
+                              { x: 20, y: 20, w: 195, h: 100 },
+                              { x: 222, y: 20, w: 178, h: 100 },
+                              { x: 20, y: 127, w: 225, h: 83 },
+                              { x: 252, y: 127, w: 148, h: 83 }
+                            ][idx];
+                            const active = selectedRoomIdx === idx;
+                            return (
+                              <g
+                                key={rm.id}
+                                onClick={() => setSelectedRoomIdx(idx)}
+                                className="cursor-pointer"
+                              >
+                                <rect
+                                  x={coords.x}
+                                  y={coords.y}
+                                  width={coords.w}
+                                  height={coords.h}
+                                  rx="6"
+                                  fill={active ? 'rgba(232, 190, 104, 0.25)' : 'rgba(255,255,255,0.03)'}
+                                  stroke={active ? '#F6D992' : 'rgba(255,255,255,0.22)'}
+                                  strokeWidth={active ? '2.2' : '1.2'}
+                                />
+                                <text
+                                  x={coords.x + coords.w / 2}
+                                  y={coords.y + coords.h / 2 - 8}
+                                  textAnchor="middle"
+                                  fill={active ? '#F6D992' : '#FFFFFF'}
+                                  fontSize="11"
+                                  fontWeight="bold"
+                                >
+                                  {rm.khName}
+                                </text>
+                                <text
+                                  x={coords.x + coords.w / 2}
+                                  y={coords.y + coords.h / 2 + 10}
+                                  textAnchor="middle"
+                                  fill="#CBD5E1"
+                                  fontSize="10"
+                                >
+                                  {rm.dimensions} ({rm.area})
+                                </text>
+                              </g>
+                            );
+                          })}
+                        </svg>
+                      </div>
+
+                      {selectedProject.roomSpecs?.[selectedRoomIdx] && (
+                        <div className="p-3.5 rounded-xl bg-[#141B29] border border-[#E5B95C]/40 flex flex-wrap items-center justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="text-xs font-extrabold text-[#E5B95C]">
+                              {selectedProject.roomSpecs[selectedRoomIdx].khName} (
+                              {selectedProject.roomSpecs[selectedRoomIdx].name})
+                            </div>
+                            <div className="text-[11px] text-white font-semibold">
+                              ទំហំបន្ទប់ (Dimensions):{' '}
+                              <span className="text-[#E5B95C]">
+                                {selectedProject.roomSpecs[selectedRoomIdx].dimensions}
+                              </span>{' '}
+                              • ផ្ទៃក្រឡា៖ {selectedProject.roomSpecs[selectedRoomIdx].area} •{' '}
+                              {selectedProject.roomSpecs[selectedRoomIdx].floor}
+                            </div>
+                            <p className="text-[11px] text-gray-300">
+                              {selectedProject.roomSpecs[selectedRoomIdx].details}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveInteriorIdx(selectedRoomIdx);
+                              setModalTab('tour360');
+                            }}
+                            className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-[11px] flex items-center gap-1.5 shadow cursor-pointer"
+                          >
+                            <Compass className="w-3.5 h-3.5" />
+                            <span>មើលបន្ទប់នេះ 360°</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {modalTab === 'tour360' && (
+                    <Room360Viewer
+                      rooms={selectedProject.interiorGallery || []}
+                      activeIdx={activeInteriorIdx}
+                      onSelectIdx={setActiveInteriorIdx}
+                    />
+                  )}
+
+                  {modalTab === 'exterior' && (
+                    <div className="p-3.5 sm:p-4 space-y-3">
+                      <div className="relative h-56 sm:h-72 rounded-xl overflow-hidden border border-white/10">
+                        <img
+                          src={
+                            (selectedProject.exteriorViews || [])[activeExteriorIdx]?.url ||
+                            selectedProject.image
+                          }
+                          alt="Exterior View"
+                          className="w-full h-full object-cover transition-all duration-300"
+                        />
+                        <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-xs font-bold text-[#E5B95C] border border-[#E5B95C]/40">
+                          {(selectedProject.exteriorViews || [])[activeExteriorIdx]?.angle ||
+                            'Front Facade (ផ្នែកខាងមុខ)'}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {(selectedProject.exteriorViews || []).map((ev, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setActiveExteriorIdx(idx)}
+                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                              activeExteriorIdx === idx
+                                ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black shadow'
+                                : 'bg-white/[0.06] text-gray-300 hover:bg-white/[0.12]'
+                            }`}
+                          >
+                            {ev.angle}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {modalTab === 'materials' && (
+                    <div className="p-4 space-y-3.5">
+                      <div className="flex items-center justify-between">
+                        <div className="text-xs font-bold text-[#E5B95C] uppercase">
+                          ចុចលើប្រភេទសម្ភារៈខាងក្រោមដើម្បីមើលរូបភាពគ្រឿងសំណង់ទាំងអស់
+                        </div>
+                        <span className="text-[11px] text-gray-400">
+                          {selectedMaterialIdx + 1} / {DEFAULT_MATERIALS.length}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {DEFAULT_MATERIALS.map((mat, idx) => {
+                          const isSelected = selectedMaterialIdx === idx;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setSelectedMaterialIdx(idx)}
+                              className={`p-2.5 rounded-xl border flex items-center gap-3 text-left transition cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#E5B95C]/15 border-[#E5B95C] shadow-[0_0_18px_rgba(232,190,104,0.2)]'
+                                  : 'bg-[#131926] border-white/10 hover:border-[#E5B95C]/50'
+                              }`}
+                            >
+                              <img
+                                src={mat.image}
+                                alt={mat.khCategory}
+                                className="w-12 h-12 rounded-lg object-cover border border-[#E5B95C]/30 shrink-0"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="text-[11px] font-bold text-[#E5B95C] truncate">
+                                  {mat.khCategory}
+                                </div>
+                                <div className="text-xs font-bold text-white truncate mt-0.5">
+                                  {mat.khItem}
+                                </div>
+                                <div className="text-[10px] text-gray-400 mt-0.5">
+                                  មើលរូបគ្រឿងសំណង់ ({mat.subItems.length} មុខ) →
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {DEFAULT_MATERIALS[selectedMaterialIdx] && (
+                        <div className="rounded-2xl bg-[#101622] border border-[#E5B95C]/45 p-3.5 sm:p-4 space-y-3 shadow-xl">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                            <div>
+                              <h4 className="text-sm font-extrabold text-white">
+                                {DEFAULT_MATERIALS[selectedMaterialIdx].khCategory} (
+                                {DEFAULT_MATERIALS[selectedMaterialIdx].category})
+                              </h4>
+                              <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-0.5">
+                                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                                <span>{DEFAULT_MATERIALS[selectedMaterialIdx].warranty}</span>
+                              </div>
+                            </div>
+                            <span className="px-2.5 py-1 rounded-full bg-[#E5B95C]/15 border border-[#E5B95C]/40 text-[10px] font-bold text-[#E5B95C]">
+                              {DEFAULT_MATERIALS[selectedMaterialIdx].khOrigin}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5">
+                            {DEFAULT_MATERIALS[selectedMaterialIdx].subItems.map((sub, sIdx) => (
+                              <div
+                                key={sIdx}
+                                className="group rounded-xl overflow-hidden bg-[#0B0F17] border border-white/10 hover:border-[#E5B95C]/60 transition flex flex-col"
+                              >
+                                <div className="relative h-24 sm:h-28 overflow-hidden">
+                                  <img
+                                    src={sub.img}
+                                    alt={sub.name}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-transparent to-transparent" />
+                                </div>
+                                <div className="p-2.5 flex-1">
+                                  <div className="text-[11px] font-bold text-white leading-snug">
+                                    {sub.name}
+                                  </div>
+                                  <div className="text-[10px] text-gray-400 mt-1 leading-snug">
+                                    {sub.spec}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {modalTab === '3d' && (
+                    <div className="h-72 sm:h-80 md:h-[410px]">
+                      <ThreeHouseViewer compact={false} lang={lang} />
+                    </div>
+                  )}
+                </div>
+
+                <div className="md:col-span-5 p-4 sm:p-6 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/10">
+                  <div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="text-2xl font-extrabold text-[#E5B95C]">
+                        {selectedProject.priceFormatted}
+                      </span>
+                      <span className="text-xs text-gray-400">
+                        {selectedProject.area} • {selectedProject.bedrooms} Beds •{' '}
+                        {selectedProject.bathrooms} Baths
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                      {selectedProject.interiorGallery.map((item, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setActiveInteriorIdx(idx)}
-                          className={`group relative h-14 sm:h-16 rounded-lg overflow-hidden border-2 transition cursor-pointer ${
-                            activeInteriorIdx === idx
-                              ? 'border-[#E5B95C] scale-[1.02]'
-                              : 'border-transparent opacity-65 hover:opacity-100'
-                          }`}
-                        >
-                          <img
-                            src={item.url}
-                            alt={item.room}
-                            className="w-full h-full object-cover"
-                          />
-                          <div className="absolute inset-x-0 bottom-0 bg-black/75 px-1.5 py-0.5 text-[9px] font-semibold text-white truncate">
-                            {item.room.split('(')[0]}
-                          </div>
-                        </button>
-                      ))}
+                    <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#E5B95C]/12 border border-[#E5B95C]/35 text-xs font-bold text-[#E5B95C]">
+                      <Ruler className="w-3.5 h-3.5" />
+                      <span>
+                        {t.widthLabel} {selectedProject.width} × {t.lengthLabel}{' '}
+                        {selectedProject.length}
+                      </span>
                     </div>
-                  </div>
-                ) : (
-                  <div className="h-72 sm:h-80 md:h-[410px]">
-                    <ThreeHouseViewer compact={false} />
-                  </div>
-                )}
-              </div>
 
-              <div className="md:col-span-5 p-4 sm:p-6 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/10">
-                <div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-2xl font-extrabold text-[#E5B95C]">
-                      {selectedProject.priceFormatted}
-                    </span>
-                    <span className="text-xs text-gray-400">
-                      {selectedProject.area} • {selectedProject.bedrooms} Beds •{' '}
-                      {selectedProject.bathrooms} Baths
-                    </span>
-                  </div>
+                    <p className="text-xs text-gray-300 mt-3 leading-relaxed">
+                      {selectedProject.description}
+                    </p>
 
-                  <p className="text-xs text-gray-300 mt-3 leading-relaxed">
-                    {selectedProject.description}
-                  </p>
-
-                  <div className="mt-4">
-                    <div className="text-xs font-bold text-white uppercase tracking-wider mb-2">
-                      Included Specifications
-                    </div>
-                    <div className="grid grid-cols-1 gap-1.5">
-                      {selectedProject.specs.map((sp, i) => (
-                        <div key={i} className="flex items-center gap-2 text-xs text-gray-300">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#E5B95C] shrink-0" />
-                          <span>{sp}</span>
+                    {selectedProject.roomSpecs && (
+                      <div className="mt-4">
+                        <div className="text-xs font-bold text-[#E5B95C] uppercase tracking-wider mb-1.5">
+                          ទំហំបន្ទប់សំខាន់ៗ (Room Dimensions)
                         </div>
-                      ))}
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {selectedProject.roomSpecs.map((rm, idx) => (
+                            <button
+                              key={rm.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedRoomIdx(idx);
+                                setModalTab('floorplan');
+                              }}
+                              className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#E5B95C]/15 border border-white/10 text-left transition cursor-pointer"
+                            >
+                              <div className="text-[11px] font-bold text-white truncate">
+                                {rm.khName}
+                              </div>
+                              <div className="text-[10px] text-[#E5B95C]">
+                                {rm.dimensions} ({rm.area})
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="mt-4">
+                      <div className="text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        {t.includedSpecs}
+                      </div>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {selectedProject.specs.map((sp, i) => (
+                          <div key={i} className="flex items-center gap-2 text-xs text-gray-300">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#E5B95C] shrink-0" />
+                            <span>{sp}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="mt-6 flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const proj = selectedProject;
-                      setSelectedProject(null);
-                      setQuoteForm({
-                        ...quoteForm,
-                        project_type: proj.title,
-                        budget_usd: String(proj.price)
-                      });
-                      setQuoteModalOpen(true);
-                    }}
-                    className="flex-1 py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer"
-                  >
-                    <span>Get Quote for This Villa</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                  <div className="mt-6 flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const proj = selectedProject;
+                        setSelectedProject(null);
+                        setQuoteForm({
+                          ...quoteForm,
+                          project_type: proj.title,
+                          budget_usd: String(proj.price)
+                        });
+                        setQuoteModalOpen(true);
+                      }}
+                      className="flex-1 py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer"
+                    >
+                      <span>{t.getQuoteForVilla}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -2590,10 +3803,12 @@ export default function App() {
             <div className="flex items-center justify-between gap-2 mb-4">
               <div>
                 <div className="text-[11px] sm:text-xs font-bold text-[#E5B95C] uppercase tracking-wider">
-                  FREE ARCHITECTURAL CONSULTATION
+                  {lang === 'km'
+                    ? 'ប្រឹក្សាយោបល់ផ្នែកស្ថាបត្យកម្មដោយឥតគិតថ្លៃ'
+                    : 'FREE ARCHITECTURAL CONSULTATION'}
                 </div>
                 <h3 className="text-lg sm:text-xl font-extrabold text-white">
-                  Request a Construction Quote
+                  {lang === 'km' ? 'ស្នើសុំសម្រង់តម្លៃសាងសង់' : 'Request a Construction Quote'}
                 </h3>
               </div>
               <button
@@ -2608,24 +3823,27 @@ export default function App() {
             {quoteSubmitted ? (
               <div className="py-10 text-center space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-[#E5B95C] mx-auto" />
-                <h4 className="text-lg font-bold text-white">Quote Request Saved!</h4>
+                <h4 className="text-lg font-bold text-white">
+                  {lang === 'km' ? 'បានរក្សាទុកសំណើរបស់អ្នកដោយជោគជ័យ!' : 'Quote Request Saved!'}
+                </h4>
                 <p className="text-xs text-gray-400">
-                  Your inquiry has been stored in our MySQL database. Our Phnom Penh engineering
-                  team will contact you shortly.
+                  {lang === 'km'
+                    ? 'ក្រុមវិស្វកររបស់យើងនៅរាជធានីភ្នំពេញ នឹងទាក់ទងទៅអ្នកវិញក្នុងពេលឆាប់ៗនេះ។'
+                    : 'Your inquiry has been stored in our MySQL database. Our Phnom Penh engineering team will contact you shortly.'}
                 </p>
               </div>
             ) : (
               <form onSubmit={handleQuoteSubmit} className="space-y-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1">
-                    Full Name / ឈ្មោះអតិថិជន *
+                    {lang === 'km' ? 'ឈ្មោះអតិថិជន *' : 'Full Name / ឈ្មោះអតិថិជន *'}
                   </label>
                   <input
                     type="text"
                     required
                     value={quoteForm.client_name}
                     onChange={(e) => setQuoteForm({ ...quoteForm, client_name: e.target.value })}
-                    placeholder="Enter your full name"
+                    placeholder={lang === 'km' ? 'បញ្ចូលឈ្មោះពេញរបស់អ្នក' : 'Enter your full name'}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
                   />
                 </div>
@@ -2633,30 +3851,31 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      Phone / Telegram *
+                      {lang === 'km' ? 'លេខទូរស័ព្ទ / Telegram *' : 'Phone / Telegram *'}
                     </label>
                     <input
                       type="tel"
                       required
                       value={quoteForm.phone}
                       onChange={(e) => setQuoteForm({ ...quoteForm, phone: e.target.value })}
-                      placeholder="+855 12 345 678"
+                      placeholder={siteSettings.phone}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      House Design Model
+                      {lang === 'km' ? 'ម៉ូដែលផ្ទះដែលចង់បាន' : 'House Design Model'}
                     </label>
                     <select
                       value={quoteForm.project_type}
                       onChange={(e) => setQuoteForm({ ...quoteForm, project_type: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
                     >
-                      <option value="Modern Villa">Modern Villa ($120,000)</option>
-                      <option value="Family House">Family House ($85,000)</option>
-                      <option value="Modern House">Modern House ($65,000)</option>
-                      <option value="Luxury Villa">Luxury Villa ($95,000)</option>
+                      {projects.map((p) => (
+                        <option key={p.id} value={p.title}>
+                          {lang === 'km' ? p.khTitle : p.title} ({p.priceFormatted})
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -2664,7 +3883,7 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      Target Budget (USD)
+                      {lang === 'km' ? 'ថវិកាប៉ាន់ស្មាន (USD)' : 'Target Budget (USD)'}
                     </label>
                     <input
                       type="number"
@@ -2675,7 +3894,7 @@ export default function App() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      Project Location
+                      {lang === 'km' ? 'ទីតាំងសាងសង់' : 'Project Location'}
                     </label>
                     <input
                       type="text"
@@ -2690,7 +3909,7 @@ export default function App() {
                   type="submit"
                   className="w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black font-bold text-sm flex items-center justify-center gap-2 mt-2 shadow cursor-pointer"
                 >
-                  <span>Submit Quote Request</span>
+                  <span>{lang === 'km' ? 'បញ្ជូនសំណើសុំសម្រង់តម្លៃ' : 'Submit Quote Request'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
@@ -2709,7 +3928,9 @@ export default function App() {
               <span className="text-xs sm:text-sm font-bold text-[#E5B95C] flex items-center gap-2 truncate">
                 <Sparkles className="w-4 h-4 shrink-0" />
                 <span className="truncate">
-                  Skyworld Cambodia — Interactive 3D Villa & Interior Walkthrough
+                  {lang === 'km'
+                    ? 'ស្កាយវើល កម្ពុជា — ទស្សនាគំរូវីឡា 3D ដោយផ្ទាល់'
+                    : 'Skyworld Cambodia — Interactive 3D Villa & Interior Walkthrough'}
                 </span>
               </span>
               <button
@@ -2721,9 +3942,11 @@ export default function App() {
               </button>
             </div>
             <div className="h-[340px] sm:h-[460px] relative">
-              <ThreeHouseViewer compact={false} />
+              <ThreeHouseViewer compact={false} lang={lang} />
               <div className="absolute top-3 left-3 right-3 sm:right-auto px-3 py-1.5 rounded-lg bg-black/75 border border-white/15 text-[11px] sm:text-xs text-white">
-                Three.js Live 3D Model • Drag 360° or Switch Camera Angles
+                {lang === 'km'
+                  ? 'គំរូផ្ទះ 3D • អូសដើម្បីបង្វិលមើល 360° ឬប្តូរមុំកាមេរ៉ា'
+                  : 'Three.js Live 3D Model • Drag 360° or Switch Camera Angles'}
               </div>
             </div>
           </div>
