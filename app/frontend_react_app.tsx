@@ -1,59 +1,3 @@
-import { useEffect, useState } from 'react';
-import {
-  STORAGE_KEYS,
-  DEFAULT_PROJECTS,
-  DEFAULT_HERO_SLIDES,
-  DEFAULT_MATERIALS,
-  DEFAULT_RATES,
-  DEFAULT_SITE_INFO
-} from './admin/page'; // កែ path ឱ្យត្រូវតាមទីតាំងឯកសាររបស់អ្នក
-
-function readLiveStorage<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-export function useLiveAdminData() {
-  const [liveProjects, setLiveProjects] = useState(() =>
-    readLiveStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS)
-  );
-  const [liveHeroSlides, setLiveHeroSlides] = useState(() =>
-    readLiveStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES)
-  );
-  const [liveMaterials, setLiveMaterials] = useState(() =>
-    readLiveStorage(STORAGE_KEYS.materials, DEFAULT_MATERIALS)
-  );
-  const [liveRates, setLiveRates] = useState(() =>
-    readLiveStorage(STORAGE_KEYS.rates, DEFAULT_RATES)
-  );
-  const [liveSiteInfo, setLiveSiteInfo] = useState(() =>
-    readLiveStorage(STORAGE_KEYS.site, DEFAULT_SITE_INFO)
-  );
-
-  useEffect(() => {
-    const refreshFromAdmin = () => {
-      setLiveProjects(readLiveStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS));
-      setLiveHeroSlides(readLiveStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES));
-      setLiveMaterials(readLiveStorage(STORAGE_KEYS.materials, DEFAULT_MATERIALS));
-      setLiveRates(readLiveStorage(STORAGE_KEYS.rates, DEFAULT_RATES));
-      setLiveSiteInfo(readLiveStorage(STORAGE_KEYS.site, DEFAULT_SITE_INFO));
-    };
-
-    window.addEventListener('skyworld_data_updated', refreshFromAdmin);
-    window.addEventListener('storage', refreshFromAdmin);
-    return () => {
-      window.removeEventListener('skyworld_data_updated', refreshFromAdmin);
-      window.removeEventListener('storage', refreshFromAdmin);
-    };
-  }, []);
-
-  return { liveProjects, liveHeroSlides, liveMaterials, liveRates, liveSiteInfo };
-}
-}
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Home,
@@ -95,18 +39,26 @@ import {
   Ruler,
   Hammer,
   Camera,
-  Scale,
-  Lock,
-  LayoutDashboard,
-  FileText,
-  DollarSign,
-  Settings,
-  Plus,
-  Trash2,
-  Edit3,
-  LogOut,
-  Save
+  Scale
 } from 'lucide-react';
+import AdminPanel, {
+  STORAGE_KEYS,
+  DEFAULT_PROJECTS,
+  DEFAULT_QUOTES,
+  DEFAULT_HERO_SLIDES,
+  DEFAULT_MATERIALS,
+  DEFAULT_RATES,
+  DEFAULT_SITE_INFO
+} from './admin/page'; // កែ path ឱ្យត្រូវតាមទីតាំងឯកសារ page.tsx របស់អ្នក
+
+function readLiveStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 // ============================================================================
 // [FILE 1: src/data/skyworldData.js] - ទិន្នន័យគម្រោង សេវាកម្ម និងសម្ភារៈសំណង់
@@ -156,7 +108,7 @@ const INITIAL_HERO_SLIDES = [
   }
 ];
 
-const DEFAULT_MATERIALS = [
+const INITIAL_MATERIALS = [
   {
     category: 'Structure & Concrete',
     khCategory: 'គ្រឿងបង្គុំ និងបេតុង',
@@ -1359,553 +1311,7 @@ const ThreeHouseViewer = ({ compact = false, lang = 'en' }) => {
 };
 
 // ============================================================================
-// [FILE 5: src/AdminPanel.jsx] - ផ្ទាំងគ្រប់គ្រង ADMIN PANEL ដាច់ដោយឡែក (/admin)
-// ============================================================================
-const AdminPanel = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState('');
-  const [activeTab, setActiveTab] = useState('dashboard');
-  const [saveToast, setSaveToast] = useState('');
-
-  const [projects, setProjects] = useState(INITIAL_PROJECTS.slice(0, 3));
-  const [quotes, setQuotes] = useState([
-    {
-      id: 101,
-      client_name: 'Sophea Rith',
-      phone: '+855 96 247 7484',
-      project_type: 'Modern Villa',
-      budget_usd: 120000,
-      location: 'Chroy Changvar, Phnom Penh',
-      status: 'Pending'
-    },
-    {
-      id: 102,
-      client_name: 'Dara Pich',
-      phone: '+855 96 442 719',
-      project_type: 'Family House',
-      budget_usd: 85000,
-      location: 'Sen Sok, Phnom Penh',
-      status: 'Contacted'
-    }
-  ]);
-  const [rates, setRates] = useState({
-    economy: 280,
-    standard: 375,
-    luxury: 520,
-    pool: 14500
-  });
-  const [siteInfo, setSiteInfo] = useState({
-    companyName: 'SKYWORLD CAMBODIA',
-    phone: '+855 12 345 678',
-    email: 'info@skyworld.com',
-    address: 'Phnom Penh, Cambodia',
-    completedProjects: '500+',
-    happyClients: '1,000+'
-  });
-
-  const [editingId, setEditingId] = useState(null);
-  const [projectForm, setProjectForm] = useState({
-    tag: 'Luxury Villa',
-    title: '',
-    khTitle: '',
-    price: '',
-    width: '10m',
-    length: '16m',
-    area: '300 m²',
-    floors: 2,
-    location: 'Phnom Penh',
-    image:
-      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85'
-  });
-
-  useEffect(() => {
-    try {
-      const savedProjects = localStorage.getItem('skyworld_admin_projects');
-      const savedQuotes = localStorage.getItem('skyworld_admin_quotes');
-      const savedRates = localStorage.getItem('skyworld_admin_rates');
-      const savedSite = localStorage.getItem('skyworld_admin_site');
-
-      if (savedProjects) setProjects(JSON.parse(savedProjects));
-      if (savedQuotes) setQuotes(JSON.parse(savedQuotes));
-      if (savedRates) setRates(JSON.parse(savedRates));
-      if (savedSite) setSiteInfo(JSON.parse(savedSite));
-    } catch (e) {
-      // Ignore storage error
-    }
-  }, []);
-
-  const showToast = (msg) => {
-    setSaveToast(msg);
-    setTimeout(() => setSaveToast(''), 3000);
-  };
-
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (password === 'admin123' || password === 'skyworld2026') {
-      setIsAuthenticated(true);
-      setLoginError('');
-    } else {
-      setLoginError('លេខសម្ងាត់មិនត្រឹមត្រូវទេ! (សាកល្បង៖ admin123)');
-    }
-  };
-
-  const handleSaveProject = (e) => {
-    e.preventDefault();
-    const priceNum = Number(projectForm.price) || 95000;
-    let updatedList;
-
-    if (editingId) {
-      updatedList = projects.map((p) =>
-        p.id === editingId ? { ...projectForm, id: editingId, price: priceNum } : p
-      );
-      setEditingId(null);
-      showToast('បានកែប្រែគម្រោងផ្ទះដោយជោគជ័យ!');
-    } else {
-      const newProj = {
-        ...projectForm,
-        id: Date.now(),
-        price: priceNum
-      };
-      updatedList = [newProj, ...projects];
-      showToast('បានបន្ថែមម៉ូដែលផ្ទះថ្មីដោយជោគជ័យ!');
-    }
-
-    setProjects(updatedList);
-    localStorage.setItem('skyworld_admin_projects', JSON.stringify(updatedList));
-    setProjectForm({
-      tag: 'Luxury Villa',
-      title: '',
-      khTitle: '',
-      price: '',
-      width: '10m',
-      length: '16m',
-      area: '300 m²',
-      floors: 2,
-      location: 'Phnom Penh',
-      image:
-        'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85'
-    });
-  };
-
-  const handleEditClick = (proj) => {
-    setEditingId(proj.id);
-    setProjectForm({
-      tag: proj.tag,
-      title: proj.title,
-      khTitle: proj.khTitle,
-      price: String(proj.price),
-      width: proj.width,
-      length: proj.length,
-      area: proj.area,
-      floors: proj.floors,
-      location: proj.location,
-      image: proj.image
-    });
-  };
-
-  const handleDeleteProject = (id) => {
-    const updated = projects.filter((p) => p.id !== id);
-    setProjects(updated);
-    localStorage.setItem('skyworld_admin_projects', JSON.stringify(updated));
-    showToast('បានលុបគម្រោងផ្ទះរួចរាល់!');
-  };
-
-  const handleStatusChange = (id, newStatus) => {
-    const updated = quotes.map((q) => (q.id === id ? { ...q, status: newStatus } : q));
-    setQuotes(updated);
-    localStorage.setItem('skyworld_admin_quotes', JSON.stringify(updated));
-    showToast('បានប្តូរស្ថានភាពអតិថិជន!');
-  };
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-[#0B0D11] text-white flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl bg-[#12161F] border border-[#E8BE68]/40 p-8 shadow-2xl">
-          <div className="w-14 h-14 rounded-2xl bg-[#E8BE68]/15 border border-[#E8BE68]/40 flex items-center justify-center mx-auto mb-4">
-            <Lock className="w-7 h-7 text-[#E8BE68]" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-center text-white">SKYWORLD ADMIN PANEL</h1>
-          <p className="text-xs text-gray-400 text-center mt-1">
-            ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យវេបសាយ (ដាច់ដោយឡែកពីទំព័រមុខ)
-          </p>
-
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                លេខសម្ងាត់អ្នកគ្រប់គ្រង (Admin Password)
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="វាយបញ្ចូលលេខសម្ងាត់ (admin123)..."
-                className="w-full px-4 py-3 rounded-xl bg-[#0B0D11] border border-white/15 text-sm text-white focus:border-[#E8BE68] focus:outline-none"
-              />
-            </div>
-
-            {loginError && (
-              <div className="text-xs text-red-400 bg-red-950/50 border border-red-500/30 px-3 py-2 rounded-lg">
-                {loginError}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-extrabold text-sm hover:brightness-110 transition cursor-pointer"
-            >
-              ចូលគ្រប់គ្រងប្រព័ន្ធ (Login)
-            </button>
-
-            <a
-              href="/"
-              className="block text-center text-xs text-gray-400 hover:text-[#E8BE68] pt-2"
-            >
-              ← ត្រឡប់ទៅកាន់ទំព័រមុខវេបសាយ (Back to Website)
-            </a>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
-  const totalBudget = quotes.reduce((sum, q) => sum + Number(q.budget_usd || 0), 0);
-
-  return (
-    <div className="min-h-screen bg-[#0B0D11] text-white flex flex-col md:flex-row">
-      {saveToast && (
-        <div className="fixed top-4 right-4 z-50 px-4 py-3 rounded-xl bg-emerald-950 border border-emerald-500 text-xs font-bold text-emerald-200 flex items-center gap-2 shadow-2xl">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>{saveToast}</span>
-        </div>
-      )}
-
-      <aside className="w-full md:w-64 bg-[#11151E] border-b md:border-b-0 md:border-r border-white/10 p-4 flex flex-col justify-between shrink-0">
-        <div>
-          <div className="flex items-center gap-2.5 pb-4 mb-4 border-b border-white/10">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F6D992] to-[#C89436] text-black font-extrabold flex items-center justify-center">
-              SW
-            </div>
-            <div>
-              <div className="text-sm font-extrabold text-white">SKYWORLD CMS</div>
-              <div className="text-[10px] text-[#E8BE68]">Standalone Admin</div>
-            </div>
-          </div>
-
-          <nav className="space-y-1.5">
-            {[
-              { id: 'dashboard', label: 'ទិដ្ឋភាពទូទៅ (Dashboard)', icon: LayoutDashboard },
-              { id: 'projects', label: 'គ្រប់គ្រងម៉ូដែលផ្ទះ (Projects)', icon: Building2 },
-              { id: 'quotes', label: 'អតិថិជនសុំតម្លៃ (Quotes)', icon: FileText },
-              { id: 'pricing', label: 'តម្លៃគណនា (Calculator)', icon: DollarSign },
-              { id: 'settings', label: 'ព័ត៌មានក្រុមហ៊ុន (Settings)', icon: Settings }
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 transition cursor-pointer ${
-                    activeTab === item.id
-                      ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black'
-                      : 'text-gray-300 hover:bg-white/[0.06]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="space-y-2 mt-6">
-          <a
-            href="/"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 text-xs font-bold flex items-center justify-center gap-2"
-          >
-            <span>មើលវេបសាយផ្ទាល់ (View Site)</span>
-          </a>
-          <button
-            type="button"
-            onClick={() => setIsAuthenticated(false)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>ចាកចេញ (Logout)</span>
-          </button>
-        </div>
-      </aside>
-
-      <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
-        {activeTab === 'dashboard' && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-extrabold text-white">ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ (Overview)</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
-                <div className="text-xs text-gray-400">ម៉ូដែលផ្ទះសរុប (Total Projects)</div>
-                <div className="text-3xl font-extrabold text-[#E8BE68] mt-1">{projects.length}</div>
-              </div>
-              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
-                <div className="text-xs text-gray-400">អតិថិជនសុំសម្រង់តម្លៃ (Quotes)</div>
-                <div className="text-3xl font-extrabold text-white mt-1">{quotes.length}</div>
-              </div>
-              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
-                <div className="text-xs text-gray-400">ទំហំទឹកប្រាក់គម្រោងសរុប</div>
-                <div className="text-3xl font-extrabold text-emerald-400 mt-1">
-                  ${totalBudget.toLocaleString()}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'projects' && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-extrabold text-white">
-              គ្រប់គ្រងម៉ូដែលផ្ទះ (បន្ថែម / កែប្រែ / លុប)
-            </h2>
-
-            <form
-              onSubmit={handleSaveProject}
-              className="p-5 rounded-2xl bg-[#121722] border border-[#E8BE68]/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-            >
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ឈ្មោះផ្ទះ (English)</label>
-                <input
-                  type="text"
-                  required
-                  value={projectForm.title}
-                  onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
-                  placeholder="e.g. Royal Modern Villa"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ឈ្មោះផ្ទះ (ភាសាខ្មែរ)</label>
-                <input
-                  type="text"
-                  required
-                  value={projectForm.khTitle}
-                  onChange={(e) => setProjectForm({ ...projectForm, khTitle: e.target.value })}
-                  placeholder="ឧ. វីឡាទំនើបប្រណីត"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">តម្លៃសាងសង់ ($ USD)</label>
-                <input
-                  type="number"
-                  required
-                  value={projectForm.price}
-                  onChange={(e) => setProjectForm({ ...projectForm, price: e.target.value })}
-                  placeholder="120000"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ទទឹងផ្ទះ (Width)</label>
-                <input
-                  type="text"
-                  value={projectForm.width}
-                  onChange={(e) => setProjectForm({ ...projectForm, width: e.target.value })}
-                  placeholder="10m"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">បណ្តោយផ្ទះ (Length)</label>
-                <input
-                  type="text"
-                  value={projectForm.length}
-                  onChange={(e) => setProjectForm({ ...projectForm, length: e.target.value })}
-                  placeholder="16m"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">តំណភ្ជាប់រូបភាព (Image URL)</label>
-                <input
-                  type="text"
-                  value={projectForm.image}
-                  onChange={(e) => setProjectForm({ ...projectForm, image: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-
-              <div className="sm:col-span-2 lg:col-span-3 flex gap-2">
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>{editingId ? 'រក្សាទុកការកែប្រែ' : 'បន្ថែមម៉ូដែលផ្ទះថ្មី'}</span>
-                </button>
-                {editingId && (
-                  <button
-                    type="button"
-                    onClick={() => setEditingId(null)}
-                    className="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold cursor-pointer"
-                  >
-                    បោះបង់
-                  </button>
-                )}
-              </div>
-            </form>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {projects.map((p) => (
-                <div
-                  key={p.id}
-                  className="rounded-2xl bg-[#121722] border border-white/10 overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    <img src={p.image} alt={p.title} className="w-full h-40 object-cover" />
-                    <div className="p-4">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <h3 className="font-bold text-white text-sm">{p.title}</h3>
-                          <p className="text-xs text-[#E8BE68]">{p.khTitle}</p>
-                        </div>
-                        <span className="font-extrabold text-[#E8BE68] text-sm">
-                          ${Number(p.price).toLocaleString()}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-gray-400 mt-2">
-                        ទទឹង {p.width} × បណ្តោយ {p.length} • {p.location}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="px-4 pb-4 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleEditClick(p)}
-                      className="flex-1 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" /> កែប្រែ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteProject(p.id)}
-                      className="px-3 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold flex items-center justify-center cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'quotes' && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-extrabold text-white">បញ្ជីអតិថិជនសុំសម្រង់តម្លៃ</h2>
-            <div className="overflow-x-auto rounded-2xl bg-[#121722] border border-white/10">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-white/[0.04] text-gray-300">
-                  <tr>
-                    <th className="p-3.5">ឈ្មោះអតិថិជន</th>
-                    <th className="p-3.5">លេខទូរស័ព្ទ</th>
-                    <th className="p-3.5">ម៉ូដែលផ្ទះ</th>
-                    <th className="p-3.5">ថវិកាប៉ាន់ស្មាន</th>
-                    <th className="p-3.5">ស្ថានភាព</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10">
-                  {quotes.map((q) => (
-                    <tr key={q.id}>
-                      <td className="p-3.5 font-bold text-white">{q.client_name}</td>
-                      <td className="p-3.5 text-gray-300">{q.phone}</td>
-                      <td className="p-3.5 text-[#E8BE68]">{q.project_type}</td>
-                      <td className="p-3.5 font-bold">${Number(q.budget_usd).toLocaleString()}</td>
-                      <td className="p-3.5">
-                        <select
-                          value={q.status}
-                          onChange={(e) => handleStatusChange(q.id, e.target.value)}
-                          className="px-2.5 py-1 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                        >
-                          <option value="Pending">Pending (រង់ចាំទាក់ទង)</option>
-                          <option value="Contacted">Contacted (បានទាក់ទងរួច)</option>
-                          <option value="Approved">Approved (ព្រមព្រៀងសាងសង់)</option>
-                        </select>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'pricing' && (
-          <div className="max-w-xl space-y-4">
-            <h2 className="text-2xl font-extrabold text-white">
-              កំណត់តម្លៃសាងសង់ក្នុង ១ ម៉ែត្រការ៉េ ($/m²)
-            </h2>
-            <div className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-4">
-              {Object.entries(rates).map(([key, val]) => (
-                <div key={key} className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-gray-300">{key} Rate ($):</span>
-                  <input
-                    type="number"
-                    value={val}
-                    onChange={(e) => setRates({ ...rates, [key]: Number(e.target.value) })}
-                    className="w-36 px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white text-right font-bold"
-                  />
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() => {
-                  localStorage.setItem('skyworld_admin_rates', JSON.stringify(rates));
-                  showToast('បានរក្សាទុកតម្លៃគណនាថ្មី!');
-                }}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Save className="w-4 h-4" /> រក្សាទុកតម្លៃ (Save Rates)
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'settings' && (
-          <div className="max-w-xl space-y-4">
-            <h2 className="text-2xl font-extrabold text-white">ព័ត៌មានទំនាក់ទំនងក្រុមហ៊ុន</h2>
-            <div className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-3">
-              {Object.entries(siteInfo).map(([key, val]) => (
-                <div key={key}>
-                  <label className="block text-[11px] uppercase text-gray-400 mb-1">{key}</label>
-                  <input
-                    type="text"
-                    value={val}
-                    onChange={(e) => setSiteInfo({ ...siteInfo, [key]: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() => {
-                  localStorage.setItem('skyworld_admin_site', JSON.stringify(siteInfo));
-                  showToast('បានរក្សាទុកព័ត៌មានក្រុមហ៊ុន!');
-                }}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Save className="w-4 h-4" /> រក្សាទុកការកំណត់
-              </button>
-            </div>
-          </div>
-        )}
-      </main>
-    </div>
-  );
-};
-
-// ============================================================================
-// [FILE 6: src/App.jsx] - កម្មវិធីមេនៃគេហទំព័រ (ភ្ជាប់គ្រប់ផ្នែកទាំងអស់ចូលគ្នា)
+// [FILE 5: src/App.jsx] - កម្មវិធីមេនៃគេហទំព័រ (ភ្ជាប់គ្រប់ផ្នែកទាំងអស់ចូលគ្នា)
 // ============================================================================
 export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(() => {
@@ -1930,8 +1336,9 @@ export default function App() {
 
   const [heroSlides, setHeroSlides] = useState(INITIAL_HERO_SLIDES);
   const [projects, setProjects] = useState(INITIAL_PROJECTS);
-  const [servicesList, setServicesList] = useState(INITIAL_SERVICES_LIST);
-  const [blogPosts, setBlogPosts] = useState(INITIAL_BLOG_POSTS);
+  const [materialsList, setMaterialsList] = useState(INITIAL_MATERIALS);
+  const [servicesList] = useState(INITIAL_SERVICES_LIST);
+  const [blogPosts] = useState(INITIAL_BLOG_POSTS);
   const [tierRates, setTierRates] = useState({
     economy: { rate: 280, kh: 'ស្តង់ដារសន្សំសំចៃ' },
     standard: { rate: 375, kh: 'ស្តង់ដារទំនើបគុណភាពខ្ពស់' },
@@ -1951,26 +1358,51 @@ export default function App() {
     statLocation: 'Phnom Penh'
   });
 
-  useEffect(() => {
-    try {
-      const savedProjects = localStorage.getItem('skyworld_admin_projects');
-      const savedRates = localStorage.getItem('skyworld_admin_rates');
-      const savedSite = localStorage.getItem('skyworld_admin_site');
+  const [mysqlQuotes, setMysqlQuotes] = useState(() =>
+    readLiveStorage(STORAGE_KEYS.quotes, DEFAULT_QUOTES)
+  );
 
-      if (savedProjects) {
-        const parsed = JSON.parse(savedProjects);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setProjects((prev) =>
-            parsed.map((item, idx) => ({
-              ...prev[idx % prev.length],
+  // ទាញទិន្នន័យបន្តផ្ទាល់ពី Admin (STORAGE_KEYS) និងស្តាប់ព្រឹត្តិការណ៍ skyworld_data_updated
+  useEffect(() => {
+    const syncFromAdmin = () => {
+      const savedProjects = readLiveStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS);
+      if (Array.isArray(savedProjects) && savedProjects.length > 0) {
+        setProjects(
+          savedProjects.map((item, idx) => {
+            const template = INITIAL_PROJECTS[idx % INITIAL_PROJECTS.length];
+            return {
+              ...template,
               ...item,
+              khTag: item.khTag || template.khTag,
               priceFormatted: `$${Number(item.price).toLocaleString()}`
-            }))
-          );
-        }
+            };
+          })
+        );
       }
-      if (savedRates) {
-        const r = JSON.parse(savedRates);
+
+      const savedHero = readLiveStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES);
+      if (Array.isArray(savedHero) && savedHero.length > 0) {
+        setHeroSlides((prev) =>
+          savedHero.map((slide, idx) => ({
+            ...INITIAL_HERO_SLIDES[idx % INITIAL_HERO_SLIDES.length],
+            ...prev[idx],
+            ...slide
+          }))
+        );
+      }
+
+      const savedMaterials = readLiveStorage(STORAGE_KEYS.materials, DEFAULT_MATERIALS);
+      if (Array.isArray(savedMaterials) && savedMaterials.length > 0) {
+        setMaterialsList(
+          savedMaterials.map((mat, idx) => ({
+            ...INITIAL_MATERIALS[idx % INITIAL_MATERIALS.length],
+            ...mat
+          }))
+        );
+      }
+
+      const r = readLiveStorage(STORAGE_KEYS.rates, DEFAULT_RATES);
+      if (r) {
         setTierRates({
           economy: { rate: Number(r.economy) || 280, kh: 'ស្តង់ដារសន្សំសំចៃ' },
           standard: { rate: Number(r.standard) || 375, kh: 'ស្តង់ដារទំនើបគុណភាពខ្ពស់' },
@@ -1978,10 +1410,14 @@ export default function App() {
         });
         if (r.pool) setPoolPrice(Number(r.pool));
       }
-      if (savedSite) {
-        const s = JSON.parse(savedSite);
+
+      const s = readLiveStorage(STORAGE_KEYS.site, DEFAULT_SITE_INFO);
+      if (s) {
+        const companyParts = (s.companyName || 'SKYWORLD CAMBODIA').trim().split(/\s+/);
         setSiteSettings((prev) => ({
           ...prev,
+          brandTitle: companyParts[0] || prev.brandTitle,
+          brandHighlight: companyParts.slice(1).join(' ') || prev.brandHighlight,
           phone: s.phone || prev.phone,
           email: s.email || prev.email,
           address: s.address || prev.address,
@@ -1989,9 +1425,20 @@ export default function App() {
           statClients: s.happyClients || prev.statClients
         }));
       }
-    } catch (e) {
-      // Ignore storage parsing issues
-    }
+
+      const savedQuotes = readLiveStorage(STORAGE_KEYS.quotes, DEFAULT_QUOTES);
+      if (Array.isArray(savedQuotes)) {
+        setMysqlQuotes(savedQuotes);
+      }
+    };
+
+    syncFromAdmin();
+    window.addEventListener('skyworld_data_updated', syncFromAdmin);
+    window.addEventListener('storage', syncFromAdmin);
+    return () => {
+      window.removeEventListener('skyworld_data_updated', syncFromAdmin);
+      window.removeEventListener('storage', syncFromAdmin);
+    };
   }, []);
 
   const [projectFilter, setProjectFilter] = useState('All');
@@ -2025,25 +1472,6 @@ export default function App() {
     budget_usd: '120000',
     location: 'Phnom Penh, Cambodia'
   });
-
-  const [mysqlQuotes, setMysqlQuotes] = useState([
-    {
-      id: 101,
-      client_name: 'Sophea Rith',
-      phone: '+855 0962477484',
-      project_type: 'Modern Villa',
-      budget_usd: 120000,
-      location: 'Chroy Changvar, Phnom Penh'
-    },
-    {
-      id: 102,
-      client_name: 'Dara Pich',
-      phone: '+855 96 442 719',
-      project_type: 'Family House',
-      budget_usd: 85000,
-      location: 'Sen Sok, Phnom Penh'
-    }
-  ]);
 
   const openProjectModal = (project, defaultTab = 'interior') => {
     setSelectedProject(project);
@@ -2203,7 +1631,8 @@ export default function App() {
     return () => clearInterval(timer);
   }, [heroSlides.length]);
 
-  const currentSlide = heroSlides[heroSlideIdx] || heroSlides[0];
+  const safeSlideIdx = heroSlideIdx < heroSlides.length ? heroSlideIdx : 0;
+  const currentSlide = heroSlides[safeSlideIdx] || heroSlides[0];
 
   const navItems = [
     { id: 'home', label: t.home, icon: Home },
@@ -2278,6 +1707,19 @@ export default function App() {
     }, 350);
   };
 
+  const saveQuoteToAdminStorage = (newQuote) => {
+    setMysqlQuotes((prev) => {
+      const updated = [newQuote, ...prev];
+      try {
+        localStorage.setItem(STORAGE_KEYS.quotes, JSON.stringify(updated));
+        window.dispatchEvent(new Event('skyworld_data_updated'));
+      } catch {
+        // Ignore storage error
+      }
+      return updated;
+    });
+  };
+
   const handleQuoteSubmit = async (e) => {
     e.preventDefault();
 
@@ -2288,9 +1730,16 @@ export default function App() {
       location: quoteForm.location || 'Phnom Penh, Cambodia'
     };
 
+    const fallbackNewQuote = {
+      id: Date.now(),
+      project_type: quoteForm.project_type || 'Modern Villa',
+      status: 'Pending',
+      ...payload
+    };
+
     try {
-      if (typeof window !== 'undefined' && window.supabase) {
-        const { data, error } = await window.supabase
+      if (typeof window !== 'undefined' && (window as any).supabase) {
+        const { data, error } = await (window as any).supabase
           .from('consultations')
           .insert([payload])
           .select();
@@ -2301,35 +1750,20 @@ export default function App() {
           return;
         }
 
-        const savedRow = data?.[0] || {
-          id: 100 + mysqlQuotes.length + 1,
-          project_type: quoteForm.project_type || 'Modern Villa',
-          ...payload
-        };
+        const savedRow = data?.[0]
+          ? {
+              ...data[0],
+              project_type: quoteForm.project_type || 'Modern Villa',
+              status: 'Pending'
+            }
+          : fallbackNewQuote;
 
-        setMysqlQuotes((prev) => [
-          { ...savedRow, project_type: quoteForm.project_type || 'Modern Villa' },
-          ...prev
-        ]);
+        saveQuoteToAdminStorage(savedRow);
       } else {
-        setMysqlQuotes((prev) => [
-          {
-            id: 100 + prev.length + 1,
-            project_type: quoteForm.project_type || 'Modern Villa',
-            ...payload
-          },
-          ...prev
-        ]);
+        saveQuoteToAdminStorage(fallbackNewQuote);
       }
-    } catch (err) {
-      setMysqlQuotes((prev) => [
-        {
-          id: 100 + prev.length + 1,
-          project_type: quoteForm.project_type || 'Modern Villa',
-          ...payload
-        },
-        ...prev
-      ]);
+    } catch {
+      saveQuoteToAdminStorage(fallbackNewQuote);
     }
 
     setQuoteSubmitted(true);
@@ -2356,6 +1790,7 @@ export default function App() {
   }
 
   const comparedProjects = projects.filter((p) => compareIds.includes(p.id));
+  const activeMaterial = materialsList[selectedMaterialIdx] || materialsList[0];
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#0B0D11] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black pb-16 xl:pb-0">
@@ -2670,7 +2105,7 @@ export default function App() {
                     onClick={() => setHeroSlideIdx(idx)}
                     aria-label={`Slide ${idx + 1}`}
                     className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
-                      heroSlideIdx === idx
+                      safeSlideIdx === idx
                         ? 'w-7 bg-[#E8BE68]'
                         : 'w-2 bg-white/45 hover:bg-white/80'
                     }`}
@@ -4235,19 +3670,19 @@ export default function App() {
                     </div>
                   )}
 
-                  {modalTab === 'materials' && (
+                  {modalTab === 'materials' && activeMaterial && (
                     <div className="p-4 space-y-3.5">
                       <div className="flex items-center justify-between">
                         <div className="text-xs font-bold text-[#E5B95C] uppercase">
                           ចុចលើប្រភេទសម្ភារៈខាងក្រោមដើម្បីមើលរូបភាពគ្រឿងសំណង់ទាំងអស់
                         </div>
                         <span className="text-[11px] text-gray-400">
-                          {selectedMaterialIdx + 1} / {DEFAULT_MATERIALS.length}
+                          {selectedMaterialIdx + 1} / {materialsList.length}
                         </span>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {DEFAULT_MATERIALS.map((mat, idx) => {
+                        {materialsList.map((mat, idx) => {
                           const isSelected = selectedMaterialIdx === idx;
                           return (
                             <button
@@ -4273,7 +3708,7 @@ export default function App() {
                                   {mat.khItem}
                                 </div>
                                 <div className="text-[10px] text-gray-400 mt-0.5">
-                                  មើលរូបគ្រឿងសំណង់ ({mat.subItems.length} មុខ) →
+                                  មើលរូបគ្រឿងសំណង់ ({mat.subItems?.length || 1} មុខ) →
                                 </div>
                               </div>
                             </button>
@@ -4281,51 +3716,48 @@ export default function App() {
                         })}
                       </div>
 
-                      {DEFAULT_MATERIALS[selectedMaterialIdx] && (
-                        <div className="rounded-2xl bg-[#101622] border border-[#E5B95C]/45 p-3.5 sm:p-4 space-y-3 shadow-xl">
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-                            <div>
-                              <h4 className="text-sm font-extrabold text-white">
-                                {DEFAULT_MATERIALS[selectedMaterialIdx].khCategory} (
-                                {DEFAULT_MATERIALS[selectedMaterialIdx].category})
-                              </h4>
-                              <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-0.5">
-                                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                                <span>{DEFAULT_MATERIALS[selectedMaterialIdx].warranty}</span>
+                      <div className="rounded-2xl bg-[#101622] border border-[#E5B95C]/45 p-3.5 sm:p-4 space-y-3 shadow-xl">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                          <div>
+                            <h4 className="text-sm font-extrabold text-white">
+                              {activeMaterial.khCategory} ({activeMaterial.category})
+                            </h4>
+                            <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-0.5">
+                              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                              <span>{activeMaterial.warranty}</span>
+                            </div>
+                          </div>
+                          <span className="px-2.5 py-1 rounded-full bg-[#E5B95C]/15 border border-[#E5B95C]/40 text-[10px] font-bold text-[#E5B95C]">
+                            {activeMaterial.khOrigin}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5">
+                          {(activeMaterial.subItems || []).map((sub, sIdx) => (
+                            <div
+                              key={sIdx}
+                              className="group rounded-xl overflow-hidden bg-[#0B0F17] border border-white/10 hover:border-[#E5B95C]/60 transition flex flex-col"
+                            >
+                              <div className="relative h-24 sm:h-28 overflow-hidden">
+                                <img
+                                  src={sub.img}
+                                  alt={sub.name}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-transparent to-transparent" />
+                              </div>
+                              <div className="p-2.5 flex-1">
+                                <div className="text-[11px] font-bold text-white leading-snug">
+                                  {sub.name}
+                                </div>
+                                <div className="text-[10px] text-gray-400 mt-1 leading-snug">
+                                  {sub.spec}
+                                </div>
                               </div>
                             </div>
-                            <span className="px-2.5 py-1 rounded-full bg-[#E5B95C]/15 border border-[#E5B95C]/40 text-[10px] font-bold text-[#E5B95C]">
-                              {DEFAULT_MATERIALS[selectedMaterialIdx].khOrigin}
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2.5">
-                            {DEFAULT_MATERIALS[selectedMaterialIdx].subItems.map((sub, sIdx) => (
-                              <div
-                                key={sIdx}
-                                className="group rounded-xl overflow-hidden bg-[#0B0F17] border border-white/10 hover:border-[#E5B95C]/60 transition flex flex-col"
-                              >
-                                <div className="relative h-24 sm:h-28 overflow-hidden">
-                                  <img
-                                    src={sub.img}
-                                    alt={sub.name}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                  />
-                                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-transparent to-transparent" />
-                                </div>
-                                <div className="p-2.5 flex-1">
-                                  <div className="text-[11px] font-bold text-white leading-snug">
-                                    {sub.name}
-                                  </div>
-                                  <div className="text-[10px] text-gray-400 mt-1 leading-snug">
-                                    {sub.spec}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
+                          ))}
                         </div>
-                      )}
+                      </div>
                     </div>
                   )}
 
@@ -4464,7 +3896,7 @@ export default function App() {
                 <p className="text-xs text-gray-400">
                   {lang === 'km'
                     ? 'ក្រុមវិស្វកររបស់យើងនៅរាជធានីភ្នំពេញ នឹងទាក់ទងទៅអ្នកវិញក្នុងពេលឆាប់ៗនេះ។'
-                    : 'Your inquiry has been stored in our MySQL database. Our Phnom Penh engineering team will contact you shortly.'}
+                    : 'Your inquiry has been stored in our database. Our Phnom Penh engineering team will contact you shortly.'}
                 </p>
               </div>
             ) : (
