@@ -14,7 +14,8 @@ import {
   Save,
   Image as ImageIcon,
   Layers,
-  KeyRound
+  KeyRound,
+  Upload
 } from 'lucide-react';
 
 export const STORAGE_KEYS = {
@@ -162,13 +163,52 @@ function readStorage<T>(key: string, fallback: T): T {
   }
 }
 
-function writeStorage<T>(key: string, value: T) {
+function writeStorage<T>(key: string, value: T, onErrorMsg?: (msg: string) => void) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
     window.dispatchEvent(new Event('skyworld_data_updated'));
   } catch (err) {
     console.error('Failed saving to localStorage:', err);
+    if (onErrorMsg) {
+      onErrorMsg('ទំហំទិន្នន័យលើសកម្រិត localStorage! សូមជ្រើសរូបភាពតូចជាងមុន ឬលុបទិន្នន័យចាស់ខ្លះ។');
+    }
   }
+}
+
+function handleImageFileUpload(
+  file: File,
+  onSuccess: (dataUrl: string) => void,
+  onError?: (msg: string) => void
+) {
+  if (!file.type.startsWith('image/')) {
+    if (onError) onError('សូមជ្រើសរើសឯកសាររូបភាព (JPG, PNG, WEBP)។');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxWidth = 900;
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressedUrl = canvas.toDataURL('image/jpeg', 0.8);
+        onSuccess(compressedUrl);
+      } else if (typeof reader.result === 'string') {
+        onSuccess(reader.result);
+      }
+    };
+    if (typeof reader.result === 'string') {
+      img.src = reader.result;
+    }
+  };
+  reader.readAsDataURL(file);
 }
 
 export default function AdminPanel() {
@@ -178,6 +218,7 @@ export default function AdminPanel() {
 
   const [activeTab, setActiveTab] = useState('dashboard');
   const [saveToast, setSaveToast] = useState('');
+  const [errorToast, setErrorToast] = useState('');
 
   const [projects, setProjects] = useState(() =>
     readStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS)
@@ -231,6 +272,11 @@ export default function AdminPanel() {
     setTimeout(() => setSaveToast(''), 3000);
   };
 
+  const showError = (msg: string) => {
+    setErrorToast(msg);
+    setTimeout(() => setErrorToast(''), 4000);
+  };
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     const savedPass = localStorage.getItem(STORAGE_KEYS.password) || 'admin123';
@@ -250,7 +296,12 @@ export default function AdminPanel() {
     if (editingId !== null) {
       updatedList = projects.map((p) =>
         p.id === editingId
-          ? { ...projectForm, id: editingId, price: priceNum, floors: Number(projectForm.floors) || 2 }
+          ? {
+              ...projectForm,
+              id: editingId,
+              price: priceNum,
+              floors: Number(projectForm.floors) || 2
+            }
           : p
       );
       setEditingId(null);
@@ -267,7 +318,7 @@ export default function AdminPanel() {
     }
 
     setProjects(updatedList);
-    writeStorage(STORAGE_KEYS.projects, updatedList);
+    writeStorage(STORAGE_KEYS.projects, updatedList, showError);
     setProjectForm({
       tag: 'Luxury Villa',
       title: '',
@@ -302,21 +353,21 @@ export default function AdminPanel() {
   const handleDeleteProject = (id: number) => {
     const updated = projects.filter((p) => p.id !== id);
     setProjects(updated);
-    writeStorage(STORAGE_KEYS.projects, updated);
+    writeStorage(STORAGE_KEYS.projects, updated, showError);
     showToast('បានលុបគម្រោងផ្ទះរួចរាល់!');
   };
 
   const handleStatusChange = (id: number, newStatus: string) => {
     const updated = quotes.map((q) => (q.id === id ? { ...q, status: newStatus } : q));
     setQuotes(updated);
-    writeStorage(STORAGE_KEYS.quotes, updated);
+    writeStorage(STORAGE_KEYS.quotes, updated, showError);
     showToast('បានប្តូរស្ថានភាពអតិថិជន!');
   };
 
   const handleDeleteQuote = (id: number) => {
     const updated = quotes.filter((q) => q.id !== id);
     setQuotes(updated);
-    writeStorage(STORAGE_KEYS.quotes, updated);
+    writeStorage(STORAGE_KEYS.quotes, updated, showError);
     showToast('បានលុបសំណើអតិថិជន!');
   };
 
@@ -373,6 +424,12 @@ export default function AdminPanel() {
         <div className="fixed top-4 right-4 z-50 px-4 py-3 rounded-xl bg-emerald-950 border border-emerald-500 text-xs font-bold text-emerald-200 flex items-center gap-2 shadow-2xl">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{saveToast}</span>
+        </div>
+      )}
+
+      {errorToast && (
+        <div className="fixed top-16 right-4 z-50 max-w-sm px-4 py-3 rounded-xl bg-red-950 border border-red-500 text-xs font-bold text-red-200 shadow-2xl">
+          {errorToast}
         </div>
       )}
 
@@ -556,14 +613,40 @@ export default function AdminPanel() {
                   />
                 </div>
               </div>
-              <div className="sm:col-span-2 lg:col-span-3">
-                <label className="block text-xs text-gray-400 mb-1">តំណភ្ជាប់រូបភាព (Image URL)</label>
+
+              {/* UPLOAD FILE រូបភាពម៉ូដែលផ្ទះ */}
+              <div className="sm:col-span-2 lg:col-span-3 space-y-2">
+                <label className="flex items-center gap-1.5 text-xs text-gray-300">
+                  <Upload className="w-3.5 h-3.5 text-[#E8BE68]" />
+                  <span>Upload រូបភាពម៉ូដែលផ្ទះពីម៉ាស៊ីន (Image File)</span>
+                </label>
                 <input
-                  type="text"
-                  value={projectForm.image}
-                  onChange={(e) => setProjectForm({ ...projectForm, image: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      handleImageFileUpload(
+                        file,
+                        (dataUrl) => setProjectForm({ ...projectForm, image: dataUrl }),
+                        showError
+                      );
+                    }
+                  }}
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#E8BE68] file:text-black hover:file:brightness-110 cursor-pointer"
                 />
+                {projectForm.image && (
+                  <div className="flex items-center gap-3 pt-1">
+                    <img
+                      src={projectForm.image}
+                      alt="Project Preview"
+                      className="w-24 h-16 object-cover rounded-lg border border-white/15"
+                    />
+                    <span className="text-[11px] text-emerald-400">
+                      រូបភាពបានត្រៀមរួចរាល់សម្រាប់រក្សាទុក
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="sm:col-span-2 lg:col-span-3 flex gap-2">
@@ -679,24 +762,45 @@ export default function AdminPanel() {
                     className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
                   />
                 </div>
+
+                {/* UPLOAD FILE រូបភាព Hero Banner */}
                 <div>
-                  <label className="block text-[11px] text-gray-400 mb-1">រូបភាព Hero (Image URL)</label>
+                  <label className="flex items-center gap-1.5 text-[11px] text-gray-300 mb-1">
+                    <Upload className="w-3.5 h-3.5 text-[#E8BE68]" />
+                    <span>Upload រូបភាព Hero Banner ពីម៉ាស៊ីន</span>
+                  </label>
                   <input
-                    type="text"
-                    value={slide.image}
+                    type="file"
+                    accept="image/*"
                     onChange={(e) => {
-                      const next = [...heroSlides];
-                      next[idx] = { ...next[idx], image: e.target.value };
-                      setHeroSlides(next);
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        handleImageFileUpload(
+                          file,
+                          (dataUrl) => {
+                            const next = [...heroSlides];
+                            next[idx] = { ...next[idx], image: dataUrl };
+                            setHeroSlides(next);
+                          },
+                          showError
+                        );
+                      }
                     }}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#E8BE68] file:text-black cursor-pointer"
                   />
+                  {slide.image && (
+                    <img
+                      src={slide.image}
+                      alt="Hero Preview"
+                      className="mt-2 w-32 h-20 object-cover rounded-lg border border-white/15"
+                    />
+                  )}
                 </div>
               </div>
             ))}
             <button
               onClick={() => {
-                writeStorage(STORAGE_KEYS.hero, heroSlides);
+                writeStorage(STORAGE_KEYS.hero, heroSlides, showError);
                 showToast('បានរក្សាទុកផ្ទាំង Hero Banner ទៅទំព័រមុខ!');
               }}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-2 cursor-pointer"
@@ -745,7 +849,7 @@ export default function AdminPanel() {
             ))}
             <button
               onClick={() => {
-                writeStorage(STORAGE_KEYS.materials, materials);
+                writeStorage(STORAGE_KEYS.materials, materials, showError);
                 showToast('បានរក្សាទុកសម្ភារៈ និងការធានា!');
               }}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-2 cursor-pointer"
@@ -821,7 +925,7 @@ export default function AdminPanel() {
               ))}
               <button
                 onClick={() => {
-                  writeStorage(STORAGE_KEYS.rates, rates);
+                  writeStorage(STORAGE_KEYS.rates, rates, showError);
                   showToast('បានរក្សាទុកតម្លៃគណនាទៅទំព័រមុខ!');
                 }}
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
@@ -850,7 +954,7 @@ export default function AdminPanel() {
                 ))}
                 <button
                   onClick={() => {
-                    writeStorage(STORAGE_KEYS.site, siteInfo);
+                    writeStorage(STORAGE_KEYS.site, siteInfo, showError);
                     showToast('បានរក្សាទុកព័ត៌មានក្រុមហ៊ុនទៅទំព័រមុខ!');
                   }}
                   className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
