@@ -1,3 +1,98 @@
+import { useState, useEffect } from 'react';
+import {
+  STORAGE_KEYS,
+  DEFAULT_PROJECTS,
+  DEFAULT_QUOTES,
+  DEFAULT_RATES,
+  DEFAULT_HERO_SLIDES,
+  DEFAULT_MATERIALS,
+  DEFAULT_SITE_INFO
+} from '../admin/page';
+
+export function readStorageSafe<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeStorageSafe<T>(key: string, value: T): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event('skyworld_data_updated'));
+  } catch (err) {
+    console.error('Failed to save data:', err);
+  }
+}
+
+export function submitWebsiteQuote(quote: {
+  client_name: string;
+  phone: string;
+  project_type: string;
+  budget_usd: number;
+  location: string;
+}) {
+  const existing = readStorageSafe(STORAGE_KEYS.quotes, DEFAULT_QUOTES);
+  const nextList = [
+    {
+      id: Date.now(),
+      status: 'Pending',
+      ...quote
+    },
+    ...existing
+  ];
+  writeStorageSafe(STORAGE_KEYS.quotes, nextList);
+}
+
+export function useSkyworldWebsiteData(
+  fallbackProjects = DEFAULT_PROJECTS,
+  fallbackHero = DEFAULT_HERO_SLIDES,
+  fallbackMaterials = DEFAULT_MATERIALS
+) {
+  const [projects, setProjects] = useState(() =>
+    readStorageSafe(STORAGE_KEYS.projects, fallbackProjects)
+  );
+  const [heroSlides, setHeroSlides] = useState(() =>
+    readStorageSafe(STORAGE_KEYS.hero, fallbackHero)
+  );
+  const [materials, setMaterials] = useState(() =>
+    readStorageSafe(STORAGE_KEYS.materials, fallbackMaterials)
+  );
+  const [rates, setRates] = useState(() =>
+    readStorageSafe(STORAGE_KEYS.rates, DEFAULT_RATES)
+  );
+  const [siteInfo, setSiteInfo] = useState(() =>
+    readStorageSafe(STORAGE_KEYS.site, DEFAULT_SITE_INFO)
+  );
+
+  useEffect(() => {
+    const syncAll = () => {
+      setProjects(readStorageSafe(STORAGE_KEYS.projects, fallbackProjects));
+      setHeroSlides(readStorageSafe(STORAGE_KEYS.hero, fallbackHero));
+      setMaterials(readStorageSafe(STORAGE_KEYS.materials, fallbackMaterials));
+      setRates(readStorageSafe(STORAGE_KEYS.rates, DEFAULT_RATES));
+      setSiteInfo(readStorageSafe(STORAGE_KEYS.site, DEFAULT_SITE_INFO));
+    };
+
+    window.addEventListener('skyworld_data_updated', syncAll);
+    window.addEventListener('storage', syncAll);
+    return () => {
+      window.removeEventListener('skyworld_data_updated', syncAll);
+      window.removeEventListener('storage', syncAll);
+    };
+  }, [fallbackProjects, fallbackHero, fallbackMaterials]);
+
+  return {
+    projects,
+    heroSlides,
+    materials,
+    rates,
+    siteInfo,
+    submitWebsiteQuote
+  };
+}
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Home,
