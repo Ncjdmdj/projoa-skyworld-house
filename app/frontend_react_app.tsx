@@ -39,26 +39,18 @@ import {
   Ruler,
   Hammer,
   Camera,
-  Scale
+  Scale,
+  Lock,
+  LayoutDashboard,
+  FileText,
+  DollarSign,
+  Settings,
+  Plus,
+  Trash2,
+  Edit3,
+  LogOut,
+  Save
 } from 'lucide-react';
-import AdminPanel, {
-  STORAGE_KEYS,
-  DEFAULT_PROJECTS,
-  DEFAULT_QUOTES,
-  DEFAULT_HERO_SLIDES,
-  DEFAULT_MATERIALS,
-  DEFAULT_RATES,
-  DEFAULT_SITE_INFO
-} from './admin/page'; // កែ path ឱ្យត្រូវតាមទីតាំងឯកសារ page.tsx របស់អ្នក
-
-function readLiveStorage<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 // ============================================================================
 // [FILE 1: src/data/skyworldData.js] - ទិន្នន័យគម្រោង សេវាកម្ម និងសម្ភារៈសំណង់
@@ -108,7 +100,7 @@ const INITIAL_HERO_SLIDES = [
   }
 ];
 
-const INITIAL_MATERIALS = [
+const DEFAULT_MATERIALS = [
   {
     category: 'Structure & Concrete',
     khCategory: 'គ្រឿងបង្គុំ និងបេតុង',
@@ -1311,7 +1303,553 @@ const ThreeHouseViewer = ({ compact = false, lang = 'en' }) => {
 };
 
 // ============================================================================
-// [FILE 5: src/App.jsx] - កម្មវិធីមេនៃគេហទំព័រ (ភ្ជាប់គ្រប់ផ្នែកទាំងអស់ចូលគ្នា)
+// [FILE 5: src/AdminPanel.jsx] - ផ្ទាំងគ្រប់គ្រង ADMIN PANEL ដាច់ដោយឡែក (/admin)
+// ============================================================================
+const AdminPanel = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [saveToast, setSaveToast] = useState('');
+
+  const [projects, setProjects] = useState(INITIAL_PROJECTS.slice(0, 3));
+  const [quotes, setQuotes] = useState([
+    {
+      id: 101,
+      client_name: 'Sophea Rith',
+      phone: '+855 96 247 7484',
+      project_type: 'Modern Villa',
+      budget_usd: 120000,
+      location: 'Chroy Changvar, Phnom Penh',
+      status: 'Pending'
+    },
+    {
+      id: 102,
+      client_name: 'Dara Pich',
+      phone: '+855 96 442 719',
+      project_type: 'Family House',
+      budget_usd: 85000,
+      location: 'Sen Sok, Phnom Penh',
+      status: 'Contacted'
+    }
+  ]);
+  const [rates, setRates] = useState({
+    economy: 280,
+    standard: 375,
+    luxury: 520,
+    pool: 14500
+  });
+  const [siteInfo, setSiteInfo] = useState({
+    companyName: 'SKYWORLD CAMBODIA',
+    phone: '+855 12 345 678',
+    email: 'info@skyworld.com',
+    address: 'Phnom Penh, Cambodia',
+    completedProjects: '500+',
+    happyClients: '1,000+'
+  });
+
+  const [editingId, setEditingId] = useState(null);
+  const [projectForm, setProjectForm] = useState({
+    tag: 'Luxury Villa',
+    title: '',
+    khTitle: '',
+    price: '',
+    width: '10m',
+    length: '16m',
+    area: '300 m²',
+    floors: 2,
+    location: 'Phnom Penh',
+    image:
+      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85'
+  });
+
+  useEffect(() => {
+    try {
+      const savedProjects = localStorage.getItem('skyworld_admin_projects');
+      const savedQuotes = localStorage.getItem('skyworld_admin_quotes');
+      const savedRates = localStorage.getItem('skyworld_admin_rates');
+      const savedSite = localStorage.getItem('skyworld_admin_site');
+
+      if (savedProjects) setProjects(JSON.parse(savedProjects));
+      if (savedQuotes) setQuotes(JSON.parse(savedQuotes));
+      if (savedRates) setRates(JSON.parse(savedRates));
+      if (savedSite) setSiteInfo(JSON.parse(savedSite));
+    } catch (e) {
+      // Ignore storage error
+    }
+  }, []);
+
+  const showToast = (msg) => {
+    setSaveToast(msg);
+    setTimeout(() => setSaveToast(''), 3000);
+  };
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (password === 'admin123' || password === 'skyworld2026') {
+      setIsAuthenticated(true);
+      setLoginError('');
+    } else {
+      setLoginError('លេខសម្ងាត់មិនត្រឹមត្រូវទេ! (សាកល្បង៖ admin123)');
+    }
+  };
+
+  const handleSaveProject = (e) => {
+    e.preventDefault();
+    const priceNum = Number(projectForm.price) || 95000;
+    let updatedList;
+
+    if (editingId) {
+      updatedList = projects.map((p) =>
+        p.id === editingId ? { ...projectForm, id: editingId, price: priceNum } : p
+      );
+      setEditingId(null);
+      showToast('បានកែប្រែគម្រោងផ្ទះដោយជោគជ័យ!');
+    } else {
+      const newProj = {
+        ...projectForm,
+        id: Date.now(),
+        price: priceNum
+      };
+      updatedList = [newProj, ...projects];
+      showToast('បានបន្ថែមម៉ូដែលផ្ទះថ្មីដោយជោគជ័យ!');
+    }
+
+    setProjects(updatedList);
+    localStorage.setItem('skyworld_admin_projects', JSON.stringify(updatedList));
+    setProjectForm({
+      tag: 'Luxury Villa',
+      title: '',
+      khTitle: '',
+      price: '',
+      width: '10m',
+      length: '16m',
+      area: '300 m²',
+      floors: 2,
+      location: 'Phnom Penh',
+      image:
+        'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85'
+    });
+  };
+
+  const handleEditClick = (proj) => {
+    setEditingId(proj.id);
+    setProjectForm({
+      tag: proj.tag,
+      title: proj.title,
+      khTitle: proj.khTitle,
+      price: String(proj.price),
+      width: proj.width,
+      length: proj.length,
+      area: proj.area,
+      floors: proj.floors,
+      location: proj.location,
+      image: proj.image
+    });
+  };
+
+  const handleDeleteProject = (id) => {
+    const updated = projects.filter((p) => p.id !== id);
+    setProjects(updated);
+    localStorage.setItem('skyworld_admin_projects', JSON.stringify(updated));
+    showToast('បានលុបគម្រោងផ្ទះរួចរាល់!');
+  };
+
+  const handleStatusChange = (id, newStatus) => {
+    const updated = quotes.map((q) => (q.id === id ? { ...q, status: newStatus } : q));
+    setQuotes(updated);
+    localStorage.setItem('skyworld_admin_quotes', JSON.stringify(updated));
+    showToast('បានប្តូរស្ថានភាពអតិថិជន!');
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#0B0D11] text-white flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl bg-[#12161F] border border-[#E8BE68]/40 p-8 shadow-2xl">
+          <div className="w-14 h-14 rounded-2xl bg-[#E8BE68]/15 border border-[#E8BE68]/40 flex items-center justify-center mx-auto mb-4">
+            <Lock className="w-7 h-7 text-[#E8BE68]" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-center text-white">SKYWORLD ADMIN PANEL</h1>
+          <p className="text-xs text-gray-400 text-center mt-1">
+            ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យវេបសាយ (ដាច់ដោយឡែកពីទំព័រមុខ)
+          </p>
+
+          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                លេខសម្ងាត់អ្នកគ្រប់គ្រង (Admin Password)
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="វាយបញ្ចូលលេខសម្ងាត់ (admin123)..."
+                className="w-full px-4 py-3 rounded-xl bg-[#0B0D11] border border-white/15 text-sm text-white focus:border-[#E8BE68] focus:outline-none"
+              />
+            </div>
+
+            {loginError && (
+              <div className="text-xs text-red-400 bg-red-950/50 border border-red-500/30 px-3 py-2 rounded-lg">
+                {loginError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-extrabold text-sm hover:brightness-110 transition cursor-pointer"
+            >
+              ចូលគ្រប់គ្រងប្រព័ន្ធ (Login)
+            </button>
+
+            <a
+              href="/"
+              className="block text-center text-xs text-gray-400 hover:text-[#E8BE68] pt-2"
+            >
+              ← ត្រឡប់ទៅកាន់ទំព័រមុខវេបសាយ (Back to Website)
+            </a>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  const totalBudget = quotes.reduce((sum, q) => sum + Number(q.budget_usd || 0), 0);
+
+  return (
+    <div className="min-h-screen bg-[#0B0D11] text-white flex flex-col md:flex-row">
+      {saveToast && (
+        <div className="fixed top-4 right-4 z-50 px-4 py-3 rounded-xl bg-emerald-950 border border-emerald-500 text-xs font-bold text-emerald-200 flex items-center gap-2 shadow-2xl">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <span>{saveToast}</span>
+        </div>
+      )}
+
+      <aside className="w-full md:w-64 bg-[#11151E] border-b md:border-b-0 md:border-r border-white/10 p-4 flex flex-col justify-between shrink-0">
+        <div>
+          <div className="flex items-center gap-2.5 pb-4 mb-4 border-b border-white/10">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F6D992] to-[#C89436] text-black font-extrabold flex items-center justify-center">
+              SW
+            </div>
+            <div>
+              <div className="text-sm font-extrabold text-white">SKYWORLD CMS</div>
+              <div className="text-[10px] text-[#E8BE68]">Standalone Admin</div>
+            </div>
+          </div>
+
+          <nav className="space-y-1.5">
+            {[
+              { id: 'dashboard', label: 'ទិដ្ឋភាពទូទៅ (Dashboard)', icon: LayoutDashboard },
+              { id: 'projects', label: 'គ្រប់គ្រងម៉ូដែលផ្ទះ (Projects)', icon: Building2 },
+              { id: 'quotes', label: 'អតិថិជនសុំតម្លៃ (Quotes)', icon: FileText },
+              { id: 'pricing', label: 'តម្លៃគណនា (Calculator)', icon: DollarSign },
+              { id: 'settings', label: 'ព័ត៌មានក្រុមហ៊ុន (Settings)', icon: Settings }
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 transition cursor-pointer ${
+                    activeTab === item.id
+                      ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black'
+                      : 'text-gray-300 hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="space-y-2 mt-6">
+          <a
+            href="/"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 text-xs font-bold flex items-center justify-center gap-2"
+          >
+            <span>មើលវេបសាយផ្ទាល់ (View Site)</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setIsAuthenticated(false)}
+            className="w-full px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>ចាកចេញ (Logout)</span>
+          </button>
+        </div>
+      </aside>
+
+      <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
+        {activeTab === 'dashboard' && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-extrabold text-white">ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ (Overview)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
+                <div className="text-xs text-gray-400">ម៉ូដែលផ្ទះសរុប (Total Projects)</div>
+                <div className="text-3xl font-extrabold text-[#E8BE68] mt-1">{projects.length}</div>
+              </div>
+              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
+                <div className="text-xs text-gray-400">អតិថិជនសុំសម្រង់តម្លៃ (Quotes)</div>
+                <div className="text-3xl font-extrabold text-white mt-1">{quotes.length}</div>
+              </div>
+              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
+                <div className="text-xs text-gray-400">ទំហំទឹកប្រាក់គម្រោងសរុប</div>
+                <div className="text-3xl font-extrabold text-emerald-400 mt-1">
+                  ${totalBudget.toLocaleString()}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'projects' && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-extrabold text-white">
+              គ្រប់គ្រងម៉ូដែលផ្ទះ (បន្ថែម / កែប្រែ / លុប)
+            </h2>
+
+            <form
+              onSubmit={handleSaveProject}
+              className="p-5 rounded-2xl bg-[#121722] border border-[#E8BE68]/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">ឈ្មោះផ្ទះ (English)</label>
+                <input
+                  type="text"
+                  required
+                  value={projectForm.title}
+                  onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
+                  placeholder="e.g. Royal Modern Villa"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">ឈ្មោះផ្ទះ (ភាសាខ្មែរ)</label>
+                <input
+                  type="text"
+                  required
+                  value={projectForm.khTitle}
+                  onChange={(e) => setProjectForm({ ...projectForm, khTitle: e.target.value })}
+                  placeholder="ឧ. វីឡាទំនើបប្រណីត"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">តម្លៃសាងសង់ ($ USD)</label>
+                <input
+                  type="number"
+                  required
+                  value={projectForm.price}
+                  onChange={(e) => setProjectForm({ ...projectForm, price: e.target.value })}
+                  placeholder="120000"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">ទទឹងផ្ទះ (Width)</label>
+                <input
+                  type="text"
+                  value={projectForm.width}
+                  onChange={(e) => setProjectForm({ ...projectForm, width: e.target.value })}
+                  placeholder="10m"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">បណ្តោយផ្ទះ (Length)</label>
+                <input
+                  type="text"
+                  value={projectForm.length}
+                  onChange={(e) => setProjectForm({ ...projectForm, length: e.target.value })}
+                  placeholder="16m"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">តំណភ្ជាប់រូបភាព (Image URL)</label>
+                <input
+                  type="text"
+                  value={projectForm.image}
+                  onChange={(e) => setProjectForm({ ...projectForm, image: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                />
+              </div>
+
+              <div className="sm:col-span-2 lg:col-span-3 flex gap-2">
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{editingId ? 'រក្សាទុកការកែប្រែ' : 'បន្ថែមម៉ូដែលផ្ទះថ្មី'}</span>
+                </button>
+                {editingId && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingId(null)}
+                    className="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold cursor-pointer"
+                  >
+                    បោះបង់
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {projects.map((p) => (
+                <div
+                  key={p.id}
+                  className="rounded-2xl bg-[#121722] border border-white/10 overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    <img src={p.image} alt={p.title} className="w-full h-40 object-cover" />
+                    <div className="p-4">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h3 className="font-bold text-white text-sm">{p.title}</h3>
+                          <p className="text-xs text-[#E8BE68]">{p.khTitle}</p>
+                        </div>
+                        <span className="font-extrabold text-[#E8BE68] text-sm">
+                          ${Number(p.price).toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-gray-400 mt-2">
+                        ទទឹង {p.width} × បណ្តោយ {p.length} • {p.location}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="px-4 pb-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleEditClick(p)}
+                      className="flex-1 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" /> កែប្រែ
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProject(p.id)}
+                      className="px-3 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold flex items-center justify-center cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'quotes' && (
+          <div className="space-y-4">
+            <h2 className="text-2xl font-extrabold text-white">បញ្ជីអតិថិជនសុំសម្រង់តម្លៃ</h2>
+            <div className="overflow-x-auto rounded-2xl bg-[#121722] border border-white/10">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-white/[0.04] text-gray-300">
+                  <tr>
+                    <th className="p-3.5">ឈ្មោះអតិថិជន</th>
+                    <th className="p-3.5">លេខទូរស័ព្ទ</th>
+                    <th className="p-3.5">ម៉ូដែលផ្ទះ</th>
+                    <th className="p-3.5">ថវិកាប៉ាន់ស្មាន</th>
+                    <th className="p-3.5">ស្ថានភាព</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/10">
+                  {quotes.map((q) => (
+                    <tr key={q.id}>
+                      <td className="p-3.5 font-bold text-white">{q.client_name}</td>
+                      <td className="p-3.5 text-gray-300">{q.phone}</td>
+                      <td className="p-3.5 text-[#E8BE68]">{q.project_type}</td>
+                      <td className="p-3.5 font-bold">${Number(q.budget_usd).toLocaleString()}</td>
+                      <td className="p-3.5">
+                        <select
+                          value={q.status}
+                          onChange={(e) => handleStatusChange(q.id, e.target.value)}
+                          className="px-2.5 py-1 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                        >
+                          <option value="Pending">Pending (រង់ចាំទាក់ទង)</option>
+                          <option value="Contacted">Contacted (បានទាក់ទងរួច)</option>
+                          <option value="Approved">Approved (ព្រមព្រៀងសាងសង់)</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'pricing' && (
+          <div className="max-w-xl space-y-4">
+            <h2 className="text-2xl font-extrabold text-white">
+              កំណត់តម្លៃសាងសង់ក្នុង ១ ម៉ែត្រការ៉េ ($/m²)
+            </h2>
+            <div className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-4">
+              {Object.entries(rates).map(([key, val]) => (
+                <div key={key} className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase text-gray-300">{key} Rate ($):</span>
+                  <input
+                    type="number"
+                    value={val}
+                    onChange={(e) => setRates({ ...rates, [key]: Number(e.target.value) })}
+                    className="w-36 px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white text-right font-bold"
+                  />
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem('skyworld_admin_rates', JSON.stringify(rates));
+                  showToast('បានរក្សាទុកតម្លៃគណនាថ្មី!');
+                }}
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Save className="w-4 h-4" /> រក្សាទុកតម្លៃ (Save Rates)
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'settings' && (
+          <div className="max-w-xl space-y-4">
+            <h2 className="text-2xl font-extrabold text-white">ព័ត៌មានទំនាក់ទំនងក្រុមហ៊ុន</h2>
+            <div className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-3">
+              {Object.entries(siteInfo).map(([key, val]) => (
+                <div key={key}>
+                  <label className="block text-[11px] uppercase text-gray-400 mb-1">{key}</label>
+                  <input
+                    type="text"
+                    value={val}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, [key]: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
+                  />
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem('skyworld_admin_site', JSON.stringify(siteInfo));
+                  showToast('បានរក្សាទុកព័ត៌មានក្រុមហ៊ុន!');
+                }}
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Save className="w-4 h-4" /> រក្សាទុកការកំណត់
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+
+// ============================================================================
+// [FILE 6: src/App.jsx] - កម្មវិធីមេនៃគេហទំព័រ (ភ្ជាប់គ្រប់ផ្នែកទាំងអស់ចូលគ្នា)
 // ============================================================================
 export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(() => {
@@ -1336,9 +1874,8 @@ export default function App() {
 
   const [heroSlides, setHeroSlides] = useState(INITIAL_HERO_SLIDES);
   const [projects, setProjects] = useState(INITIAL_PROJECTS);
-  const [materialsList, setMaterialsList] = useState(INITIAL_MATERIALS);
-  const [servicesList] = useState(INITIAL_SERVICES_LIST);
-  const [blogPosts] = useState(INITIAL_BLOG_POSTS);
+  const [servicesList, setServicesList] = useState(INITIAL_SERVICES_LIST);
+  const [blogPosts, setBlogPosts] = useState(INITIAL_BLOG_POSTS);
   const [tierRates, setTierRates] = useState({
     economy: { rate: 280, kh: 'ស្តង់ដារសន្សំសំចៃ' },
     standard: { rate: 375, kh: 'ស្តង់ដារទំនើបគុណភាពខ្ពស់' },
@@ -1358,51 +1895,26 @@ export default function App() {
     statLocation: 'Phnom Penh'
   });
 
-  const [mysqlQuotes, setMysqlQuotes] = useState(() =>
-    readLiveStorage(STORAGE_KEYS.quotes, DEFAULT_QUOTES)
-  );
-
-  // ទាញទិន្នន័យបន្តផ្ទាល់ពី Admin (STORAGE_KEYS) និងស្តាប់ព្រឹត្តិការណ៍ skyworld_data_updated
   useEffect(() => {
-    const syncFromAdmin = () => {
-      const savedProjects = readLiveStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS);
-      if (Array.isArray(savedProjects) && savedProjects.length > 0) {
-        setProjects(
-          savedProjects.map((item, idx) => {
-            const template = INITIAL_PROJECTS[idx % INITIAL_PROJECTS.length];
-            return {
-              ...template,
+    try {
+      const savedProjects = localStorage.getItem('skyworld_admin_projects');
+      const savedRates = localStorage.getItem('skyworld_admin_rates');
+      const savedSite = localStorage.getItem('skyworld_admin_site');
+
+      if (savedProjects) {
+        const parsed = JSON.parse(savedProjects);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setProjects((prev) =>
+            parsed.map((item, idx) => ({
+              ...prev[idx % prev.length],
               ...item,
-              khTag: item.khTag || template.khTag,
               priceFormatted: `$${Number(item.price).toLocaleString()}`
-            };
-          })
-        );
+            }))
+          );
+        }
       }
-
-      const savedHero = readLiveStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES);
-      if (Array.isArray(savedHero) && savedHero.length > 0) {
-        setHeroSlides((prev) =>
-          savedHero.map((slide, idx) => ({
-            ...INITIAL_HERO_SLIDES[idx % INITIAL_HERO_SLIDES.length],
-            ...prev[idx],
-            ...slide
-          }))
-        );
-      }
-
-      const savedMaterials = readLiveStorage(STORAGE_KEYS.materials, DEFAULT_MATERIALS);
-      if (Array.isArray(savedMaterials) && savedMaterials.length > 0) {
-        setMaterialsList(
-          savedMaterials.map((mat, idx) => ({
-            ...INITIAL_MATERIALS[idx % INITIAL_MATERIALS.length],
-            ...mat
-          }))
-        );
-      }
-
-      const r = readLiveStorage(STORAGE_KEYS.rates, DEFAULT_RATES);
-      if (r) {
+      if (savedRates) {
+        const r = JSON.parse(savedRates);
         setTierRates({
           economy: { rate: Number(r.economy) || 280, kh: 'ស្តង់ដារសន្សំសំចៃ' },
           standard: { rate: Number(r.standard) || 375, kh: 'ស្តង់ដារទំនើបគុណភាពខ្ពស់' },
@@ -1410,14 +1922,10 @@ export default function App() {
         });
         if (r.pool) setPoolPrice(Number(r.pool));
       }
-
-      const s = readLiveStorage(STORAGE_KEYS.site, DEFAULT_SITE_INFO);
-      if (s) {
-        const companyParts = (s.companyName || 'SKYWORLD CAMBODIA').trim().split(/\s+/);
+      if (savedSite) {
+        const s = JSON.parse(savedSite);
         setSiteSettings((prev) => ({
           ...prev,
-          brandTitle: companyParts[0] || prev.brandTitle,
-          brandHighlight: companyParts.slice(1).join(' ') || prev.brandHighlight,
           phone: s.phone || prev.phone,
           email: s.email || prev.email,
           address: s.address || prev.address,
@@ -1425,20 +1933,9 @@ export default function App() {
           statClients: s.happyClients || prev.statClients
         }));
       }
-
-      const savedQuotes = readLiveStorage(STORAGE_KEYS.quotes, DEFAULT_QUOTES);
-      if (Array.isArray(savedQuotes)) {
-        setMysqlQuotes(savedQuotes);
-      }
-    };
-
-    syncFromAdmin();
-    window.addEventListener('skyworld_data_updated', syncFromAdmin);
-    window.addEventListener('storage', syncFromAdmin);
-    return () => {
-      window.removeEventListener('skyworld_data_updated', syncFromAdmin);
-      window.removeEventListener('storage', syncFromAdmin);
-    };
+    } catch (e) {
+      // Ignore storage parsing issues
+    }
   }, []);
 
   const [projectFilter, setProjectFilter] = useState('All');
@@ -1454,7 +1951,7 @@ export default function App() {
   const [dbInspectorOpen, setDbInspectorOpen] = useState(false);
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
-
+  const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
   const [quickHouseType, setQuickHouseType] = useState('');
   const [quickSize, setQuickSize] = useState('');
   const [quickLocation, setQuickLocation] = useState('Phnom Penh');
@@ -1472,6 +1969,25 @@ export default function App() {
     budget_usd: '120000',
     location: 'Phnom Penh, Cambodia'
   });
+
+  const [mysqlQuotes, setMysqlQuotes] = useState([
+    {
+      id: 101,
+      client_name: 'Sophea Rith',
+      phone: '+855 0962477484',
+      project_type: 'Modern Villa',
+      budget_usd: 120000,
+      location: 'Chroy Changvar, Phnom Penh'
+    },
+    {
+      id: 102,
+      client_name: 'Dara Pich',
+      phone: '+855 96 442 719',
+      project_type: 'Family House',
+      budget_usd: 85000,
+      location: 'Sen Sok, Phnom Penh'
+    }
+  ]);
 
   const openProjectModal = (project, defaultTab = 'interior') => {
     setSelectedProject(project);
@@ -1631,8 +2147,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, [heroSlides.length]);
 
-  const safeSlideIdx = heroSlideIdx < heroSlides.length ? heroSlideIdx : 0;
-  const currentSlide = heroSlides[safeSlideIdx] || heroSlides[0];
+  const currentSlide = heroSlides[heroSlideIdx] || heroSlides[0];
 
   const navItems = [
     { id: 'home', label: t.home, icon: Home },
@@ -1642,6 +2157,100 @@ export default function App() {
     { id: 'calculator', label: t.calculator, icon: Calculator },
     { id: 'blog', label: t.blog, icon: BookOpen },
     { id: 'contact', label: t.contact, icon: PhoneCall }
+  ];
+
+  const aboutServicesChecklist = [
+    { en: 'House Construction', km: 'ការសាងសង់លំនៅដ្ឋាន និងវីឡា' },
+    { en: 'Architectural Design', km: 'ការរចនាស្ថាបត្យកម្ម និងប្លង់សំណង់' },
+    { en: 'Interior & Exterior Design', km: 'ការរចនាផ្នែកខាងក្នុង និងខាងក្រៅ' },
+    { en: 'Renovation & Remodeling', km: 'ការជួសជុល និងកែលម្អសំណង់' },
+    { en: '3D BIM Visualization', km: 'ការបង្ហាញគំរូ 3D និង BIM' },
+    { en: 'Engineering Consultation', km: 'ការពិគ្រោះយោបល់ផ្នែកវិស្វកម្ម' }
+  ];
+
+  const aboutWorkProcess = [
+    {
+      step: '01',
+      title: 'Consultation',
+      kmTitle: 'ពិគ្រោះយោបល់ជាមួយអតិថិជន',
+      desc: 'សិក្សាពីតម្រូវការ របៀបរស់នៅ ទីតាំងដី និងថវិកាផ្ទាល់ខ្លួនរបស់អតិថិជន។'
+    },
+    {
+      step: '02',
+      title: 'Design',
+      kmTitle: 'រៀបចំប្លង់ និង 3D Design',
+      desc: 'គូរប្លង់ស្ថាបត្យកម្ម ប្លង់គ្រឿងបង្គុំ និងបង្ហាញគំរូ 3D ឱ្យឃើញច្បាស់មុនសាងសង់។'
+    },
+    {
+      step: '03',
+      title: 'Planning',
+      kmTitle: 'រៀបចំថវិកា និងសម្ភារៈ',
+      desc: 'កំណត់បញ្ជីបរិមាណសម្ភារៈ (BoQ) តម្លៃច្បាស់លាស់ និងកាលវិភាគសាងសង់លម្អិត។'
+    },
+    {
+      step: '04',
+      title: 'Construction',
+      kmTitle: 'ចាប់ផ្តើមសាងសង់',
+      desc: 'អនុវត្តការសាងសង់តាមស្តង់ដារវិស្វកម្ម ដោយមានវិស្វករត្រួតពិនិត្យប្រចាំការដ្ឋាន។'
+    },
+    {
+      step: '05',
+      title: 'Handover',
+      kmTitle: 'ប្រគល់សំណង់ជូនអតិថិជន',
+      desc: 'ត្រួតពិនិត្យគុណភាពចុងក្រោយ សម្អាតប្រគល់សំណង់ និងផ្តល់ការធានាគុណភាពច្បាស់លាស់។'
+    }
+  ];
+
+  const aboutWhyChooseUs = [
+    {
+      title: 'Quality Construction',
+      kmTitle: 'គុណភាពសំណង់រឹងមាំ',
+      desc: 'ប្រើប្រាស់សម្ភារៈស្តង់ដារ គ្រឿងបង្គុំច្បាស់លាស់ និងធានាគុណភាពរយៈពេលវែង។'
+    },
+    {
+      title: 'Professional Engineering',
+      kmTitle: 'វិស្វកម្មប្រកបដោយវិជ្ជាជីវៈ',
+      desc: 'គណនាគ្រឿងបង្គុំ និងរៀបចំប្លង់ដោយវិស្វករ និងស្ថាបត្យករមានបទពិសោធន៍។'
+    },
+    {
+      title: 'Transparent Pricing',
+      kmTitle: 'តម្លៃច្បាស់លាស់ តម្លាភាព',
+      desc: 'សម្រង់តម្លៃលម្អិតជាក់លាក់ កាត់បន្ថយការចំណាយលើសដែលមិនចាំបាច់។'
+    },
+    {
+      title: 'Modern Technology',
+      kmTitle: 'បច្ចេកវិទ្យាទំនើប (3D / BIM)',
+      desc: 'មើលគំរូផ្ទះ 3D 360° និងប្លង់ 2D មុនចាប់ផ្តើមសាងសង់ដើម្បីកាត់បន្ថយកំហុស។'
+    },
+    {
+      title: 'On-site Supervision',
+      kmTitle: 'ត្រួតពិនិត្យដល់ការដ្ឋានផ្ទាល់',
+      desc: 'មានវិស្វករ និងអ្នកគ្រប់គ្រងតាមដានរាល់ដំណាក់កាលសាងសង់នៅការដ្ឋាន។'
+    }
+  ];
+
+  const clientTestimonials = [
+    {
+      client: 'លោក ហេង សុភា (Heng Sophea)',
+      project: 'Modern Villa • ជ្រោយចង្វារ, ភ្នំពេញ',
+      rating: '★★★★★',
+      quote:
+        'ក្រុមការងារ Skyworld Cambodia រៀបចំប្លង់ 3D បានស្អាត និងច្បាស់លាស់តាំងពីដំបូង។ ពេលសាងសង់ជាក់ស្តែង វិស្វករតាមដានជាប្រចាំ ថវិកាច្បាស់លាស់ ហើយប្រគល់ផ្ទះជូនបានទាន់ពេល។'
+    },
+    {
+      client: 'អ្នកស្រី លឹម ដាលីន (Lim Dalin)',
+      project: 'Family House • សែនសុខ, ភ្នំពេញ',
+      rating: '★★★★★',
+      quote:
+        'ពេញចិត្តខ្លាំងលើការប្រឹក្សាយោបល់ និងការរៀបចំបន្ទប់ឱ្យមានខ្យល់ចេញចូលល្អ និងពន្លឺគ្រប់គ្រាន់។ រាល់សំណួរត្រូវបានឆ្លើយតបរហ័ស និងមានទំនួលខុសត្រូវខ្ពស់។'
+    },
+    {
+      client: 'លោក ជា វិបុល (Chea Vibol)',
+      project: 'Courtyard Villa • ក្រុងសៀមរាប',
+      rating: '★★★★★',
+      quote:
+        'សំណង់រឹងមាំ ការបញ្ចប់ការងារល្អ និងមានតម្លាភាពលើសម្ភារៈសំណង់។ ខ្ញុំពិតជាណែនាំ Skyworld Cambodia សម្រាប់អ្នកដែលចង់សាងសង់ផ្ទះដោយទុកចិត្ត។'
+    }
   ];
 
   const ourServicesChecklist = servicesList.map((srv) => (lang === 'km' ? srv.km : srv.en));
@@ -1707,19 +2316,6 @@ export default function App() {
     }, 350);
   };
 
-  const saveQuoteToAdminStorage = (newQuote) => {
-    setMysqlQuotes((prev) => {
-      const updated = [newQuote, ...prev];
-      try {
-        localStorage.setItem(STORAGE_KEYS.quotes, JSON.stringify(updated));
-        window.dispatchEvent(new Event('skyworld_data_updated'));
-      } catch {
-        // Ignore storage error
-      }
-      return updated;
-    });
-  };
-
   const handleQuoteSubmit = async (e) => {
     e.preventDefault();
 
@@ -1730,16 +2326,9 @@ export default function App() {
       location: quoteForm.location || 'Phnom Penh, Cambodia'
     };
 
-    const fallbackNewQuote = {
-      id: Date.now(),
-      project_type: quoteForm.project_type || 'Modern Villa',
-      status: 'Pending',
-      ...payload
-    };
-
     try {
-      if (typeof window !== 'undefined' && (window as any).supabase) {
-        const { data, error } = await (window as any).supabase
+      if (typeof window !== 'undefined' && window.supabase) {
+        const { data, error } = await window.supabase
           .from('consultations')
           .insert([payload])
           .select();
@@ -1750,20 +2339,35 @@ export default function App() {
           return;
         }
 
-        const savedRow = data?.[0]
-          ? {
-              ...data[0],
-              project_type: quoteForm.project_type || 'Modern Villa',
-              status: 'Pending'
-            }
-          : fallbackNewQuote;
+        const savedRow = data?.[0] || {
+          id: 100 + mysqlQuotes.length + 1,
+          project_type: quoteForm.project_type || 'Modern Villa',
+          ...payload
+        };
 
-        saveQuoteToAdminStorage(savedRow);
+        setMysqlQuotes((prev) => [
+          { ...savedRow, project_type: quoteForm.project_type || 'Modern Villa' },
+          ...prev
+        ]);
       } else {
-        saveQuoteToAdminStorage(fallbackNewQuote);
+        setMysqlQuotes((prev) => [
+          {
+            id: 100 + prev.length + 1,
+            project_type: quoteForm.project_type || 'Modern Villa',
+            ...payload
+          },
+          ...prev
+        ]);
       }
-    } catch {
-      saveQuoteToAdminStorage(fallbackNewQuote);
+    } catch (err) {
+      setMysqlQuotes((prev) => [
+        {
+          id: 100 + prev.length + 1,
+          project_type: quoteForm.project_type || 'Modern Villa',
+          ...payload
+        },
+        ...prev
+      ]);
     }
 
     setQuoteSubmitted(true);
@@ -1784,13 +2388,11 @@ export default function App() {
     }
   ];
 
-  // ប្រសិនបើ URL គឺ /admin បង្ហាញផ្ទាំង AdminPanel ភ្លាមៗ
   if (isAdminRoute) {
     return <AdminPanel />;
   }
 
   const comparedProjects = projects.filter((p) => compareIds.includes(p.id));
-  const activeMaterial = materialsList[selectedMaterialIdx] || materialsList[0];
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#0B0D11] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black pb-16 xl:pb-0">
@@ -2105,7 +2707,7 @@ export default function App() {
                     onClick={() => setHeroSlideIdx(idx)}
                     aria-label={`Slide ${idx + 1}`}
                     className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
-                      safeSlideIdx === idx
+                      heroSlideIdx === idx
                         ? 'w-7 bg-[#E8BE68]'
                         : 'w-2 bg-white/45 hover:bg-white/80'
                     }`}
@@ -2551,10 +3153,9 @@ export default function App() {
                             });
                             setQuoteModalOpen(true);
                           }}
-                          className="px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black text-xs font-bold flex items-center gap-1.5 transition shadow cursor-pointer"
+                          className="px-4 py-2 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black text-xs font-bold transition shadow cursor-pointer"
                         >
-                          <span>{t.orderBuild}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          {t.orderBuild}
                         </button>
                       </div>
                     </div>
@@ -2564,392 +3165,367 @@ export default function App() {
           </section>
         )}
 
-        {activeRoute === 'walkthrough' && (
-          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 sm:mb-6">
-              <div>
-                <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-[#E5B95C] uppercase">
-                  <Box className="w-4 h-4" />
-                  <span>
-                    {lang === 'km'
-                      ? 'ប្រព័ន្ធបង្ហាញគំរូស្ថាបត្យកម្ម 3D'
-                      : 'THREE.JS WEBGL ARCHITECTURAL VISUALIZER'}
-                  </span>
+        {activeRoute === 'about' && (
+          <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16">
+            {/* 1. COMPANY OVERVIEW + HERO HEADER */}
+            <div className="rounded-3xl bg-gradient-to-br from-[#131824] via-[#121620] to-[#1D1810] border border-[#E8BE68]/40 p-6 sm:p-10 shadow-2xl">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8BE68]/12 border border-[#E8BE68]/35 text-[11px] font-bold tracking-[0.18em] text-[#E8BE68] uppercase">
+                    <span>01 — ABOUT US</span>
+                    <span>•</span>
+                    <span>
+                      {siteSettings.brandTitle} {siteSettings.brandHighlight}
+                    </span>
+                  </div>
+
+                  <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
+                    Building Dreams, Creating Futures.
+                    <span className="block text-lg sm:text-2xl text-[#E8BE68] mt-1.5 font-bold">
+                      កសាងក្តីស្រមៃ បង្កើតអនាគតដ៏រឹងមាំជាមួយ Skyworld Cambodia
+                    </span>
+                  </h1>
+
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    <strong className="text-white">អំពីក្រុមហ៊ុន (Company Overview):</strong>{' '}
+                    Skyworld Cambodia គឺជាក្រុមហ៊ុនសាងសង់លំនៅដ្ឋាន វីឡាទំនើប
+                    រចនាស្ថាបត្យកម្ម ផ្នែកខាងក្នុង និងប្រព័ន្ធបង្ហាញគំរូ 3D BIM
+                    ដែលប្តេជ្ញាចិត្តខ្ពស់លើគុណភាពសំណង់ សុវត្ថិភាពរចនាសម្ព័ន្ធ
+                    និងភាពទៀងត្រង់លើថវិការបស់អតិថិជន។ ដោយមានក្រុមស្ថាបត្យករ វិស្វករជំនាញ
+                    និងក្រុមការងារការដ្ឋានដែលមានបទពិសោធន៍ផ្ទាល់ យើងប្រែក្លាយគំនិតផ្ទះក្នុងក្តីស្រមៃរបស់អ្នកឱ្យក្លាយជាសំណង់ពិតប្រាកដប្រកបដោយទំនុកចិត្ត។
+                  </p>
+
+                  <div className="pt-2 flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('projects')}
+                      className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#0B0D11] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow hover:brightness-110 transition cursor-pointer"
+                    >
+                      <span>{t.exploreProjects}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQuoteModalOpen(true)}
+                      className="px-5 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-[#E8BE68]/40 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+                    >
+                      {lang === 'km' ? 'ស្នើសុំប្រឹក្សាគម្រោង' : 'Request Consultation'}
+                    </button>
+                  </div>
                 </div>
-                <h1 className="text-xl sm:text-3xl font-extrabold text-white mt-1">
-                  {lang === 'km'
-                    ? 'ទស្សនាគំរូវីឡាទំនើប 3D ដោយផ្ទាល់'
-                    : 'Interactive 3D Luxury Villa Walkthrough'}
-                </h1>
+
+                <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+                  <img
+                    src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=85"
+                    alt="Modern Architectural Studio"
+                    className="h-44 sm:h-52 w-full object-cover rounded-2xl border border-[#E8BE68]/35 shadow-lg"
+                  />
+                  <img
+                    src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85"
+                    alt="Luxury Villa Architecture"
+                    className="h-44 sm:h-52 w-full object-cover rounded-2xl border border-[#E8BE68]/35 shadow-lg mt-4"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 2. OUR MISSION & VISION */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
+                <h2 className="text-xl sm:text-3xl font-extrabold text-white">
+                  Our Mission &amp; Vision{' '}
+                  <span className="text-sm sm:text-lg font-semibold text-[#E8BE68]">
+                    (បេសកកម្ម និងចក្ខុវិស័យ)
+                  </span>
+                </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {projects.slice(0, 4).map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setSelectedProject(p)}
-                    className={`px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                      (selectedProject?.id || 1) === p.id
-                        ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black border-[#E5B95C] font-bold shadow'
-                        : 'bg-[#121722] text-gray-300 border-white/10 hover:border-[#E5B95C]/50'
-                    }`}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="rounded-2xl bg-[#121722] border border-[#E8BE68]/35 p-6 space-y-3 shadow-xl">
+                  <div className="w-11 h-11 rounded-xl bg-[#E8BE68]/15 border border-[#E8BE68]/40 flex items-center justify-center">
+                    <ShieldCheck className="w-5 h-5 text-[#E8BE68]" />
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-white">
+                    Our Mission — បេសកកម្មរបស់យើង
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    បេសកកម្មក្នុងការសាងសង់ប្រកបដោយគុណភាព សុវត្ថិភាពរចនាសម្ព័ន្ធ
+                    ការរចនាស្ថាបត្យកម្មទំនើប និងការផ្តល់ដំណោះស្រាយសំណង់ដែលមានតម្លាភាព ថវិកាច្បាស់លាស់
+                    និងការគាំទ្រយ៉ាងយកចិត្តទុកដាក់ដល់អតិថិជនគ្រប់ដំណាក់កាល។
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-[#121722] border border-[#E8BE68]/35 p-6 space-y-3 shadow-xl">
+                  <div className="w-11 h-11 rounded-xl bg-[#E8BE68]/15 border border-[#E8BE68]/40 flex items-center justify-center">
+                    <Trophy className="w-5 h-5 text-[#E8BE68]" />
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-white">
+                    Our Vision — ចក្ខុវិស័យរបស់យើង
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    ចក្ខុវិស័យក្លាយជាក្រុមហ៊ុនសាងសង់ និងរចនាស្ថាបត្យកម្មឈានមុខគេនៅកម្ពុជា
+                    ដែលត្រូវបានអតិថិជនជឿជាក់បំផុតលើគុណភាពសំណង់ នវានុវត្តន៍ 3D/BIM
+                    និងការបង្កើតលំនៅដ្ឋានប្រណីតដែលមាននិរន្តរភាពយូរអង្វែង។
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. COMPANY STATISTICS */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
+                <h2 className="text-xl sm:text-3xl font-extrabold text-white">
+                  Company Statistics{' '}
+                  <span className="text-sm sm:text-lg font-semibold text-[#E8BE68]">
+                    (ស្ថិតិ និងសមិទ្ធផលក្រុមហ៊ុន)
+                  </span>
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  {
+                    value: siteSettings.statProjects || '50+',
+                    label: 'Completed Projects',
+                    kmLabel: 'គម្រោងសាងសង់បានបញ្ចប់',
+                    icon: Home
+                  },
+                  {
+                    value: '30+',
+                    label: 'Professional Team',
+                    kmLabel: 'វិស្វករ និងអ្នកជំនាញ',
+                    icon: Users
+                  },
+                  {
+                    value: siteSettings.statYears || '15+',
+                    label: 'Years Experience',
+                    kmLabel: 'ឆ្នាំនៃបទពិសោធន៍សំណង់',
+                    icon: Trophy
+                  },
+                  {
+                    value: '95%',
+                    label: 'Client Satisfaction',
+                    kmLabel: 'កម្រិតពេញចិត្តរបស់អតិថិជន',
+                    icon: CheckCircle2
+                  }
+                ].map((stat, idx) => {
+                  const StatIcon = stat.icon;
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-2xl bg-[#121722] border border-[#E8BE68]/35 p-5 flex flex-col justify-between shadow-xl hover:border-[#E8BE68] transition"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-2xl sm:text-4xl font-extrabold text-[#E8BE68]">
+                          {stat.value}
+                        </span>
+                        <div className="w-10 h-10 rounded-xl bg-[#E8BE68]/12 border border-[#E8BE68]/30 flex items-center justify-center">
+                          <StatIcon className="w-5 h-5 text-[#E8BE68]" />
+                        </div>
+                      </div>
+                      <div className="mt-3">
+                        <div className="text-xs sm:text-sm font-bold text-white">{stat.label}</div>
+                        <div className="text-[11px] text-gray-400 mt-0.5">{stat.kmLabel}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 4. OUR SERVICES */}
+            <div className="rounded-2xl bg-[#121722] border border-[#E8BE68]/30 p-6 sm:p-8 space-y-5 shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                      Our Core Services (សេវាកម្មសំខាន់ៗរបស់យើង)
+                    </h2>
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      គ្រប់ដំណាក់កាលចាប់ពីការរចនាប្លង់ 3D រហូតដល់ការសាងសង់ពេញលេញ
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('services')}
+                  className="px-4 py-2 rounded-full bg-[#E8BE68]/15 hover:bg-[#E8BE68]/25 border border-[#E8BE68]/40 text-xs font-bold text-[#E8BE68] transition cursor-pointer"
+                >
+                  {t.viewAllServices} →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {aboutServicesChecklist.map((srv, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-xl bg-[#0D111A] border border-white/10 hover:border-[#E8BE68]/50 flex items-start gap-3 transition"
                   >
-                    {lang === 'km' ? p.khTitle : p.title} ({p.priceFormatted})
-                  </button>
+                    <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-black flex items-center justify-center shrink-0 mt-0.5">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-bold text-white">{srv.en}</div>
+                      <div className="text-xs text-[#E8BE68] mt-0.5">{srv.km}</div>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-9 h-[360px] sm:h-[560px] rounded-2xl overflow-hidden border border-[#E5B95C]/40 shadow-2xl">
-                <ThreeHouseViewer compact={false} lang={lang} />
+            {/* 5. OUR WORK PROCESS (5 STEPS) */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
+                <h2 className="text-xl sm:text-3xl font-extrabold text-white">
+                  Our Work Process — 5 Steps{' '}
+                  <span className="text-sm sm:text-lg font-semibold text-[#E8BE68]">
+                    (ដំណើរការធ្វើការ ៥ ជំហាន)
+                  </span>
+                </h2>
               </div>
 
-              <div className="lg:col-span-3 rounded-2xl bg-[#121722] border border-white/10 p-5 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-lg font-bold text-white">
-                    {selectedProject
-                      ? lang === 'km'
-                        ? selectedProject.khTitle
-                        : selectedProject.title
-                      : lang === 'km'
-                      ? 'វីឡាទំនើបប្រណីត'
-                      : 'Modern Villa'}
-                  </h3>
-                  <p className="text-xs text-[#E5B95C] mt-0.5">
-                    {selectedProject
-                      ? lang === 'km'
-                        ? selectedProject.title
-                        : selectedProject.khTitle
-                      : 'វីឡាទំនើបប្រណីត ស្កាយវើល'}
-                  </p>
-
-                  <div className="mt-4 space-y-2.5 text-xs">
-                    <div className="flex justify-between py-2 border-b border-white/10">
-                      <span className="text-gray-400">
-                        {lang === 'km' ? 'តម្លៃសាងសង់ប៉ាន់ស្មាន' : 'Turnkey Estimate'}
-                      </span>
-                      <span className="font-bold text-[#E5B95C]">
-                        {selectedProject ? selectedProject.priceFormatted : '$120,000'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-white/10">
-                      <span className="text-gray-400">
-                        {lang === 'km' ? 'ទំហំទទឹង × បណ្តោយ' : 'House Dimensions'}
-                      </span>
-                      <span className="font-semibold text-white">
-                        {selectedProject
-                          ? `${selectedProject.width} × ${selectedProject.length}`
-                          : '10m × 16m'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-white/10">
-                      <span className="text-gray-400">
-                        {lang === 'km' ? 'ផ្ទៃក្រឡាសរុប' : 'Total Floor Area'}
-                      </span>
-                      <span className="font-semibold text-white">
-                        {selectedProject ? selectedProject.area : '320 m²'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-white/10">
-                      <span className="text-gray-400">
-                        {lang === 'km' ? 'រយៈពេលសាងសង់' : 'Build Timeline'}
-                      </span>
-                      <span className="font-semibold text-white">
-                        {lang === 'km' ? '៦ – ៨ ខែ' : '6 – 8 Months'}
-                      </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                {aboutWorkProcess.map((proc) => (
+                  <div
+                    key={proc.step}
+                    className="rounded-2xl bg-[#121722] border border-white/10 hover:border-[#E8BE68]/60 p-5 flex flex-col justify-between shadow-lg transition"
+                  >
+                    <div>
+                      <div className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-extrabold text-xs mb-3">
+                        Step {proc.step}
+                      </div>
+                      <h3 className="text-base font-extrabold text-white">{proc.title}</h3>
+                      <div className="text-xs font-bold text-[#E8BE68] mt-0.5">{proc.kmTitle}</div>
+                      <p className="text-xs text-gray-400 mt-2.5 leading-relaxed">{proc.desc}</p>
                     </div>
                   </div>
-                </div>
-
-                <div className="mt-6 space-y-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setQuoteModalOpen(true)}
-                    className="w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 shadow cursor-pointer"
-                  >
-                    <span>
-                      {lang === 'km' ? 'សុំប្លង់ និងសម្រង់តម្លៃ' : 'Request Blueprint & Quote'}
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('calculator')}
-                    className="w-full py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white font-semibold text-xs cursor-pointer"
-                  >
-                    {lang === 'km'
-                      ? 'គណនាតម្លៃតាមទំហំផ្ទាល់ខ្លួន'
-                      : 'Customize Dimensions in Calculator'}
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
-          </section>
-        )}
 
-        {activeRoute === 'calculator' && (
-          <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-              <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
-                {lang === 'km' ? 'ប្រព័ន្ធគណនាតម្លៃស្វ័យប្រវត្តិ' : 'INSTANT ESTIMATION ENGINE'}
+            {/* 6. WHY CHOOSE US */}
+            <div className="rounded-2xl bg-[#121722] border border-[#E8BE68]/30 p-6 sm:p-8 space-y-5 shadow-xl">
+              <div className="flex items-center gap-2.5">
+                <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
+                <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                  Why Choose Skyworld Cambodia{' '}
+                  <span className="text-sm sm:text-base font-semibold text-[#E8BE68]">
+                    (ហេតុអ្វីជ្រើសរើសយើង)
+                  </span>
+                </h2>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
-                {t.calcTitle}
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-400 mt-2">
-                គណនាតម្លៃសាងសង់ផ្ទះបឋមភ្លាមៗ ដោយផ្អែកលើទំហំផ្ទៃក្រឡា ចំនួនជាន់ និងកម្រិតសម្ភារៈសំណង់។
-              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                {aboutWhyChooseUs.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-xl bg-[#0D111A] border border-white/10 hover:border-[#E8BE68]/50 flex flex-col justify-between transition"
+                  >
+                    <div>
+                      <ShieldCheck className="w-5 h-5 text-[#E8BE68] mb-2.5" />
+                      <h3 className="text-sm font-extrabold text-white">{item.title}</h3>
+                      <div className="text-xs font-bold text-[#E8BE68] mt-0.5">{item.kmTitle}</div>
+                      <p className="text-xs text-gray-400 mt-2 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-              <div className="lg:col-span-7 rounded-2xl bg-[#121722] border border-white/10 p-5 sm:p-8 space-y-6">
-                <div>
-                  <div className="flex justify-between text-xs sm:text-sm font-semibold mb-2">
-                    <span className="text-gray-300 flex items-center gap-2">
-                      <Sliders className="w-4 h-4 text-[#E5B95C]" />
-                      {lang === 'km'
-                        ? 'ទំហំផ្ទៃសាងសង់សរុប (m²)'
-                        : 'Total Construction Area (ទំហំផ្ទៃសាងសង់)'}
+            {/* 7. CLIENT TESTIMONIALS */}
+            <div className="space-y-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-1.5 h-7 rounded-full bg-[#E8BE68]" />
+                  <h2 className="text-xl sm:text-3xl font-extrabold text-white">
+                    Client Testimonials{' '}
+                    <span className="text-sm sm:text-lg font-semibold text-[#E8BE68]">
+                      (មតិ និងការវាយតម្លៃពីអតិថិជន)
                     </span>
-                    <span className="text-[#E5B95C] font-extrabold text-base sm:text-lg">
-                      {calcArea} m²
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="80"
-                    max="800"
-                    step="10"
-                    value={calcArea}
-                    onChange={(e) => setCalcArea(Number(e.target.value))}
-                    className="w-full accent-[#E5B95C] cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[11px] text-gray-500 mt-1">
-                    <span>80 m² ({lang === 'km' ? 'ផ្ទះតូចល្មម' : 'Compact'})</span>
-                    <span>320 m² ({lang === 'km' ? 'វីឡាទំនើប' : 'Modern Villa'})</span>
-                    <span>800 m² ({lang === 'km' ? 'ភូមិគ្រឹះធំ' : 'Grand Mansion'})</span>
-                  </div>
+                  </h2>
                 </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-gray-300 mb-2.5">
-                    {lang === 'km' ? 'ចំនួនជាន់ (Floors)' : 'Number of Floors (ចំនួនជាន់)'}
-                  </label>
-                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                    {[1, 2, 3].map((fl) => (
-                      <button
-                        key={fl}
-                        type="button"
-                        onClick={() => setCalcFloors(fl)}
-                        className={`py-2.5 sm:py-3 px-2 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer ${
-                          calcFloors === fl
-                            ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black border-[#E5B95C] shadow'
-                            : 'bg-[#0D111A] text-gray-300 border-white/10 hover:border-[#E5B95C]/50'
-                        }`}
-                      >
-                        {fl}{' '}
-                        {lang === 'km'
-                          ? 'ជាន់'
-                          : fl === 1
-                          ? 'Floor (E0)'
-                          : `Floors (E0–E${fl - 1})`}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-gray-300 mb-2.5">
-                    {lang === 'km'
-                      ? 'កម្រិតគុណភាពសំណង់ និងសម្ភារៈ'
-                      : 'Architectural Finish Grade (កម្រិតគុណភាពសំណង់)'}
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {Object.entries(tierRates).map(([key, info]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setCalcTier(key)}
-                        className={`p-3.5 rounded-xl border text-left transition cursor-pointer ${
-                          calcTier === key
-                            ? 'bg-[#E5B95C]/15 border-[#E5B95C] text-white'
-                            : 'bg-[#0D111A] border-white/10 text-gray-400 hover:border-white/25'
-                        }`}
-                      >
-                        <div className="text-xs font-bold text-[#E5B95C] uppercase">{key}</div>
-                        <div className="text-sm font-extrabold text-white mt-0.5">
-                          ${info.rate} / m²
-                        </div>
-                        <div className="text-[11px] text-gray-400 mt-0.5">{info.kh}</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 pt-2">
-                  <div>
-                    <div className="text-sm font-semibold text-white">
-                      {lang === 'km'
-                        ? 'បន្ថែមអាងហែលទឹកឯកជន (Infinity Pool)'
-                        : 'Include Private Infinity Swimming Pool'}
-                    </div>
-                    <div className="text-xs text-gray-400">
-                      {lang === 'km'
-                        ? `បន្ថែមអាងហែលទឹក និងប្រព័ន្ធចម្រោះទឹក (+$${poolPrice.toLocaleString()})`
-                        : `Adds architectural pool deck, filtration & underwater LED (+$${poolPrice.toLocaleString()})`}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setCalcIncludePool(!calcIncludePool)}
-                    className={`w-12 h-6 rounded-full transition p-1 shrink-0 cursor-pointer ${
-                      calcIncludePool ? 'bg-[#E5B95C]' : 'bg-gray-700'
-                    }`}
-                  >
-                    <div
-                      className={`w-4 h-4 rounded-full bg-black transition-transform ${
-                        calcIncludePool ? 'translate-x-6' : 'translate-x-0'
+                <div className="flex items-center gap-1.5">
+                  {clientTestimonials.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveTestimonialIdx(idx)}
+                      className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                        activeTestimonialIdx === idx
+                          ? 'w-7 bg-[#E8BE68]'
+                          : 'w-2.5 bg-white/25 hover:bg-white/50'
                       }`}
                     />
-                  </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl bg-gradient-to-b from-[#171D2B] to-[#10141E] border border-[#E5B95C]/40 p-5 sm:p-8 flex flex-col justify-between shadow-2xl">
-                <div>
-                  <div className="text-xs font-bold tracking-widest text-[#E5B95C] uppercase">
-                    {lang === 'km' ? 'ថវិកាសាងសង់សរុបប៉ាន់ស្មាន' : 'ESTIMATED TURNKEY BUDGET'}
-                  </div>
-                  <div className="text-3xl sm:text-5xl font-extrabold text-white mt-2">
-                    ${estimatedTotal.toLocaleString()}
-                  </div>
-                  <p className="text-xs text-gray-400 mt-1">
-                    {lang === 'km'
-                      ? 'រួមបញ្ចូលការសាងសង់គ្រឿងបង្គុំ ប្រព័ន្ធទឹកភ្លើង និងគំរូប្លង់ 3D។'
-                      : 'Includes structural engineering, MEP, architectural finish & 3D BIM modeling.'}
-                  </p>
-
-                  <div className="mt-6 space-y-3 text-xs border-t border-white/10 pt-4">
-                    <div className="flex justify-between gap-2">
-                      <span className="text-gray-400">
-                        {lang === 'km' ? 'តម្លៃសាងសង់មូលដ្ឋាន' : 'Base Build'} ({calcArea} m² × $
-                        {tierRates[calcTier].rate})
-                      </span>
-                      <span className="font-semibold text-white shrink-0">
-                        ${baseConstructionCost.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <span className="text-gray-400">
-                        {lang === 'km'
-                          ? 'ប្លង់ស្ថាបត្យកម្ម 3D និងគ្រឿងបង្គុំ'
-                          : '3D Architectural & Structural Blueprint'}
-                      </span>
-                      <span className="font-semibold text-white shrink-0">
-                        ${design3DFee.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <span className="text-gray-400">
-                        {lang === 'km' ? 'អាងហែលទឹក និងសួនច្បារ' : 'Swimming Pool & Courtyard'}
-                      </span>
-                      <span className="font-semibold text-white shrink-0">
-                        ${currentPoolCost.toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-8 space-y-3">
-                  <button
-                    type="button"
-                    onClick={handleSaveEstimateToQuote}
-                    className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition cursor-pointer"
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {clientTestimonials.map((item, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() => setActiveTestimonialIdx(idx)}
+                    className={`rounded-2xl p-5 border transition cursor-pointer flex flex-col justify-between shadow-lg ${
+                      activeTestimonialIdx === idx
+                        ? 'bg-[#161C2B] border-[#E8BE68]'
+                        : 'bg-[#121722] border-white/10 hover:border-[#E8BE68]/45'
+                    }`}
                   >
-                    <span>
-                      {calcSavedToast
-                        ? lang === 'km'
-                          ? 'កំពុងរៀបចំសម្រង់តម្លៃ...'
-                          : 'Preparing Official Quote...'
-                        : lang === 'km'
-                        ? 'រក្សាទុកតម្លៃ & សុំសម្រង់តម្លៃផ្លូវការ'
-                        : 'Lock In Estimate & Request Quote'}
-                    </span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
-                  </button>
+                    <div>
+                      <div className="text-sm text-[#E8BE68] tracking-wider">{item.rating}</div>
+                      <p className="text-xs sm:text-sm text-gray-200 mt-3 leading-relaxed italic">
+                        “{item.quote}”
+                      </p>
+                    </div>
+                    <div className="mt-4 pt-3 border-t border-white/10">
+                      <div className="text-sm font-extrabold text-white">{item.client}</div>
+                      <div className="text-[11px] text-[#E8BE68] mt-0.5">{item.project}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* CALL TO ACTION BANNER: LET'S BUILD YOUR DREAM */}
+            <div className="rounded-3xl bg-gradient-to-r from-[#141925] via-[#1C1A14] to-[#292010] border border-[#E8BE68]/50 p-6 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-2xl">
+              <div className="space-y-1.5 max-w-2xl">
+                <div className="text-xs font-bold tracking-[0.2em] text-[#E8BE68] uppercase">
+                  SKYWORLD CAMBODIA • START YOUR PROJECT
                 </div>
+                <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
+                  Let&apos;s Build Your Dream.
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-300">
+                  Contact Skyworld Cambodia for your next project — ពិគ្រោះយោបល់ជាមួយក្រុមស្ថាបត្យករ និងវិស្វកររបស់យើងថ្ងៃនេះ ដើម្បីចាប់ផ្តើមកសាងគេហដ្ឋានក្នុងក្តីស្រមៃរបស់អ្នក។
+                </p>
               </div>
-            </div>
-          </section>
-        )}
 
-        {activeRoute === 'blog' && (
-          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-            <div className="mb-6 sm:mb-8">
-              <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
-                {lang === 'km'
-                  ? 'ចំណេះដឹងផ្នែកស្ថាបត្យកម្ម និងសំណង់'
-                  : 'ARCHITECTURE & CONSTRUCTION INSIGHTS'}
-              </div>
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
-                {lang === 'km'
-                  ? 'អត្ថបទ និងមគ្គុទ្ទេសក៍សាងសង់ ស្កាយវើល កម្ពុជា'
-                  : 'Skyworld Cambodia Journal & Guides'}
-              </h1>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {blogPosts.map((post) => (
-                <article
-                  key={post.id}
-                  className="rounded-2xl overflow-hidden bg-[#121722] border border-white/10 hover:border-[#E5B95C]/50 transition flex flex-col justify-between shadow-xl"
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setQuoteModalOpen(true)}
+                  className="px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#0B0D11] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
                 >
-                  <div>
-                    <div className="relative h-48 sm:h-52 overflow-hidden">
-                      <img
-                        src={post.image}
-                        alt={post.title}
-                        className="w-full h-full object-cover hover:scale-105 transition duration-500"
-                      />
-                      <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/75 text-[11px] font-semibold text-[#E5B95C] border border-[#E5B95C]/30">
-                        {post.category}
-                      </span>
-                    </div>
-                    <div className="p-5">
-                      <div className="text-[11px] text-gray-400">{post.date}</div>
-                      <h2 className="text-lg font-bold text-white mt-1 leading-snug">
-                        {lang === 'km' ? post.khTitle : post.title}
-                      </h2>
-                      <div className="text-xs text-[#E5B95C] mt-1">
-                        {lang === 'km' ? post.title : post.khTitle}
-                      </div>
-                      <p className="text-xs text-gray-400 mt-3 leading-relaxed">{post.excerpt}</p>
-                    </div>
-                  </div>
-
-                  <div className="px-5 pb-5">
-                    <button
-                      type="button"
-                      onClick={() => setQuoteModalOpen(true)}
-                      className="text-xs font-bold text-[#E5B95C] hover:underline flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span>
-                        {lang === 'km'
-                          ? 'ពិគ្រោះយោបល់ជាមួយស្ថាបត្យករ'
-                          : 'Consult an Architect on This Topic'}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </article>
-              ))}
+                  <span>{t.getQuote}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('calculator')}
+                  className="px-5 py-3 rounded-full bg-black/50 hover:bg-black/75 border border-[#E8BE68]/45 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+                >
+                  {t.calculator}
+                </button>
+              </div>
             </div>
           </section>
         )}
 
-        {(activeRoute === 'services' || activeRoute === 'about' || activeRoute === 'contact') && (
+        {(activeRoute === 'services' || activeRoute === 'contact') && (
           <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
               <div className="lg:col-span-8 space-y-6">
@@ -2963,10 +3539,6 @@ export default function App() {
                       (lang === 'km'
                         ? 'សេវាកម្មសាងសង់ប្រកបដោយវិជ្ជាជីវៈ និងស្តង់ដារខ្ពស់'
                         : 'Professional End-to-End Construction Services')}
-                    {activeRoute === 'about' &&
-                      (lang === 'km'
-                        ? 'អំពីក្រុមហ៊ុនសាងសង់ ស្កាយវើល កម្ពុជា'
-                        : 'Building Cambodia’s Skyline & Luxury Homes')}
                     {activeRoute === 'contact' &&
                       (lang === 'km'
                         ? 'ទំនាក់ទំនងការិយាល័យកណ្តាលនៅរាជធានីភ្នំពេញ'
@@ -3181,6 +3753,313 @@ export default function App() {
                   </div>
                 </div>
               </div>
+            </div>
+          </section>
+        )}
+
+        {activeRoute === 'calculator' && (
+          <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+            <div className="text-center mb-6 sm:mb-8">
+              <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
+                {lang === 'km'
+                  ? 'ម៉ាស៊ីនគណនាថវិកា • ស្តង់ដារសំណង់កម្ពុជា'
+                  : 'INTERACTIVE BUDGET ESTIMATOR • CAMBODIA STANDARDS'}
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
+                {t.calcTitle}
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-400 mt-1">{t.calcSub}</p>
+            </div>
+
+            <div className="rounded-2xl bg-[#121722] border border-[#E5B95C]/35 p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 shadow-2xl">
+              <div className="lg:col-span-7 space-y-6">
+                <div>
+                  <div className="flex justify-between text-xs font-semibold mb-2">
+                    <span className="text-gray-300">
+                      {lang === 'km'
+                        ? 'ផ្ទៃក្រឡាសាងសង់សរុប (Total Floor Area)'
+                        : 'Total Floor Area'}
+                    </span>
+                    <span className="text-[#E5B95C] font-bold">{calcArea} m²</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="80"
+                    max="700"
+                    step="10"
+                    value={calcArea}
+                    onChange={(e) => setCalcArea(Number(e.target.value))}
+                    className="w-full accent-[#E5B95C] cursor-pointer"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-300 mb-2">
+                    {lang === 'km' ? 'ចំនួនជាន់ (Number of Floors)' : 'Number of Floors'}
+                  </label>
+                  <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                    {[1, 2, 3].map((fl) => (
+                      <button
+                        key={fl}
+                        type="button"
+                        onClick={() => setCalcFloors(fl)}
+                        className={`py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                          calcFloors === fl
+                            ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black border-[#E5B95C]'
+                            : 'bg-[#0A0E17] text-gray-300 border-white/10 hover:border-[#E5B95C]/40'
+                        }`}
+                      >
+                        {fl} {fl > 1 ? 'Stories' : 'Story'} ({fl === 1 ? 'E0' : fl === 2 ? 'E0-E1' : 'E0-E2'})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-300 mb-2">
+                    {lang === 'km' ? 'កម្រិតគុណភាពសម្ភារៈ និងការតុបតែង' : 'Material & Finish Tier'}
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                    {Object.entries(tierRates).map(([key, info]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setCalcTier(key)}
+                        className={`p-3 rounded-xl text-left border transition cursor-pointer ${
+                          calcTier === key
+                            ? 'bg-[#E5B95C]/15 border-[#E5B95C] text-white'
+                            : 'bg-[#0A0E17] border-white/10 text-gray-400 hover:text-white'
+                        }`}
+                      >
+                        <div className="text-xs font-bold capitalize text-[#E5B95C]">{key}</div>
+                        <div className="text-[11px] text-gray-200 mt-0.5">{info.kh}</div>
+                        <div className="text-xs font-semibold mt-1">${info.rate} / m²</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#0A0E17] border border-white/10 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={calcIncludePool}
+                    onChange={(e) => setCalcIncludePool(e.target.checked)}
+                    className="w-4 h-4 accent-[#E5B95C]"
+                  />
+                  <span className="text-xs text-gray-200">
+                    {lang === 'km'
+                      ? `បន្ថែមអាងហែលទឹកឯកជន (+$${poolPrice.toLocaleString()} USD)`
+                      : `Include Private Infinity Lap Pool (+$${poolPrice.toLocaleString()} USD)`}
+                  </span>
+                </label>
+              </div>
+
+              <div className="lg:col-span-5 rounded-2xl bg-[#0B0F17] border border-[#E5B95C]/30 p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <div className="text-xs font-bold text-[#E5B95C] uppercase tracking-wider">
+                    {lang === 'km' ? 'ថវិកាសាងសង់ប៉ាន់ស្មានសរុប' : 'ESTIMATED TURNKEY BUDGET'}
+                  </div>
+                  <div className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
+                    ${estimatedTotal.toLocaleString()}
+                  </div>
+                  <div className="text-xs text-gray-400 mt-1">
+                    {calcArea} m² • {calcFloors} {t.floorsLabel} • {calcTier.toUpperCase()} Tier
+                  </div>
+
+                  <div className="mt-5 pt-4 border-t border-white/10 space-y-2 text-xs">
+                    <div className="flex justify-between text-gray-300">
+                      <span>Base Structure &amp; Finishing</span>
+                      <span>${baseConstructionCost.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between text-gray-300">
+                      <span>3D BIM &amp; Structural Drawings</span>
+                      <span>${design3DFee.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between text-gray-300">
+                      <span>Private Pool</span>
+                      <span>${currentPoolCost.toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 space-y-2.5">
+                  {calcSavedToast && (
+                    <div className="text-xs text-emerald-400 font-semibold text-center">
+                      {lang === 'km'
+                        ? 'បានផ្ទេរតម្លៃប៉ាន់ស្មានទៅកាន់ទម្រង់សុំសម្រង់តម្លៃ!'
+                        : 'Estimate synced to quote request form!'}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSaveEstimateToQuote}
+                    className="w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 shadow cursor-pointer"
+                  >
+                    <span>
+                      {lang === 'km'
+                        ? 'រក្សាទុកតម្លៃ និងសុំសម្រង់តម្លៃ'
+                        : 'Save Estimate & Request Quote'}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activeRoute === 'walkthrough' && (
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+              <div>
+                <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
+                  {lang === 'km'
+                    ? 'បច្ចេកវិទ្យា THREE.JS REAL-TIME 3D • ទស្សនាផ្ទះ 360°'
+                    : 'THREE.JS REAL-TIME 3D ENGINE • INTERACTIVE ARCHITECTURAL VIEWER'}
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
+                  {lang === 'km'
+                    ? 'ទស្សនាគំរូវីឡា 3D ដោយផ្ទាល់ (Interactive 3D Tour)'
+                    : 'Interactive 3D Villa Walkthrough'}
+                </h1>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {projects.map((proj) => (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    onClick={() => openProjectModal(proj, '3d')}
+                    className={`px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
+                      selectedProject?.id === proj.id
+                        ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold'
+                        : 'bg-[#121722] text-gray-300 border border-white/10 hover:border-[#E5B95C]/50'
+                    }`}
+                  >
+                    {lang === 'km' ? proj.khTitle : proj.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-8 h-[380px] sm:h-[520px] rounded-2xl overflow-hidden border border-[#E5B95C]/35 shadow-2xl">
+                <ThreeHouseViewer compact={false} lang={lang} />
+              </div>
+
+              <div className="lg:col-span-4 rounded-2xl bg-[#121722] border border-white/10 p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <span className="text-xs font-bold text-[#E5B95C] uppercase">
+                    {lang === 'km'
+                      ? 'ការណែនាំអំពីការមើលគំរូ 3D'
+                      : '3D WALKTHROUGH CONTROLS'}
+                  </span>
+                  <h2 className="text-xl font-extrabold text-white mt-1">
+                    {selectedProject
+                      ? lang === 'km'
+                        ? selectedProject.khTitle
+                        : selectedProject.title
+                      : lang === 'km'
+                      ? 'វីឡាទំនើបប្រណីត ស្កាយវើល'
+                      : 'Skyworld Signature Villa'}
+                  </h2>
+                  <p className="text-xs text-gray-400 mt-2 leading-relaxed">
+                    {lang === 'km'
+                      ? 'អូស Mouse ឬម្រាមដៃលើគំរូ 3D ដើម្បីបង្វិលមើល ៣៦០ ដឺក្រេ ប្តូរមុំកាមេរ៉ា (Exterior, Aerial, Poolside) ប្តូរពេលថ្ងៃ/ពេលរាត្រី ឬមើលប្លង់គ្រោង Wireframe។'
+                      : 'Drag on the 3D canvas to orbit 360°, switch camera presets (Exterior, Aerial, Poolside), toggle Daylight/Twilight lighting, or inspect Wireframe structure.'}
+                  </p>
+
+                  <div className="mt-5 space-y-2.5 text-xs text-gray-300">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#E5B95C] shrink-0" />
+                      <span>
+                        {lang === 'km'
+                          ? 'រចនាបថស្ថាបត្យកម្មទំនើប សមស្របនឹងអាកាសធាតុកម្ពុជា'
+                          : 'Tropical modern architecture engineered for Cambodia'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#E5B95C] shrink-0" />
+                      <span>
+                        {lang === 'km'
+                          ? 'បង្ហាញពន្លឺ សួនច្បារ និងអាងហែលទឹកយ៉ាងច្បាស់'
+                          : 'Real-time lighting, landscaping & pool preview'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#E5B95C] shrink-0" />
+                      <span>
+                        {lang === 'km'
+                          ? 'អាចកែសម្រួលទំហំ និងប្លង់តាមតម្រូវការគ្រួសារអ្នក'
+                          : 'Customizable floor plan & material finishes'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setQuoteModalOpen(true)}
+                  className="mt-6 w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 shadow cursor-pointer"
+                >
+                  <span>{t.getQuote}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activeRoute === 'blog' && (
+          <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <div className="mb-6 sm:mb-8">
+              <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
+                {lang === 'km'
+                  ? 'ចំណេះដឹងសំណង់ និងស្ថាបត្យកម្ម'
+                  : 'CONSTRUCTION INSIGHTS & ARCHITECTURE GUIDES'}
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
+                {lang === 'km'
+                  ? 'អត្ថបទ និងគន្លឹះសំខាន់ៗសម្រាប់ការសាងសង់ផ្ទះ'
+                  : 'Skyworld Journal & Building Guides'}
+              </h1>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {blogPosts.map((post) => (
+                <article
+                  key={post.id}
+                  className="rounded-2xl overflow-hidden bg-[#121722] border border-white/10 hover:border-[#E5B95C]/50 transition flex flex-col justify-between shadow-xl"
+                >
+                  <div>
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      className="w-full h-48 object-cover"
+                    />
+                    <div className="p-5">
+                      <div className="flex items-center justify-between text-[11px] text-[#E5B95C] font-semibold">
+                        <span>{post.category}</span>
+                        <span className="text-gray-400">{post.date}</span>
+                      </div>
+                      <h2 className="text-base sm:text-lg font-extrabold text-white mt-2 leading-snug">
+                        {lang === 'km' ? post.khTitle : post.title}
+                      </h2>
+                      <p className="text-xs text-gray-400 mt-2 leading-relaxed">{post.excerpt}</p>
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5">
+                    <button
+                      type="button"
+                      onClick={() => setQuoteModalOpen(true)}
+                      className="text-xs font-bold text-[#E8BE68] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>{lang === 'km' ? 'ពិគ្រោះជាមួយវិស្វករ' : 'Ask Our Engineers'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </article>
+              ))}
             </div>
           </section>
         )}
@@ -3670,19 +4549,19 @@ export default function App() {
                     </div>
                   )}
 
-                  {modalTab === 'materials' && activeMaterial && (
+                  {modalTab === 'materials' && (
                     <div className="p-4 space-y-3.5">
                       <div className="flex items-center justify-between">
                         <div className="text-xs font-bold text-[#E5B95C] uppercase">
                           ចុចលើប្រភេទសម្ភារៈខាងក្រោមដើម្បីមើលរូបភាពគ្រឿងសំណង់ទាំងអស់
                         </div>
                         <span className="text-[11px] text-gray-400">
-                          {selectedMaterialIdx + 1} / {materialsList.length}
+                          {selectedMaterialIdx + 1} / {DEFAULT_MATERIALS.length}
                         </span>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {materialsList.map((mat, idx) => {
+                        {DEFAULT_MATERIALS.map((mat, idx) => {
                           const isSelected = selectedMaterialIdx === idx;
                           return (
                             <button
@@ -3708,7 +4587,7 @@ export default function App() {
                                   {mat.khItem}
                                 </div>
                                 <div className="text-[10px] text-gray-400 mt-0.5">
-                                  មើលរូបគ្រឿងសំណង់ ({mat.subItems?.length || 1} មុខ) →
+                                  មើលរូបគ្រឿងសំណង់ ({mat.subItems.length} មុខ) →
                                 </div>
                               </div>
                             </button>
@@ -3716,48 +4595,51 @@ export default function App() {
                         })}
                       </div>
 
-                      <div className="rounded-2xl bg-[#101622] border border-[#E5B95C]/45 p-3.5 sm:p-4 space-y-3 shadow-xl">
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-                          <div>
-                            <h4 className="text-sm font-extrabold text-white">
-                              {activeMaterial.khCategory} ({activeMaterial.category})
-                            </h4>
-                            <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-0.5">
-                              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                              <span>{activeMaterial.warranty}</span>
+                      {DEFAULT_MATERIALS[selectedMaterialIdx] && (
+                        <div className="rounded-2xl bg-[#101622] border border-[#E5B95C]/45 p-3.5 sm:p-4 space-y-3 shadow-xl">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                            <div>
+                              <h4 className="text-sm font-extrabold text-white">
+                                {DEFAULT_MATERIALS[selectedMaterialIdx].khCategory} (
+                                {DEFAULT_MATERIALS[selectedMaterialIdx].category})
+                              </h4>
+                              <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-0.5">
+                                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                                <span>{DEFAULT_MATERIALS[selectedMaterialIdx].warranty}</span>
+                              </div>
                             </div>
+                            <span className="px-2.5 py-1 rounded-full bg-[#E5B95C]/15 border border-[#E5B95C]/40 text-[10px] font-bold text-[#E5B95C]">
+                              {DEFAULT_MATERIALS[selectedMaterialIdx].khOrigin}
+                            </span>
                           </div>
-                          <span className="px-2.5 py-1 rounded-full bg-[#E5B95C]/15 border border-[#E5B95C]/40 text-[10px] font-bold text-[#E5B95C]">
-                            {activeMaterial.khOrigin}
-                          </span>
-                        </div>
 
-                        <div className="grid grid-cols-2 gap-2.5">
-                          {(activeMaterial.subItems || []).map((sub, sIdx) => (
-                            <div
-                              key={sIdx}
-                              className="group rounded-xl overflow-hidden bg-[#0B0F17] border border-white/10 hover:border-[#E5B95C]/60 transition flex flex-col"
-                            >
-                              <div className="relative h-24 sm:h-28 overflow-hidden">
-                                <img
-                                  src={sub.img}
-                                  alt={sub.name}
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-transparent to-transparent" />
-                              </div>
-                              <div className="p-2.5 flex-1">
-                                <div className="text-[11px] font-bold text-white leading-snug">
-                                  {sub.name}
+                          <div className="grid grid-cols-2 gap-2.5">
+                            {DEFAULT_MATERIALS[selectedMaterialIdx].subItems.map((sub, sIdx) => (
+                              <div
+                                key={sIdx}
+                                className="group rounded-xl overflow-hidden bg-[#0B0F17] border border-white/10 hover:border-[#E5B95C]/60 transition flex flex-col"
+                              >
+                                <div className="relative h-24 sm:h-28 overflow-hidden">
+                                  <img
+                                    src={sub.img}
+                                    alt={sub.name}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-transparent to-transparent" />
                                 </div>
-                                <div className="text-[10px] text-gray-400 mt-1 leading-snug">
-                                  {sub.spec}
+                                <div className="p-2.5 flex-1">
+                                  <div className="text-[11px] font-bold text-white leading-snug">
+                                    {sub.name}
+                                  </div>
+                                  <div className="text-[10px] text-gray-400 mt-1 leading-snug">
+                                    {sub.spec}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   )}
 
@@ -3896,7 +4778,7 @@ export default function App() {
                 <p className="text-xs text-gray-400">
                   {lang === 'km'
                     ? 'ក្រុមវិស្វកររបស់យើងនៅរាជធានីភ្នំពេញ នឹងទាក់ទងទៅអ្នកវិញក្នុងពេលឆាប់ៗនេះ។'
-                    : 'Your inquiry has been stored in our database. Our Phnom Penh engineering team will contact you shortly.'}
+                    : 'Your inquiry has been stored in our MySQL database. Our Phnom Penh engineering team will contact you shortly.'}
                 </p>
               </div>
             ) : (
