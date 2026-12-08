@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import {
   Lock,
@@ -603,3 +605,4 @@ export default function AdminPanel() {
     </div>
   );
 }
+
