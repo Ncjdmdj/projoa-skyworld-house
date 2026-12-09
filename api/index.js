@@ -4,10 +4,13 @@ import pg from 'pg';
 
 const { Pool } = pg;
 
-const connStr =
+const rawUrl =
   process.env.POSTGRES_URL ||
   process.env.POSTGRES_PRISMA_URL ||
-  process.env.DATABASE_URL;
+  process.env.DATABASE_URL ||
+  '';
+
+const connStr = rawUrl.replace(/([?&])sslmode=[^&]+(&|$)/, '$1').replace(/[?&]$/, '');
 
 const pool = new Pool({
   connectionString: connStr,
