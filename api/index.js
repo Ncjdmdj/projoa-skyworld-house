@@ -3,8 +3,14 @@ import crypto from 'node:crypto';
 import pg from 'pg';
 
 const { Pool } = pg;
+
+const connStr =
+  process.env.POSTGRES_URL ||
+  process.env.POSTGRES_PRISMA_URL ||
+  process.env.DATABASE_URL;
+
 const pool = new Pool({
-  connectionString: process.env.POSTGRES_URL,
+  connectionString: connStr,
   ssl: { rejectUnauthorized: false }
 });
 
@@ -16,9 +22,11 @@ const KEYS = ['projects', 'rates', 'hero', 'materials', 'services', 'blog', 'abo
   (k) => 'skyworld_admin_' + k
 );
 
-// បង្កើត Table ក្នុង Postgres ដោយស្វ័យប្រវត្តិបើមិនទាន់មាន
 let initPromise = null;
 function initDb() {
+  if (!connStr) {
+    throw new Error('Missing POSTGRES_URL environment variable');
+  }
   if (!initPromise) {
     initPromise = (async () => {
       await pool.query(`
@@ -47,7 +55,10 @@ function initDb() {
           JSON.stringify({ salt, hash })
         ]);
       }
-    })();
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
   }
   return initPromise;
 }
@@ -97,21 +108,26 @@ app.post('/api/login', small, async (req, res) => {
     const token = signToken(Date.now() + 8 * 3600000);
     res.json({ token });
   } catch (e) {
+    console.error('LOGIN ERROR:', e);
     res.status(500).json({ error: e.message });
   }
 });
 
 app.put('/api/password', admin, small, async (req, res) => {
-  await initDb();
-  const p = String(req.body?.password || '');
-  if (p.length < 8) return res.status(400).json({ error: 'Min 8 characters' });
-  const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(p, salt, 32).toString('hex');
-  await pool.query(
-    "INSERT INTO skyworld_kv (k, v) VALUES ('auth', $1) ON CONFLICT (k) DO UPDATE SET v = $1",
-    [JSON.stringify({ salt, hash })]
-  );
-  res.json({ ok: true });
+  try {
+    await initDb();
+    const p = String(req.body?.password || '');
+    if (p.length < 8) return res.status(400).json({ error: 'Min 8 characters' });
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.scryptSync(p, salt, 32).toString('hex');
+    await pool.query(
+      "INSERT INTO skyworld_kv (k, v) VALUES ('auth', $1) ON CONFLICT (k) DO UPDATE SET v = $1",
+      [JSON.stringify({ salt, hash })]
+    );
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 app.get('/api/data', async (req, res) => {
@@ -122,66 +138,87 @@ app.get('/api/data', async (req, res) => {
     for (const r of rows) out[r.k] = r.v;
     res.json(out);
   } catch (e) {
+    console.error('DATA ERROR:', e);
     res.status(500).json({ error: e.message });
   }
 });
 
 app.put('/api/data/:key', admin, big, async (req, res) => {
-  await initDb();
-  if (!KEYS.includes(req.params.key)) return res.sendStatus(404);
-  await pool.query(
-    'INSERT INTO skyworld_kv (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2',
-    [req.params.key, JSON.stringify(req.body.value)]
-  );
-  res.json({ ok: true });
+  try {
+    await initDb();
+    if (!KEYS.includes(req.params.key)) return res.sendStatus(404);
+    await pool.query(
+      'INSERT INTO skyworld_kv (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2',
+      [req.params.key, JSON.stringify(req.body.value)]
+    );
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 app.delete('/api/data', admin, async (req, res) => {
-  await initDb();
-  await pool.query("DELETE FROM skyworld_kv WHERE k != 'auth'");
-  res.json({ ok: true });
+  try {
+    await initDb();
+    await pool.query("DELETE FROM skyworld_kv WHERE k != 'auth'");
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 app.post('/api/quotes', small, async (req, res) => {
-  await initDb();
-  const t = (v) => String(v ?? '').slice(0, 120);
-  const b = req.body || {};
-  if (!t(b.client_name) || !t(b.phone)) return res.status(400).json({ error: 'Name and phone required' });
-  const row = {
-    id: Date.now(),
-    client_name: t(b.client_name),
-    phone: t(b.phone),
-    project_type: t(b.project_type),
-    budget_usd: Number(b.budget_usd) || 0,
-    location: t(b.location),
-    status: 'Pending',
-    date: new Date().toISOString().slice(0, 10)
-  };
-  await pool.query(
-    'INSERT INTO skyworld_quotes (id, client_name, phone, project_type, budget_usd, location, status, date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
-    [row.id, row.client_name, row.phone, row.project_type, row.budget_usd, row.location, row.status, row.date]
-  );
-  res.status(201).json(row);
-  notifyTelegram(row);
+  try {
+    await initDb();
+    const t = (v) => String(v ?? '').slice(0, 120);
+    const b = req.body || {};
+    if (!t(b.client_name) || !t(b.phone)) return res.status(400).json({ error: 'Name and phone required' });
+    const row = {
+      id: Date.now(),
+      client_name: t(b.client_name),
+      phone: t(b.phone),
+      project_type: t(b.project_type),
+      budget_usd: Number(b.budget_usd) || 0,
+      location: t(b.location),
+      status: 'Pending',
+      date: new Date().toISOString().slice(0, 10)
+    };
+    await pool.query(
+      'INSERT INTO skyworld_quotes (id, client_name, phone, project_type, budget_usd, location, status, date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+      [row.id, row.client_name, row.phone, row.project_type, row.budget_usd, row.location, row.status, row.date]
+    );
+    res.status(201).json(row);
+    notifyTelegram(row);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 app.get('/api/quotes', admin, async (req, res) => {
-  await initDb();
-  const { rows } = await pool.query('SELECT * FROM skyworld_quotes ORDER BY id DESC');
-  res.json(rows);
+  try {
+    await initDb();
+    const { rows } = await pool.query('SELECT * FROM skyworld_quotes ORDER BY id DESC');
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 app.put('/api/quotes', admin, big, async (req, res) => {
-  await initDb();
-  const list = Array.isArray(req.body.value) ? req.body.value : [];
-  await pool.query('DELETE FROM skyworld_quotes');
-  for (const r of list) {
-    await pool.query(
-      'INSERT INTO skyworld_quotes (id, client_name, phone, project_type, budget_usd, location, status, date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
-      [r.id, r.client_name, r.phone, r.project_type, r.budget_usd, r.location, r.status, r.date || '']
-    );
+  try {
+    await initDb();
+    const list = Array.isArray(req.body.value) ? req.body.value : [];
+    await pool.query('DELETE FROM skyworld_quotes');
+    for (const r of list) {
+      await pool.query(
+        'INSERT INTO skyworld_quotes (id, client_name, phone, project_type, budget_usd, location, status, date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+        [r.id, r.client_name, r.phone, r.project_type, r.budget_usd, r.location, r.status, r.date || '']
+      );
+    }
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
-  res.json({ ok: true });
 });
 
 export default app;
