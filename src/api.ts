@@ -30,5 +30,5 @@ export async function hydrate(isAdmin: boolean) {
 
 export function push(key: string, value: unknown) {
   const path = key === QUOTES ? '/quotes' : '/data/' + key;
-  api(path, 'PUT', { value }).catch((e) => alert('Server save failed: ' + e.message));
+  api(path, 'PUT', { value }).catch((e) => console.warn('Server save failed:', e.message));
 }

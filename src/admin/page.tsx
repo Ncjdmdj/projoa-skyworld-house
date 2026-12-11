@@ -20,202 +20,103 @@ import {
   ExternalLink,
   Compass,
   BookOpen,
-  Info
+  Info,
+  Users,
+  Briefcase,
+  Wallet,
+  FolderOpen,
+  Bell,
+  Menu,
+  Calendar,
+  MapPin,
+  TrendingUp,
+  TrendingDown,
+  Search,
+  Globe,
+  HardDrive,
+  X,
+  UserCheck
 } from 'lucide-react';
 import { api, login, push } from '../api';
 import { PROJECT_DETAILS, type Gal, type Ext, type Room } from '../projectDetails';
-import { DEFAULT_MATERIALS, normalizeMaterialsMap, getMaterialsFor, type Material, type MaterialsMap } from '../materials';
+import {
+  DEFAULT_MATERIALS,
+  normalizeMaterialsMap,
+  getMaterialsFor,
+  type Material,
+  type MaterialsMap
+} from '../materials';
+import {
+  STORAGE_KEYS,
+  DEFAULT_PROJECTS,
+  DEFAULT_QUOTES,
+  DEFAULT_RATES,
+  DEFAULT_HERO_SLIDES,
+  DEFAULT_SERVICES,
+  DEFAULT_BLOG_POSTS,
+  DEFAULT_ABOUT_DATA,
+  DEFAULT_SITE_INFO,
+  DEFAULT_CUSTOMERS,
+  DEFAULT_EMPLOYEES,
+  DEFAULT_FINANCE,
+  DEFAULT_DOCUMENTS,
+  DEFAULT_NOTIFICATIONS,
+  type ProjectItem,
+  type QuoteItem,
+  type CustomerRecord,
+  type EmployeeRecord,
+  type FinanceRecord,
+  type DocumentRecord,
+  type NotificationItem
+} from './types';
+import {
+  Sparkline,
+  MonthlyCostBarChart,
+  BudgetDonutChart,
+  ProjectProgressLineChart
+} from './DashboardCharts';
+import {
+  CustomersView,
+  EmployeesView,
+  FinanceView,
+  DocumentsView,
+  NotificationsView
+} from './ManagementViews';
 
-export const STORAGE_KEYS = {
-  projects: 'skyworld_admin_projects',
-  quotes: 'skyworld_admin_quotes',
-  rates: 'skyworld_admin_rates',
-  hero: 'skyworld_admin_hero',
-  materials: 'skyworld_admin_materials',
-  services: 'skyworld_admin_services',
-  blog: 'skyworld_admin_blog',
-  about: 'skyworld_admin_about',
-  site: 'skyworld_admin_site',
-  password: 'skyworld_admin_password'
-};
-
-export const DEFAULT_PROJECTS = [
-  {
-    id: 1,
-    tag: 'Luxury Villa',
-    title: 'Modern Villa',
-    khTitle: 'វីឡាទំនើបប្រណីត',
-    price: 120000,
-    width: '10m',
-    length: '16m',
-    area: '320 m²',
-    floors: 2,
-    bedrooms: 4,
-    bathrooms: 5,
-    location: 'Chroy Changvar, Phnom Penh',
-    image:
-      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85'
-  },
-  {
-    id: 2,
-    tag: 'Family House',
-    title: 'Family House',
-    khTitle: 'ផ្ទះគ្រួសារទាន់សម័យ',
-    price: 85000,
-    width: '8m',
-    length: '15m',
-    area: '240 m²',
-    floors: 2,
-    bedrooms: 3,
-    bathrooms: 4,
-    location: 'Sen Sok, Phnom Penh',
-    image:
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=85'
-  },
-  {
-    id: 3,
-    tag: 'Modern House',
-    title: 'Modern House',
-    khTitle: 'ផ្ទះម៉ូតទំនើប ស៊ីវិល័យ',
-    price: 65000,
-    width: '7m',
-    length: '13m',
-    area: '185 m²',
-    floors: 2,
-    bedrooms: 3,
-    bathrooms: 3,
-    location: 'Chbar Ampov, Phnom Penh',
-    image:
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85'
-  }
-];
-
-export const DEFAULT_QUOTES = [
-  {
-    id: 101,
-    client_name: 'Sophea Rith',
-    phone: '+855 96 247 7484',
-    project_type: 'Modern Villa',
-    budget_usd: 120000,
-    location: 'Chroy Changvar, Phnom Penh',
-    status: 'Pending'
-  },
-  {
-    id: 102,
-    client_name: 'Dara Pich',
-    phone: '+855 96 442 719',
-    project_type: 'Family House',
-    budget_usd: 85000,
-    location: 'Sen Sok, Phnom Penh',
-    status: 'Contacted'
-  }
-];
-
-export const DEFAULT_RATES = {
-  economy: 280,
-  standard: 375,
-  luxury: 520,
-  pool: 14500
-};
-
-export const DEFAULT_HERO_SLIDES = [
-  {
-    id: 1,
-    eyebrow: 'BUILDING DREAMS TOGETHER',
-    khEyebrow: 'រួមគ្នាសាងសង់ក្តីស្រមៃរបស់អ្នក',
-    titleMain: 'Building Skyworld',
-    khTitleMain: 'សាងសង់ ស្កាយវើល',
-    titleHighlight: 'Cambodia',
-    khTitleHighlight: 'កម្ពុជា',
-    khmerSub: 'សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក',
-    tagline: 'Modern Design • Premium Quality • Trusted Quality',
-    khTagline: 'រចនាបថទំនើប • គុណភាពខ្ពស់ • ទំនុកចិត្ត និងស្តង់ដារ',
-    image:
-      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1920&q=90'
-  }
-];
-
-export const DEFAULT_SERVICES = [
-  { id: 1, en: 'House Construction', km: 'សាងសង់លំនៅដ្ឋាន' },
-  { id: 2, en: 'Renovation & Remodeling', km: 'ជួសជុល និងកែលម្អផ្ទះ' },
-  { id: 3, en: 'Interior Design', km: 'រចនាផ្នែកខាងក្នុង' },
-  { id: 4, en: 'Architectural Design', km: 'រចនាស្ថាបត្យកម្ម' },
-  { id: 5, en: 'Building Material Supply', km: 'ផ្គត់ផ្គង់សម្ភារៈសំណង់' }
-];
-
-
-export const DEFAULT_BLOG_POSTS = [
-  {
-    id: 1,
-    category: 'Construction Guide',
-    date: 'Dec 02, 2026',
-    title: '2026 House Construction Cost Per Square Meter in Phnom Penh',
-    khTitle: 'តម្លៃសាងសង់ផ្ទះក្នុង ១ ម៉ែត្រការ៉េ នៅរាជធានីភ្នំពេញ ឆ្នាំ ២០២៦',
-    excerpt:
-      'A complete breakdown of foundation piling, reinforced concrete framing, MEP, and luxury interior finishing budgets in Cambodia.',
-    image:
-      'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80'
-  },
-  {
-    id: 2,
-    category: '3D BIM Architecture',
-    date: 'Nov 24, 2026',
-    title: 'Why 3D House Walkthroughs Save 18% on Renovation & Material Waste',
-    khTitle: 'ហេតុអ្វីការមើលគំរូផ្ទះ 3D មុនសាងសង់ ជួយសន្សំសំចៃថវិកាបានរហូតដល់ ១៨%',
-    excerpt:
-      'Discover how Skyworld Cambodia uses real-time Three.js and BIM modeling so homeowners experience every room before pouring concrete.',
-    image:
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80'
-  }
-];
-
-export const DEFAULT_ABOUT_DATA = {
-  heroHeadline: 'Building Dreams, Creating Futures.',
-  heroKhHeadline: 'កសាងក្តីស្រមៃ បង្កើតអនាគតដ៏រឹងមាំជាមួយ Skyworld Cambodia',
-  overviewKm:
-    'Skyworld Cambodia គឺជាក្រុមហ៊ុនសាងសង់លំនៅដ្ឋាន វីឡាទំនើប រចនាស្ថាបត្យកម្ម ផ្នែកខាងក្នុង និងប្រព័ន្ធបង្ហាញគំរូ 3D BIM ដែលប្តេជ្ញាចិត្តខ្ពស់លើគុណភាពសំណង់ សុវត្ថិភាពរចនាសម្ព័ន្ធ និងភាពទៀងត្រង់លើថវិការបស់អតិថិជន។',
-  missionKm:
-    'បេសកកម្មក្នុងការសាងសង់ប្រកបដោយគុណភាព សុវត្ថិភាពរចនាសម្ព័ន្ធ ការរចនាស្ថាបត្យកម្មទំនើប និងការផ្តល់ដំណោះស្រាយសំណង់ដែលមានតម្លាភាព និងការគាំទ្រយ៉ាងយកចិត្តទុកដាក់ដល់អតិថិជនគ្រប់ដំណាក់កាល។',
-  visionKm:
-    'ចក្ខុវិស័យក្លាយជាក្រុមហ៊ុនសាងសង់ និងរចនាស្ថាបត្យកម្មឈានមុខគេនៅកម្ពុជា ដែលត្រូវបានអតិថិជនជឿជាក់បំផុតលើគុណភាពសំណង់ នវានុវត្តន៍ 3D/BIM និងនិរន្តរភាពយូរអង្វែង។',
-  statCompleted: '50+',
-  statTeam: '30+',
-  statExperience: '15+',
-  statSatisfaction: '95%',
-  ctaTitle: "Let's Build Your Dream.",
-  ctaSubtitle:
-    'Contact Skyworld Cambodia for your next project — ពិគ្រោះយោបល់ជាមួយក្រុមស្ថាបត្យករ និងវិស្វកររបស់យើងថ្ងៃនេះ។',
-  testimonials: [
-    {
-      client: 'លោក ហេង សុភា (Heng Sophea)',
-      project: 'Modern Villa • ជ្រោយចង្វារ, ភ្នំពេញ',
-      rating: '★★★★★',
-      quote:
-        'ក្រុមការងារ Skyworld Cambodia រៀបចំប្លង់ 3D បានស្អាត និងច្បាស់លាស់តាំងពីដំបូង។ វិស្វករតាមដានជាប្រចាំ ថវិកាច្បាស់លាស់ និងប្រគល់ផ្ទះបានទាន់ពេល។'
-    },
-    {
-      client: 'អ្នកស្រី លឹម ដាលីន (Lim Dalin)',
-      project: 'Family House • សែនសុខ, ភ្នំពេញ',
-      rating: '★★★★★',
-      quote:
-        'ពេញចិត្តខ្លាំងលើការប្រឹក្សាយោបល់ និងការរៀបចំបន្ទប់ឱ្យមានខ្យល់ចេញចូលល្អ និងពន្លឺគ្រប់គ្រាន់។ ឆ្លើយតបរហ័ស និងមានទំនួលខុសត្រូវខ្ពស់។'
-    }
-  ]
-};
-
-export const DEFAULT_SITE_INFO = {
-  companyName: 'SKYWORLD CAMBODIA',
-  phone: '+855 12 345 678',
-  email: 'info@skyworld.com',
-  address: 'Phnom Penh, Cambodia',
-  completedProjects: '500+',
-  happyClients: '1,000+'
+export {
+  STORAGE_KEYS,
+  DEFAULT_PROJECTS,
+  DEFAULT_QUOTES,
+  DEFAULT_RATES,
+  DEFAULT_HERO_SLIDES,
+  DEFAULT_SERVICES,
+  DEFAULT_BLOG_POSTS,
+  DEFAULT_ABOUT_DATA,
+  DEFAULT_SITE_INFO
 };
 
 type ProjectFormState = {
-  tag: string; title: string; khTitle: string; price: string; width: string; length: string; area: string;
-  floors: number; bedrooms: number; bathrooms: number; location: string; image: string;
-  description: string; specs: string[]; interiorGallery: Gal[]; exteriorViews: Ext[]; roomSpecs: Room[];
+  tag: string;
+  title: string;
+  khTitle: string;
+  price: string;
+  width: string;
+  length: string;
+  area: string;
+  floors: number;
+  bedrooms: number;
+  bathrooms: number;
+  location: string;
+  image: string;
+  manager: string;
+  status: 'In Progress' | 'Completed' | 'Planning' | 'On Hold';
+  progress: number;
+  endDate: string;
+  description: string;
+  specs: string[];
+  interiorGallery: Gal[];
+  exteriorViews: Ext[];
+  roomSpecs: Room[];
 };
 
 const EMPTY_PROJECT_FORM: ProjectFormState = {
@@ -230,8 +131,11 @@ const EMPTY_PROJECT_FORM: ProjectFormState = {
   bedrooms: 4,
   bathrooms: 4,
   location: 'Phnom Penh',
-  image:
-    'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85',
+  image: '/service-1.jpg',
+  manager: 'Sokha Chan',
+  status: 'In Progress',
+  progress: 25,
+  endDate: '2027-06-30',
   description: '',
   specs: [],
   interiorGallery: [],
@@ -245,8 +149,7 @@ const EMPTY_BLOG_FORM = {
   title: '',
   khTitle: '',
   excerpt: '',
-  image:
-    'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80'
+  image: '/service-3.jpg'
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -288,7 +191,7 @@ function handleImageFileUpload(
   reader.onload = () => {
     const img = new Image();
     img.onload = () => {
-            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(img.width * scale));
       canvas.height = Math.max(1, Math.round(img.height * scale));
@@ -308,6 +211,21 @@ function handleImageFileUpload(
   reader.readAsDataURL(file);
 }
 
+function computeStorageUsageKb() {
+  try {
+    let bytes = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || '';
+      if (k.startsWith('skyworld_')) {
+        bytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+      }
+    }
+    return Math.max(12, Math.round(bytes / 1024));
+  } catch {
+    return 48;
+  }
+}
+
 export default function AdminPanel() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -319,11 +237,34 @@ export default function AdminPanel() {
   const [loginError, setLoginError] = useState('');
 
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [cmsSubTab, setCmsSubTab] = useState<'hero' | 'services' | 'materials' | 'blog' | 'about' | 'pricing'>('hero');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [timeframe, setTimeframe] = useState<'all' | 'month' | 'quarter' | 'year'>('all');
   const [saveToast, setSaveToast] = useState('');
   const [errorToast, setErrorToast] = useState('');
 
-  const [projects, setProjects] = useState(() => readStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS));
-  const [quotes, setQuotes] = useState(() => readStorage(STORAGE_KEYS.quotes, DEFAULT_QUOTES));
+  const [projects, setProjects] = useState<ProjectItem[]>(() =>
+    readStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS)
+  );
+  const [quotes, setQuotes] = useState<QuoteItem[]>(() =>
+    readStorage(STORAGE_KEYS.quotes, DEFAULT_QUOTES)
+  );
+  const [customers, setCustomers] = useState<CustomerRecord[]>(() =>
+    readStorage(STORAGE_KEYS.customers, DEFAULT_CUSTOMERS)
+  );
+  const [employees, setEmployees] = useState<EmployeeRecord[]>(() =>
+    readStorage(STORAGE_KEYS.employees, DEFAULT_EMPLOYEES)
+  );
+  const [finance, setFinance] = useState<FinanceRecord[]>(() =>
+    readStorage(STORAGE_KEYS.finance, DEFAULT_FINANCE)
+  );
+  const [documents, setDocuments] = useState<DocumentRecord[]>(() =>
+    readStorage(STORAGE_KEYS.documents, DEFAULT_DOCUMENTS)
+  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>(() =>
+    readStorage(STORAGE_KEYS.notifications, DEFAULT_NOTIFICATIONS)
+  );
+
   const [rates, setRates] = useState(() => readStorage(STORAGE_KEYS.rates, DEFAULT_RATES));
   const [heroSlides, setHeroSlides] = useState(() => readStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES));
   const [services, setServices] = useState(() => readStorage(STORAGE_KEYS.services, DEFAULT_SERVICES));
@@ -342,9 +283,14 @@ export default function AdminPanel() {
   const [siteInfo, setSiteInfo] = useState(() => readStorage(STORAGE_KEYS.site, DEFAULT_SITE_INFO));
   const [newAdminPassword, setNewAdminPassword] = useState('');
 
-  // Project form
+  // Project form & filter
+  const [showProjectForm, setShowProjectForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [projectForm, setProjectForm] = useState<ProjectFormState>(EMPTY_PROJECT_FORM);
+
+  // Quotes filter
+  const [quoteSearch, setQuoteSearch] = useState('');
+  const [quoteStatusFilter, setQuoteStatusFilter] = useState('All');
 
   // Service form
   const [serviceForm, setServiceForm] = useState({ en: '', km: '' });
@@ -353,15 +299,18 @@ export default function AdminPanel() {
   const [editingBlogId, setEditingBlogId] = useState<number | null>(null);
   const [blogForm, setBlogForm] = useState(EMPTY_BLOG_FORM);
 
+  const [storageKb, setStorageKb] = useState(computeStorageUsageKb);
+
   useEffect(() => {
-    const syncQuotes = () => {
+    const syncAll = () => {
       setQuotes(readStorage(STORAGE_KEYS.quotes, DEFAULT_QUOTES));
+      setStorageKb(computeStorageUsageKb());
     };
-    window.addEventListener('skyworld_data_updated', syncQuotes);
-    window.addEventListener('storage', syncQuotes);
+    window.addEventListener('skyworld_data_updated', syncAll);
+    window.addEventListener('storage', syncAll);
     return () => {
-      window.removeEventListener('skyworld_data_updated', syncQuotes);
-      window.removeEventListener('storage', syncQuotes);
+      window.removeEventListener('skyworld_data_updated', syncAll);
+      window.removeEventListener('storage', syncAll);
     };
   }, []);
 
@@ -382,7 +331,7 @@ export default function AdminPanel() {
       sessionStorage.setItem('skyworld_admin_auth', '1');
       location.reload();
     } catch {
-      setLoginError('លេខសម្ងាត់មិនត្រឹមត្រូវទេ! ');
+      setLoginError('លេខសម្ងាត់មិនត្រឹមត្រូវទេ!');
     }
   };
 
@@ -406,7 +355,7 @@ export default function AdminPanel() {
       specs: projectForm.specs.map((x) => x.trim()).filter(Boolean),
       roomSpecs: projectForm.roomSpecs.map((r, i) => ({ ...r, id: r.id || `room-${i + 1}` }))
     };
-    let updatedList;
+    let updatedList: ProjectItem[];
 
     if (editingId !== null) {
       updatedList = projects.map((p) =>
@@ -417,38 +366,41 @@ export default function AdminPanel() {
               price: priceNum,
               floors: Number(projectForm.floors) || 2,
               bedrooms: Number(projectForm.bedrooms) || 3,
-              bathrooms: Number(projectForm.bathrooms) || 3
+              bathrooms: Number(projectForm.bathrooms) || 3,
+              progress: Number(projectForm.progress) || 0
             }
           : p
       );
       if (writeStorage(STORAGE_KEYS.projects, updatedList, showError)) {
         setProjects(updatedList);
         setEditingId(null);
+        setShowProjectForm(false);
         setProjectForm(EMPTY_PROJECT_FORM);
-        showToast('បានកែប្រែគម្រោងផ្ទះ និង Sync ទៅទំព័រមុខ!');
+        showToast('បានកែប្រែគម្រោងសាងសង់ និង Sync ទៅទំព័រមុខ!');
       }
     } else {
-      const newProj = {
+      const newProj: ProjectItem = {
         ...cleaned,
         id: Date.now(),
         price: priceNum,
         floors: Number(projectForm.floors) || 2,
         bedrooms: Number(projectForm.bedrooms) || 3,
-        bathrooms: Number(projectForm.bathrooms) || 3
+        bathrooms: Number(projectForm.bathrooms) || 3,
+        progress: Number(projectForm.progress) || 0
       };
       updatedList = [newProj, ...projects];
       if (writeStorage(STORAGE_KEYS.projects, updatedList, showError)) {
         setProjects(updatedList);
+        setShowProjectForm(false);
         setProjectForm(EMPTY_PROJECT_FORM);
-        showToast('បានបន្ថែមម៉ូដែលផ្ទះថ្មីទៅទំព័រមុខ!');
+        showToast('បានបន្ថែមគម្រោងសាងសង់ថ្មី!');
       }
     }
   };
 
-  const handleEditClick = (proj: any) => {
+  const handleEditClick = (proj: ProjectItem) => {
     setEditingId(proj.id);
-    // Same fallback the public site uses: houses without their own details show the default by position
-    const idx = projects.findIndex((p: any) => p.id === proj.id);
+    const idx = projects.findIndex((p) => p.id === proj.id);
     const d = PROJECT_DETAILS[(idx < 0 ? 0 : idx) % PROJECT_DETAILS.length];
     const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
     setProjectForm({
@@ -464,18 +416,31 @@ export default function AdminPanel() {
       bathrooms: proj.bathrooms ?? 4,
       location: proj.location,
       image: proj.image,
+      manager: proj.manager || 'Sokha Chan',
+      status: proj.status || 'In Progress',
+      progress: proj.progress ?? 65,
+      endDate: proj.endDate || '2027-04-30',
       description: proj.description || d.description,
       specs: copy(proj.specs?.length ? proj.specs : d.specs),
       interiorGallery: copy(proj.interiorGallery?.length ? proj.interiorGallery : d.interiorGallery),
       exteriorViews: copy(proj.exteriorViews?.length ? proj.exteriorViews : d.exteriorViews),
       roomSpecs: copy(proj.roomSpecs?.length ? proj.roomSpecs : d.roomSpecs)
     });
+    setShowProjectForm(true);
+    setActiveTab('projects');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const patchForm = (patch: Partial<ProjectFormState>) => setProjectForm((f) => ({ ...f, ...patch }));
-  const patchRow = <K extends 'interiorGallery' | 'exteriorViews' | 'roomSpecs'>(key: K, i: number, patch: Record<string, string>) =>
-    setProjectForm((f) => ({ ...f, [key]: (f[key] as any[]).map((r, k) => (k === i ? { ...r, ...patch } : r)) }));
+  const patchRow = <K extends 'interiorGallery' | 'exteriorViews' | 'roomSpecs'>(
+    key: K,
+    i: number,
+    patch: Record<string, string>
+  ) =>
+    setProjectForm((f) => ({
+      ...f,
+      [key]: (f[key] as any[]).map((r, k) => (k === i ? { ...r, ...patch } : r))
+    }));
   const addRow = (key: 'interiorGallery' | 'exteriorViews' | 'roomSpecs', row: any) =>
     setProjectForm((f) => ({ ...f, [key]: [...(f[key] as any[]), row] }));
   const delRow = (key: 'interiorGallery' | 'exteriorViews' | 'roomSpecs', i: number) =>
@@ -555,7 +520,7 @@ export default function AdminPanel() {
     const updated = quotes.map((q) => (q.id === id ? { ...q, status: newStatus } : q));
     if (writeStorage(STORAGE_KEYS.quotes, updated, showError)) {
       setQuotes(updated);
-      showToast('បានប្តូរស្ថានភាពអតិថិជន!');
+      showToast('បានប្តូរស្ថានភាពសំណើ!');
     }
   };
 
@@ -563,7 +528,33 @@ export default function AdminPanel() {
     const updated = quotes.filter((q) => q.id !== id);
     if (writeStorage(STORAGE_KEYS.quotes, updated, showError)) {
       setQuotes(updated);
-      showToast('បានលុបសំណើអតិថិជន!');
+      showToast('បានលុបសំណើ!');
+    }
+  };
+
+  const handleConvertQuoteToCustomer = (q: QuoteItem) => {
+    const exists = customers.some((c) => c.phone === q.phone && c.name.includes(q.client_name));
+    if (exists) {
+      showToast('អតិថិជននេះមាននៅក្នុងបញ្ជី Customers រួចហើយ!');
+      return;
+    }
+    const newCustomer: CustomerRecord = {
+      id: Date.now(),
+      name: q.client_name,
+      phone: q.phone,
+      email: '',
+      location: q.location || 'Phnom Penh',
+      projectName: q.project_type || 'Modern Villa',
+      totalBudget: Number(q.budget_usd) || 0,
+      status: q.status === 'Approved' ? 'Active' : 'Lead',
+      joinedDate: q.date || new Date().toISOString().slice(0, 10),
+      notes: 'បម្លែងចេញពីសំណើគម្រោង (Project Request)'
+    };
+    const nextCustomers = [newCustomer, ...customers];
+    if (writeStorage(STORAGE_KEYS.customers, nextCustomers, showError)) {
+      setCustomers(nextCustomers);
+      handleStatusChange(q.id, 'Approved');
+      showToast(`បានបញ្ចូល ${q.client_name} ទៅក្នុង Customers!`);
     }
   };
 
@@ -582,8 +573,7 @@ export default function AdminPanel() {
         khmerSub: 'សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នកប្រកបដោយគុណភាព',
         tagline: 'Modern Design • Premium Quality • Phnom Penh',
         khTagline: 'រចនាបថទំនើប • គុណភាពខ្ពស់ • ទំនុកចិត្ត និងស្តង់ដារ',
-        image:
-          'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&q=90'
+        image: '/service-2.jpg'
       }
     ]);
   };
@@ -612,7 +602,9 @@ export default function AdminPanel() {
   const patchSub = (idx: number, sIdx: number, patch: Record<string, string>) =>
     setMaterials((prev) =>
       prev.map((m, i) =>
-        i === idx ? { ...m, subItems: m.subItems.map((s, k) => (k === sIdx ? { ...s, ...patch } : s)) } : m
+        i === idx
+          ? { ...m, subItems: m.subItems.map((s, k) => (k === sIdx ? { ...s, ...patch } : s)) }
+          : m
       )
     );
 
@@ -623,6 +615,11 @@ export default function AdminPanel() {
     api('/data', 'DELETE').catch((e) => showError(e.message));
     setProjects(DEFAULT_PROJECTS);
     setQuotes(DEFAULT_QUOTES);
+    setCustomers(DEFAULT_CUSTOMERS);
+    setEmployees(DEFAULT_EMPLOYEES);
+    setFinance(DEFAULT_FINANCE);
+    setDocuments(DEFAULT_DOCUMENTS);
+    setNotifications(DEFAULT_NOTIFICATIONS);
     setRates(DEFAULT_RATES);
     setHeroSlides(DEFAULT_HERO_SLIDES);
     setServices(DEFAULT_SERVICES);
@@ -637,19 +634,21 @@ export default function AdminPanel() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#0B0D11] text-white flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl bg-[#12161F] border border-[#E8BE68]/40 p-8 shadow-2xl">
-          <div className="w-14 h-14 rounded-2xl bg-[#E8BE68]/15 border border-[#E8BE68]/40 flex items-center justify-center mx-auto mb-4">
-            <Lock className="w-7 h-7 text-[#E8BE68]" />
+      <div className="min-h-screen bg-[#0B1120] text-white flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl bg-[#111827] border border-slate-800 p-8 shadow-2xl">
+          <div className="w-14 h-14 rounded-2xl bg-blue-600/15 border border-blue-500/35 flex items-center justify-center mx-auto mb-4">
+            <Lock className="w-7 h-7 text-blue-400" />
           </div>
-          <h1 className="text-2xl font-extrabold text-center text-white">SKYWORLD ADMIN PANEL</h1>
-          <p className="text-xs text-gray-400 text-center mt-1">
-            ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យវេបសាយ SKYWORLD CAMBODIA
+          <h1 className="text-2xl font-extrabold text-center text-white tracking-tight">
+            SKYWORLD PRO ADMIN
+          </h1>
+          <p className="text-xs text-slate-400 text-center mt-1">
+            ប្រព័ន្ធគ្រប់គ្រងគម្រោងសាងសង់ SKYWORLD CAMBODIA
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                 លេខសម្ងាត់អ្នកគ្រប់គ្រង (Admin Password)
               </label>
               <input
@@ -658,19 +657,19 @@ export default function AdminPanel() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="វាយបញ្ចូលលេខសម្ងាត់..."
-                className="w-full px-4 py-3 rounded-xl bg-[#0B0D11] border border-white/15 text-sm text-white focus:border-[#E8BE68] focus:outline-none"
+                className="w-full px-4 py-3 rounded-xl bg-[#0B1120] border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
               />
             </div>
 
             {loginError && (
-              <div className="text-xs text-red-400 bg-red-950/50 border border-red-500/30 px-3 py-2 rounded-lg">
+              <div className="text-xs text-rose-400 bg-rose-950/50 border border-rose-500/30 px-3 py-2 rounded-lg">
                 {loginError}
               </div>
             )}
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-extrabold text-sm hover:brightness-110 transition cursor-pointer"
+              className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition-colors cursor-pointer"
             >
               ចូលគ្រប់គ្រងប្រព័ន្ធ (Login)
             </button>
@@ -679,7 +678,7 @@ export default function AdminPanel() {
               <a
                 href="/"
                 onClick={handleGoHome}
-                className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-[#E8BE68] transition"
+                className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-blue-400 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>ត្រឡប់ទៅទំព័រមុខវេបសាយ</span>
@@ -691,1131 +690,1228 @@ export default function AdminPanel() {
     );
   }
 
-  const totalBudget = quotes.reduce((sum, q) => sum + Number(q.budget_usd || 0), 0);
+  // Computed KPI Metrics
+  const pendingQuotesCount = quotes.filter((q) => q.status === 'Pending').length;
+  const unreadNotificationsCount = notifications.filter((n) => !n.read).length;
+  const pendingInvoicesCount = finance.filter((f) => f.status === 'Pending' || f.status === 'Overdue').length;
+  const totalProjectsBudget = projects.reduce((sum, p) => sum + Number(p.price || 0), 0);
+  const avgCompletion =
+    projects.length > 0
+      ? Math.round(
+          projects.reduce((sum, p, idx) => sum + Number(p.progress ?? (85 - idx * 15)), 0) / projects.length
+        )
+      : 0;
+  const timeframeFactor = timeframe === 'month' ? 0.35 : timeframe === 'quarter' ? 0.68 : 1;
+  const displayedTotalBudget = Math.round(totalProjectsBudget * timeframeFactor);
+
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', khSub: 'ស្ថិតិ និងរបាយការណ៍', icon: LayoutDashboard },
+    { id: 'customers', label: 'Customers', khSub: 'គ្រប់គ្រងអតិថិជន', icon: Users },
+    {
+      id: 'quotes',
+      label: 'Project Requests',
+      khSub: 'ទទួល និងពិនិត្យសំណើ',
+      icon: FileText,
+      badge: pendingQuotesCount
+    },
+    { id: 'projects', label: 'Projects', khSub: 'គ្រប់គ្រងគម្រោងសាងសង់', icon: Building2 },
+    { id: 'employees', label: 'Employees', khSub: 'គ្រប់គ្រងបុគ្គលិក', icon: Briefcase },
+    { id: 'finance', label: 'Finance', khSub: 'ចំណូល ចំណាយ និងទូទាត់', icon: Wallet },
+    { id: 'documents', label: 'Documents', khSub: 'ប្លង់ កិច្ចសន្យា និង PDF', icon: FolderOpen },
+    {
+      id: 'notifications',
+      label: 'Notifications',
+      khSub: 'ការជូនដំណឹង',
+      icon: Bell,
+      badge: unreadNotificationsCount
+    },
+    { id: 'settings', label: 'Settings', khSub: 'កំណត់ប្រព័ន្ធ', icon: Settings }
+  ];
+
+  const activeMeta =
+    navItems.find((n) => n.id === activeTab) || {
+      id: 'cms',
+      label: 'Website CMS',
+      khSub: 'គ្រប់គ្រងមាតិកាវេបសាយ'
+    };
+
+  const filteredQuotes = quotes.filter((q) => {
+    const matchStatus = quoteStatusFilter === 'All' || q.status === quoteStatusFilter;
+    const term = quoteSearch.trim().toLowerCase();
+    const matchSearch =
+      !term ||
+      q.client_name.toLowerCase().includes(term) ||
+      q.phone.toLowerCase().includes(term) ||
+      q.project_type.toLowerCase().includes(term) ||
+      q.location.toLowerCase().includes(term);
+    return matchStatus && matchSearch;
+  });
+
+  const storagePercent = Math.min(100, Math.max(4, Math.round((storageKb / 5120) * 100)));
 
   return (
-    <div className="min-h-screen bg-[#0B0D11] text-white flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#0B1120] text-slate-100 flex">
       {saveToast && (
-        <div className="fixed top-4 right-4 z-50 px-4 py-3 rounded-xl bg-emerald-950 border border-emerald-500 text-xs font-bold text-emerald-200 flex items-center gap-2 shadow-2xl">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="fixed top-4 right-4 z-50 px-4 py-2.5 rounded-lg bg-emerald-950/95 border border-emerald-500/70 text-xs font-semibold text-emerald-200 flex items-center gap-2 shadow-2xl">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{saveToast}</span>
         </div>
       )}
 
       {errorToast && (
-        <div className="fixed top-16 right-4 z-50 max-w-sm px-4 py-3 rounded-xl bg-red-950 border border-red-500 text-xs font-bold text-red-200 shadow-2xl">
+        <div className="fixed top-16 right-4 z-50 max-w-sm px-4 py-2.5 rounded-lg bg-rose-950/95 border border-rose-500/70 text-xs font-semibold text-rose-200 shadow-2xl">
           {errorToast}
         </div>
       )}
 
-      <aside className="w-full md:w-64 bg-[#11151E] border-b md:border-b-0 md:border-r border-white/10 p-4 flex flex-col justify-between shrink-0">
-        <div>
-          <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F6D992] to-[#C89436] text-black font-extrabold flex items-center justify-center">
-                SW
+      {/* Mobile Sidebar Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* ====================================================================
+          LEFT SIDEBAR NAVIGATION
+         ==================================================================== */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#0D1424] border-r border-slate-800/90 flex flex-col justify-between transition-transform duration-200 lg:static lg:translate-x-0 shrink-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="p-4 flex-1 overflow-y-auto">
+          <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-800/80">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/40 text-amber-400 flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5" />
               </div>
-              <div>
-                <div className="text-sm font-extrabold text-white">SKYWORLD CMS</div>
-                <div className="text-[10px] text-[#E8BE68]">Full Website Control</div>
+              <div className="min-w-0">
+                <div className="text-sm font-extrabold tracking-tight text-white truncate">
+                  SKYWORLD PRO
+                </div>
+                <div className="text-[10px] font-medium text-slate-400 tracking-wider uppercase truncate">
+                  Construction Admin
+                </div>
               </div>
             </div>
-            <a
-              href="/"
-              onClick={handleGoHome}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#F6D992] font-bold flex items-center gap-1"
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
             >
-              <span>ទំព័រមុខ</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
           <nav className="space-y-1">
-            {[
-              { id: 'dashboard', label: 'ទិដ្ឋភាពទូទៅ (Dashboard)', icon: LayoutDashboard },
-              { id: 'projects', label: 'ម៉ូដែលផ្ទះ (Projects)', icon: Building2 },
-              { id: 'hero', label: 'ផ្ទាំង Hero Banner', icon: ImageIcon },
-              { id: 'services', label: 'សេវាកម្ម (Services)', icon: Compass },
-              { id: 'materials', label: 'សម្ភារៈ និងការធានា', icon: Layers },
-              { id: 'blog', label: 'អត្ថបទ (Blog)', icon: BookOpen },
-              { id: 'about', label: 'ទំព័រអំពីយើង (About Us)', icon: Info },
-              { id: 'quotes', label: 'អតិថិជនសុំតម្លៃ (Quotes)', icon: FileText },
-              { id: 'pricing', label: 'តម្លៃគណនា ($/m²)', icon: DollarSign },
-              { id: 'settings', label: 'ព័ត៌មាន និងសុវត្ថិភាព', icon: Settings }
-            ].map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
+              const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`w-full px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2.5 transition cursor-pointer ${
-                    activeTab === item.id
-                      ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black'
-                      : 'text-gray-300 hover:bg-white/[0.06]'
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setSidebarOpen(false);
+                  }}
+                  className={`w-full px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {typeof item.badge === 'number' && item.badge > 0 && (
+                    <span
+                      className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded tabular-nums ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-blue-600/20 text-blue-300'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
+
+            <div className="pt-3 mt-3 border-t border-slate-800/80">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('cms');
+                  setSidebarOpen(false);
+                }}
+                className={`w-full px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  activeTab === 'cms'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                }`}
+              >
+                <Globe className={`w-4 h-4 shrink-0 ${activeTab === 'cms' ? 'text-white' : 'text-amber-400'}`} />
+                <span className="truncate">Website CMS</span>
+              </button>
+            </div>
           </nav>
         </div>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-6 w-full px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>ចាកចេញ (Logout)</span>
-        </button>
+        {/* Sidebar Footer: Storage Meter + Quick Website / Logout */}
+        <div className="p-4 border-t border-slate-800/80 space-y-3">
+          <div className="rounded-lg bg-[#111827] border border-slate-800 p-3 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="flex items-center gap-1.5 font-semibold text-slate-200">
+                <HardDrive className="w-3.5 h-3.5 text-blue-400" />
+                <span>Storage</span>
+              </span>
+              <span className="font-mono text-[11px] text-slate-400 tabular-nums">{storagePercent}%</span>
+            </div>
+            <div className="text-[11px] font-mono text-slate-400 tabular-nums">
+              {storageKb.toLocaleString()} KB / 5,120 KB
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-blue-500 rounded-full transition-all"
+                style={{ width: `${storagePercent}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <a
+              href="/"
+              onClick={handleGoHome}
+              className="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap"
+            >
+              <ExternalLink className="w-3 h-3 text-amber-400" />
+              <span>ទំព័រមុខ</span>
+            </a>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-2.5 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-[11px] font-semibold text-rose-300 flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
+            >
+              <LogOut className="w-3 h-3" />
+              <span>ចាកចេញ</span>
+            </button>
+          </div>
+        </div>
       </aside>
 
-      <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
-        {activeTab === 'dashboard' && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-extrabold text-white">ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ (Overview)</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
-                <div className="text-xs text-gray-400">ម៉ូដែលផ្ទះសរុប</div>
-                <div className="text-3xl font-extrabold text-[#E8BE68] mt-1">{projects.length}</div>
-              </div>
-              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
-                <div className="text-xs text-gray-400">សេវាកម្ម / អត្ថបទ Blog</div>
-                <div className="text-3xl font-extrabold text-white mt-1">
-                  {services.length} / {blogPosts.length}
-                </div>
-              </div>
-              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
-                <div className="text-xs text-gray-400">អតិថិជនសុំសម្រង់តម្លៃ</div>
-                <div className="text-3xl font-extrabold text-white mt-1">{quotes.length}</div>
-              </div>
-              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10">
-                <div className="text-xs text-gray-400">ទំហំទឹកប្រាក់គម្រោងសរុប</div>
-                <div className="text-3xl font-extrabold text-emerald-400 mt-1">
-                  ${totalBudget.toLocaleString()}
-                </div>
-              </div>
+      {/* ====================================================================
+          MAIN WORKSPACE (TOP BAR + CONTENT VIEWPORT)
+         ==================================================================== */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 bg-[#0B1120]/95 backdrop-blur border-b border-slate-800/90 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open Navigation"
+              className="lg:hidden p-2 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-bold text-white truncate leading-tight">
+                {activeMeta.label}
+              </h1>
+              <p className="text-[11px] text-slate-400 truncate">{activeMeta.khSub}</p>
             </div>
           </div>
-        )}
 
-        {activeTab === 'projects' && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-extrabold text-white">
-              គ្រប់គ្រងម៉ូដែលផ្ទះ (បន្ថែម / កែប្រែ / លុប)
-            </h2>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#111827] border border-slate-800 text-xs text-slate-200">
+              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <select
+                value={timeframe}
+                onChange={(e) => setTimeframe(e.target.value as typeof timeframe)}
+                aria-label="Timeframe filter"
+                className="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer"
+              >
+                <option value="all" className="bg-[#111827]">Dec 2026 · All Time</option>
+                <option value="month" className="bg-[#111827]">This Month</option>
+                <option value="quarter" className="bg-[#111827]">This Quarter</option>
+                <option value="year" className="bg-[#111827]">Full Year 2026</option>
+              </select>
+            </div>
 
-            <form
-              onSubmit={handleSaveProject}
-              className="p-5 rounded-2xl bg-[#121722] border border-[#E8BE68]/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            <button
+              type="button"
+              onClick={() => setActiveTab('notifications')}
+              aria-label="Notifications"
+              className="relative p-2 rounded-lg bg-[#111827] border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition-colors cursor-pointer"
             >
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ប្រភេទ (Tag)</label>
-                <input
-                  type="text"
-                  value={projectForm.tag}
-                  onChange={(e) => setProjectForm({ ...projectForm, tag: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ឈ្មោះផ្ទះ (English)</label>
-                <input
-                  type="text"
-                  required
-                  value={projectForm.title}
-                  onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
-                  placeholder="e.g. Royal Modern Villa"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ឈ្មោះផ្ទះ (ភាសាខ្មែរ)</label>
-                <input
-                  type="text"
-                  required
-                  value={projectForm.khTitle}
-                  onChange={(e) => setProjectForm({ ...projectForm, khTitle: e.target.value })}
-                  placeholder="ឧ. វីឡាទំនើបប្រណីត"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">តម្លៃសាងសង់ ($ USD)</label>
-                <input
-                  type="number"
-                  required
-                  value={projectForm.price}
-                  onChange={(e) => setProjectForm({ ...projectForm, price: e.target.value })}
-                  placeholder="120000"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ទទឹង × បណ្តោយ</label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={projectForm.width}
-                    onChange={(e) => setProjectForm({ ...projectForm, width: e.target.value })}
-                    className="w-1/2 px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                  <input
-                    type="text"
-                    value={projectForm.length}
-                    onChange={(e) => setProjectForm({ ...projectForm, length: e.target.value })}
-                    className="w-1/2 px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ផ្ទៃក្រឡា / ជាន់ / ទីតាំង</label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={projectForm.area}
-                    onChange={(e) => setProjectForm({ ...projectForm, area: e.target.value })}
-                    className="w-1/3 px-2 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                  <input
-                    type="number"
-                    value={projectForm.floors}
-                    onChange={(e) =>
-                      setProjectForm({ ...projectForm, floors: Number(e.target.value) })
-                    }
-                    className="w-1/4 px-2 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                  <input
-                    type="text"
-                    value={projectForm.location}
-                    onChange={(e) => setProjectForm({ ...projectForm, location: e.target.value })}
-                    className="w-5/12 px-2 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                </div>
-              </div>
+              <Bell className="w-4 h-4" />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-[10px] font-mono font-bold text-white flex items-center justify-center tabular-nums">
+                  {unreadNotificationsCount}
+                </span>
+              )}
+            </button>
 
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ចំនួនបន្ទប់គេង</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={projectForm.bedrooms}
-                  onChange={(e) =>
-                    setProjectForm({ ...projectForm, bedrooms: Number(e.target.value) })
-                  }
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
+            <button
+              type="button"
+              onClick={() => setActiveTab('settings')}
+              className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-lg hover:bg-slate-800/60 transition-colors cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                SW
               </div>
-
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ចំនួនបន្ទប់ទឹក</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={projectForm.bathrooms}
-                  onChange={(e) =>
-                    setProjectForm({ ...projectForm, bathrooms: Number(e.target.value) })
-                  }
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
+              <div className="hidden md:block text-left leading-tight">
+                <div className="text-xs font-semibold text-white whitespace-nowrap">Skyworld Admin</div>
+                <div className="text-[10px] text-slate-400 whitespace-nowrap">Administrator</div>
               </div>
+            </button>
+          </div>
+        </header>
 
-              <div className="space-y-1.5">
-                <label className="flex items-center gap-1.5 text-xs text-gray-300">
-                  <Upload className="w-3.5 h-3.5 text-[#E8BE68]" />
-                  <span>Upload រូបភាពម៉ូដែលផ្ទះ</span>
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      handleImageFileUpload(
-                        file,
-                        (dataUrl) => setProjectForm({ ...projectForm, image: dataUrl }),
-                        showError
-                      );
-                    }
-                  }}
-                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-gray-300 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-[#E8BE68] file:text-black cursor-pointer"
-                />
-              </div>
-
-              <div className="sm:col-span-2 lg:col-span-3 space-y-4 pt-4 border-t border-white/10">
-                <h3 className="text-sm font-extrabold text-[#E8BE68]">ព័ត៌មានលម្អិតរបស់ផ្ទះនេះ (បង្ហាញក្នុងផ្ទាំងលម្អិតរបស់ភ្ញៀវ)</h3>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs text-gray-400">ការពិពណ៌នា</label>
-                  <textarea rows={3} value={projectForm.description} onChange={(e) => patchForm({ description: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="block text-xs text-gray-400">លក្ខណៈបច្ចេកទេសដែលរួមបញ្ចូល (មួយបន្ទាត់មួយមុខ)</label>
-                  <textarea rows={4} value={projectForm.specs.join('\n')} onChange={(e) => patchForm({ specs: e.target.value.split('\n') })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">រូបខាងក្នុង + 360° ({projectForm.interiorGallery.length})</span>
-                    <button type="button" onClick={() => addRow('interiorGallery', { room: '', url: '' })} className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8BE68] text-[11px] font-bold flex items-center gap-1 cursor-pointer"><Plus className="w-3 h-3" /> បន្ថែមរូប</button>
-                  </div>
-                  {projectForm.interiorGallery.map((row, i) => (
-                    <div key={i} className="p-2.5 rounded-xl bg-[#0B0D11] border border-white/10 flex gap-3">
-                      {row.url ? <img src={row.url} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" /> : <div className="w-16 h-16 rounded-lg bg-white/5 shrink-0" />}
-                      <div className="flex-1 min-w-0 space-y-2">
-                        <input type="text" value={row.room} placeholder="ឈ្មោះបន្ទប់ ឧ. Living Room (បន្ទប់ទទួលភ្ញៀវ)" onChange={(e) => patchRow('interiorGallery', i, { room: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                        <div className="flex items-center gap-2">
-                          <input type="file" accept="image/*"
-                            onChange={(e) => {
-                              const f = e.target.files?.[0];
-                              if (f) handleImageFileUpload(f, (d) => patchRow('interiorGallery', i, { url: d }), showError, 700);
-                            }}
-                            className="flex-1 min-w-0 text-[11px] text-gray-300 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-[#E8BE68] file:text-black cursor-pointer" />
-                          <button type="button" onClick={() => delRow('interiorGallery', i)} className="text-red-400 hover:underline text-[11px] flex items-center gap-1 cursor-pointer shrink-0">
-                            <Trash2 className="w-3 h-3" /> លុប
-                          </button>
-                        </div>
+        <main className="flex-1 p-4 sm:p-6 space-y-6 overflow-y-auto">
+          {/* ================================================================
+              1. DASHBOARD OVERVIEW
+             ================================================================ */}
+          {activeTab === 'dashboard' && (
+            <div className="space-y-6">
+              {/* 4 KPI Cards Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-5 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="w-11 h-11 rounded-full bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
+                      <Briefcase className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        គម្រោងសកម្ម (Active Projects)
+                      </div>
+                      <div className="text-2xl font-extrabold text-white font-mono tabular-nums mt-0.5">
+                        {projects.length}
+                      </div>
+                      <div className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 mt-1">
+                        <TrendingUp className="w-3 h-3" />
+                        <span>+18% vs last month</span>
                       </div>
                     </div>
-                  ))}
+                  </div>
+                  <Sparkline points={[4, 6, 5, 8, 7, 10, 12]} color="#3B82F6" />
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">រូបខាងក្រៅ ({projectForm.exteriorViews.length})</span>
-                    <button type="button" onClick={() => addRow('exteriorViews', { angle: '', url: '' })} className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8BE68] text-[11px] font-bold flex items-center gap-1 cursor-pointer"><Plus className="w-3 h-3" /> បន្ថែមរូប</button>
-                  </div>
-                  {projectForm.exteriorViews.map((row, i) => (
-                    <div key={i} className="p-2.5 rounded-xl bg-[#0B0D11] border border-white/10 flex gap-3">
-                      {row.url ? <img src={row.url} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" /> : <div className="w-16 h-16 rounded-lg bg-white/5 shrink-0" />}
-                      <div className="flex-1 min-w-0 space-y-2">
-                        <input type="text" value={row.angle} placeholder="ឈ្មោះមុំ ឧ. Front Facade (ផ្នែកខាងមុខ)" onChange={(e) => patchRow('exteriorViews', i, { angle: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                        <div className="flex items-center gap-2">
-                          <input type="file" accept="image/*"
-                            onChange={(e) => {
-                              const f = e.target.files?.[0];
-                              if (f) handleImageFileUpload(f, (d) => patchRow('exteriorViews', i, { url: d }), showError, 700);
-                            }}
-                            className="flex-1 min-w-0 text-[11px] text-gray-300 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-[#E8BE68] file:text-black cursor-pointer" />
-                          <button type="button" onClick={() => delRow('exteriorViews', i)} className="text-red-400 hover:underline text-[11px] flex items-center gap-1 cursor-pointer shrink-0">
-                            <Trash2 className="w-3 h-3" /> លុប
-                          </button>
-                        </div>
+                <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-5 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="w-11 h-11 rounded-full bg-violet-600/20 border border-violet-500/30 text-violet-400 flex items-center justify-center shrink-0">
+                      <Wallet className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        ថវិកាគម្រោងសរុប (Total Budget)
+                      </div>
+                      <div className="text-2xl font-extrabold text-white font-mono tabular-nums mt-0.5">
+                        ${displayedTotalBudget.toLocaleString()}
+                      </div>
+                      <div className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 mt-1">
+                        <TrendingUp className="w-3 h-3" />
+                        <span>+15% vs last month</span>
                       </div>
                     </div>
-                  ))}
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">បន្ទប់ និងទំហំ — Floor Plan ({projectForm.roomSpecs.length}) <span className="text-gray-400 font-normal">· ផែនទីបង្ហាញតែ ៤ បន្ទប់ដំបូង</span></span>
-                    <button type="button" onClick={() => addRow('roomSpecs', { id: '', name: '', khName: '', dimensions: '', area: '', floor: '', details: '' })} className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8BE68] text-[11px] font-bold flex items-center gap-1 cursor-pointer"><Plus className="w-3 h-3" /> បន្ថែមបន្ទប់</button>
                   </div>
-                  {projectForm.roomSpecs.map((rm, i) => (
-                    <div key={i} className="p-2.5 rounded-xl bg-[#0B0D11] border border-white/10 space-y-2">
-                      <div className="grid sm:grid-cols-2 gap-2">
-                        <input type="text" value={rm.khName} placeholder="ឈ្មោះបន្ទប់ (ខ្មែរ)" onChange={(e) => patchRow('roomSpecs', i, { khName: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                        <input type="text" value={rm.name} placeholder="Room name (English)" onChange={(e) => patchRow('roomSpecs', i, { name: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                        <input type="text" value={rm.dimensions} placeholder="ទំហំ ឧ. 7.5m × 5.8m" onChange={(e) => patchRow('roomSpecs', i, { dimensions: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                        <input type="text" value={rm.area} placeholder="ផ្ទៃក្រឡា ឧ. 43.5 m²" onChange={(e) => patchRow('roomSpecs', i, { area: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                        <input type="text" value={rm.floor} placeholder="ជាន់ ឧ. Ground Floor (E0)" onChange={(e) => patchRow('roomSpecs', i, { floor: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                      </div>
-                      <textarea rows={2} value={rm.details} placeholder="ការពិពណ៌នាបន្ទប់" onChange={(e) => patchRow('roomSpecs', i, { details: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                      <button type="button" onClick={() => delRow('roomSpecs', i)} className="text-red-400 hover:underline text-[11px] flex items-center gap-1 cursor-pointer"><Trash2 className="w-3 h-3" /> លុបបន្ទប់នេះ</button>
-                    </div>
-                  ))}
+                  <Sparkline points={[12, 15, 14, 19, 18, 22, 27]} color="#8B5CF6" />
                 </div>
-              </div>
 
-              <div className="sm:col-span-2 lg:col-span-3 flex gap-2">
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>{editingId ? 'រក្សាទុកការកែប្រែ' : 'បន្ថែមម៉ូដែលផ្ទះថ្មី'}</span>
-                </button>
-                {editingId && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingId(null);
-                      setProjectForm(EMPTY_PROJECT_FORM);
-                    }}
-                    className="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold cursor-pointer"
-                  >
-                    បោះបង់
-                  </button>
-                )}
-              </div>
-            </form>
+                <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-5 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="w-11 h-11 rounded-full bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        អត្រាសម្រេចការងារ (Completion)
+                      </div>
+                      <div className="text-2xl font-extrabold text-white font-mono tabular-nums mt-0.5">
+                        {avgCompletion}%
+                      </div>
+                      <div className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 mt-1">
+                        <TrendingUp className="w-3 h-3" />
+                        <span>+12% on schedule</span>
+                      </div>
+                    </div>
+                  </div>
+                  <Sparkline points={[45, 50, 54, 59, 63, 68, avgCompletion]} color="#10B981" />
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {projects.map((p) => (
-                <div
-                  key={p.id}
-                  className="rounded-2xl bg-[#121722] border border-white/10 overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    <img src={p.image} alt={p.title} className="w-full h-40 object-cover" />
-                    <div className="p-4">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <h3 className="font-bold text-white text-sm">{p.title}</h3>
-                          <p className="text-xs text-[#E8BE68]">{p.khTitle}</p>
-                        </div>
-                        <span className="font-extrabold text-[#E8BE68] text-sm">
-                          ${Number(p.price).toLocaleString()}
+                <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-5 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="w-11 h-11 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                      <FileText className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        សំណើ & វិក្កយបត្ររង់ចាំ (Pending)
+                      </div>
+                      <div className="text-2xl font-extrabold text-white font-mono tabular-nums mt-0.5">
+                        {pendingQuotesCount + pendingInvoicesCount}
+                      </div>
+                      <div className="text-[11px] text-amber-400 font-medium flex items-center gap-1 mt-1">
+                        <TrendingDown className="w-3 h-3" />
+                        <span>
+                          {pendingQuotesCount} requests · {pendingInvoicesCount} invoices
                         </span>
                       </div>
-                      <div className="text-[11px] text-gray-400 mt-2">
-                        {p.width} × {p.length} ({p.area}) • {p.floors} ជាន់ • {p.location}
-                      </div>
                     </div>
                   </div>
-                  <div className="px-4 pb-4 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleEditClick(p)}
-                      className="flex-1 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" /> កែប្រែ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteProject(p.id)}
-                      className="px-3 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold flex items-center justify-center cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'hero' && (
-          <div className="max-w-2xl space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-2xl font-extrabold text-white">កែប្រែផ្ទាំង Hero Banner ទំព័រដើម</h2>
-              <button
-                type="button"
-                onClick={handleAddHeroSlide}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#E8BE68] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" /> បន្ថែម Slide ថ្មី
-              </button>
-            </div>
-
-            {heroSlides.map((slide, idx) => (
-              <div
-                key={slide.id}
-                className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#E8BE68]">Slide #{idx + 1}</span>
-                  {heroSlides.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setHeroSlides(heroSlides.filter((_, i) => i !== idx))}
-                      className="text-xs text-red-400 hover:underline flex items-center gap-1 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" /> លុប Slide
-                    </button>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] text-gray-400 mb-1">ចំណងជើងធំ (English)</label>
-                    <input
-                      type="text"
-                      value={slide.titleMain || ''}
-                      onChange={(e) => {
-                        const next = [...heroSlides];
-                        next[idx] = { ...next[idx], titleMain: e.target.value };
-                        setHeroSlides(next);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] text-gray-400 mb-1">ពាក្យសង្កត់ (English)</label>
-                    <input
-                      type="text"
-                      value={slide.titleHighlight || ''}
-                      onChange={(e) => {
-                        const next = [...heroSlides];
-                        next[idx] = { ...next[idx], titleHighlight: e.target.value };
-                        setHeroSlides(next);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] text-gray-400 mb-1">ចំណងជើងធំ (ខ្មែរ)</label>
-                    <input
-                      type="text"
-                      value={slide.khTitleMain}
-                      onChange={(e) => {
-                        const next = [...heroSlides];
-                        next[idx] = { ...next[idx], khTitleMain: e.target.value };
-                        setHeroSlides(next);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] text-gray-400 mb-1">ពាក្យសង្កត់ (ខ្មែរ)</label>
-                    <input
-                      type="text"
-                      value={slide.khTitleHighlight}
-                      onChange={(e) => {
-                        const next = [...heroSlides];
-                        next[idx] = { ...next[idx], khTitleHighlight: e.target.value };
-                        setHeroSlides(next);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] text-gray-400 mb-1">ឃ្លាពិពណ៌នា (ខ្មែរ)</label>
-                  <input
-                    type="text"
-                    value={slide.khmerSub}
-                    onChange={(e) => {
-                      const next = [...heroSlides];
-                      next[idx] = { ...next[idx], khmerSub: e.target.value };
-                      setHeroSlides(next);
-                    }}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="flex items-center gap-1.5 text-[11px] text-gray-300 mb-1">
-                    <Upload className="w-3.5 h-3.5 text-[#E8BE68]" />
-                    <span>Upload រូបភាព Hero Banner</span>
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        handleImageFileUpload(
-                          file,
-                          (dataUrl) => {
-                            const next = [...heroSlides];
-                            next[idx] = { ...next[idx], image: dataUrl };
-                            setHeroSlides(next);
-                          },
-                          showError
-                        );
-                      }
-                    }}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#E8BE68] file:text-black cursor-pointer"
-                  />
+                  <Sparkline points={[8, 7, 9, 6, 5, 4, pendingQuotesCount + pendingInvoicesCount]} color="#F59E0B" />
                 </div>
               </div>
-            ))}
 
-            <button
-              type="button"
-              onClick={() => {
-                if (writeStorage(STORAGE_KEYS.hero, heroSlides, showError)) {
-                  showToast('បានរក្សាទុកផ្ទាំង Hero Banner ទៅទំព័រមុខ!');
-                }
-              }}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-2 cursor-pointer"
-            >
-              <Save className="w-4 h-4" /> រក្សាទុក Hero Banner
-            </button>
-          </div>
-        )}
-
-        {activeTab === 'services' && (
-          <div className="max-w-2xl space-y-5">
-            <h2 className="text-2xl font-extrabold text-white">គ្រប់គ្រងបញ្ជីសេវាកម្ម (Services)</h2>
-
-            <form
-              onSubmit={handleAddService}
-              className="p-5 rounded-2xl bg-[#121722] border border-[#E8BE68]/30 grid grid-cols-1 sm:grid-cols-2 gap-3"
-            >
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ឈ្មោះសេវាកម្ម (English)</label>
-                <input
-                  type="text"
-                  required
-                  value={serviceForm.en}
-                  onChange={(e) => setServiceForm({ ...serviceForm, en: e.target.value })}
-                  placeholder="e.g. MEP & Solar System"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
+              {/* 3 Analytics Charts Row */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <MonthlyCostBarChart totalBudget={displayedTotalBudget} timeframe={timeframe} />
+                <BudgetDonutChart projects={projects} finance={finance} />
+                <ProjectProgressLineChart projects={projects} />
               </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ឈ្មោះសេវាកម្ម (ភាសាខ្មែរ)</label>
-                <input
-                  type="text"
-                  required
-                  value={serviceForm.km}
-                  onChange={(e) => setServiceForm({ ...serviceForm, km: e.target.value })}
-                  placeholder="ឧ. ប្រព័ន្ធភ្លើង ទឹក និងសូឡា"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <button
-                  type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" /> បន្ថែមសេវាកម្មថ្មី
-                </button>
-              </div>
-            </form>
 
-            <div className="space-y-2.5">
-              {services.map((srv, idx) => (
-                <div
-                  key={srv.id}
-                  className="p-3.5 rounded-xl bg-[#121722] border border-white/10 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
-                >
-                  <input
-                    type="text"
-                    value={srv.en}
-                    onChange={(e) => {
-                      const next = [...services];
-                      next[idx] = { ...next[idx], en: e.target.value };
-                      setServices(next);
-                    }}
-                    className="sm:col-span-5 px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                  <input
-                    type="text"
-                    value={srv.km}
-                    onChange={(e) => {
-                      const next = [...services];
-                      next[idx] = { ...next[idx], km: e.target.value };
-                      setServices(next);
-                    }}
-                    className="sm:col-span-5 px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-[#E8BE68]"
-                  />
+              {/* Recent Projects Table */}
+              <div className="rounded-xl bg-[#111827] border border-slate-800/90 overflow-hidden">
+                <div className="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-bold text-white">គម្រោងសាងសង់ថ្មីៗ (Recent Projects)</h2>
+                    <p className="text-[11px] text-slate-400">
+                      តាមដានទីតាំង មេការទទួលបន្ទុក វឌ្ឍនភាព និងថវិកាគម្រោង
+                    </p>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => handleDeleteService(srv.id)}
-                    className="sm:col-span-2 py-2 rounded-lg bg-red-500/15 text-red-400 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    onClick={() => setActiveTab('projects')}
+                    className="px-3.5 py-1.5 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-3.5 h-3.5" /> លុប
+                    មើលគម្រោងទាំងអស់
                   </button>
                 </div>
-              ))}
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-900/60 text-slate-400 border-b border-slate-800">
+                      <tr>
+                        <th className="py-3 px-4 font-semibold">គម្រោង (Project)</th>
+                        <th className="py-3 px-4 font-semibold">ទីតាំង (Location)</th>
+                        <th className="py-3 px-4 font-semibold">ប្រភេទ (Type)</th>
+                        <th className="py-3 px-4 font-semibold">ប្រធានគម្រោង</th>
+                        <th className="py-3 px-4 font-semibold">ស្ថានភាព</th>
+                        <th className="py-3 px-4 font-semibold">វឌ្ឍនភាព</th>
+                        <th className="py-3 px-4 font-semibold text-right">ថវិកា (Budget)</th>
+                        <th className="py-3 px-4 font-semibold">កាលបរិច្ឆេទបញ្ចប់</th>
+                        <th className="py-3 px-4 font-semibold text-right">កែប្រែ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70">
+                      {projects.map((p, idx) => {
+                        const progress = Number(p.progress ?? (85 - idx * 18));
+                        const status = p.status || 'In Progress';
+                        const manager = p.manager || employees[idx % employees.length]?.name || 'Sokha Chan';
+                        const endDate = p.endDate || '2027-04-30';
+                        return (
+                          <tr key={p.id} className="hover:bg-slate-800/35 transition-colors">
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-3">
+                                <img
+                                  src={p.image}
+                                  alt={p.title}
+                                  referrerPolicy="no-referrer"
+                                  onError={(e) => {
+                                    (e.currentTarget as HTMLImageElement).src = '/service-1.jpg';
+                                  }}
+                                  className="w-11 h-8 rounded object-cover border border-slate-700 shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <div className="font-semibold text-white truncate">{p.title}</div>
+                                  <div className="text-[11px] text-slate-400 truncate">{p.khTitle}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 text-slate-300">
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
+                                <span className="truncate max-w-[150px]">{p.location}</span>
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-sky-300 font-medium">{p.tag}</td>
+                            <td className="py-3 px-4 text-slate-200">{manager}</td>
+                            <td className="py-3 px-4">
+                              <span
+                                className={`text-xs font-medium ${
+                                  status === 'Completed'
+                                    ? 'text-emerald-400'
+                                    : status === 'On Hold'
+                                    ? 'text-amber-400'
+                                    : 'text-blue-400'
+                                }`}
+                              >
+                                {status}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-2 min-w-[110px]">
+                                <span className="font-mono font-bold text-white tabular-nums w-8">
+                                  {progress}%
+                                </span>
+                                <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                  <div
+                                    className="h-full bg-blue-500 rounded-full"
+                                    style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono font-bold text-white tabular-nums">
+                              ${Number(p.price).toLocaleString()}
+                            </td>
+                            <td className="py-3 px-4 font-mono text-slate-300 tabular-nums">{endDate}</td>
+                            <td className="py-3 px-4 text-right">
+                              <button
+                                type="button"
+                                onClick={() => handleEditClick(p)}
+                                className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                                title="កែប្រែគម្រោង"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
+          )}
 
-            <button
-              type="button"
-              onClick={handleSaveServicesList}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-2 cursor-pointer"
-            >
-              <Save className="w-4 h-4" /> រក្សាទុកបញ្ជីសេវាកម្ម
-            </button>
-          </div>
-        )}
+          {/* ================================================================
+              2. CUSTOMERS MANAGEMENT
+             ================================================================ */}
+          {activeTab === 'customers' && (
+            <CustomersView
+              customers={customers}
+              projects={projects}
+              onSave={(next) => {
+                if (writeStorage(STORAGE_KEYS.customers, next, showError)) setCustomers(next);
+              }}
+              showToast={showToast}
+            />
+          )}
 
-        {activeTab === 'materials' && (
-          <div className="max-w-3xl space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-2xl font-extrabold text-white">គ្រប់គ្រងសម្ភារៈសំណង់ និងការធានា</h2>
-              <button type="button" onClick={handleAddMaterial}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#E8BE68] text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                <Plus className="w-3.5 h-3.5" /> បន្ថែមប្រភេទថ្មី
-              </button>
-            </div>
+          {/* ================================================================
+              3. PROJECT REQUESTS (ទទួល និងពិនិត្យសំណើ)
+             ================================================================ */}
+          {activeTab === 'quotes' && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-bold text-white">
+                    ទទួល និងពិនិត្យសំណើគម្រោង (Project Requests)
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    សំណើសុំសម្រង់តម្លៃពីអតិថិជនលើវេបសាយ · រង់ចាំពិនិត្យ:{' '}
+                    <span className="font-mono font-bold text-amber-400">{pendingQuotesCount}</span>
+                  </p>
+                </div>
+              </div>
 
-            <div className="p-4 rounded-2xl bg-[#121722] border border-[#E8BE68]/30 space-y-2">
-              <label className="block text-[11px] text-gray-400">ជ្រើសរើសផ្ទះដែលត្រូវកែសម្រួលសម្ភារៈ</label>
-              <select
-                value={matTarget}
-                onChange={(e) => setMatTarget(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-              >
-                <option value="default">ទាំងអស់ (ផ្ទះដែលមិនទាន់កំណត់ផ្ទាល់ខ្លួន)</option>
-                {projects.map((pr) => (
-                  <option key={pr.id} value={String(pr.id)}>
-                    {pr.title}{materialsMap[String(pr.id)] ? ' ✓ កំណត់ផ្ទាល់ខ្លួន' : ''}
-                  </option>
-                ))}
-              </select>
-              {matTarget !== 'default' && (
-                <div className="flex flex-wrap items-center gap-3 text-[11px]">
-                  <span className={materialsMap[matTarget] ? 'text-emerald-400' : 'text-gray-400'}>
-                    {materialsMap[matTarget]
-                      ? 'ផ្ទះនេះមានសម្ភារៈផ្ទាល់ខ្លួន'
-                      : 'ផ្ទះនេះកំពុងប្រើបញ្ជីទូទៅ — ការកែនឹងបង្កើតបញ្ជីផ្ទាល់ខ្លួនដោយចម្លងពីបញ្ជីទូទៅ'}
-                  </span>
-                  {materialsMap[matTarget] && (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="relative flex-1 min-w-[220px] max-w-sm">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={quoteSearch}
+                    onChange={(e) => setQuoteSearch(e.target.value)}
+                    placeholder="ស្វែងរកឈ្មោះ លេខទូរស័ព្ទ ឬទីតាំង..."
+                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#111827] border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1 p-1 bg-[#111827] border border-slate-800 rounded-lg">
+                  {['All', 'Pending', 'Contacted', 'Approved'].map((st) => (
                     <button
+                      key={st}
                       type="button"
-                      onClick={() => confirm('ត្រឡប់ទៅប្រើបញ្ជីទូទៅ?') &&
-                        setMaterialsMap((prev) => { const n = { ...prev }; delete n[matTarget]; return n; })}
-                      className="text-red-400 hover:underline cursor-pointer"
+                      onClick={() => setQuoteStatusFilter(st)}
+                      className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                        quoteStatusFilter === st ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                      }`}
                     >
-                      ត្រឡប់ទៅបញ្ជីទូទៅ
+                      {st}
                     </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {materials.map((mat, idx) => (
-              <div key={mat.id} className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#E8BE68]">{idx + 1}. {mat.khCategory}</span>
-                  {materials.length > 1 && (
-                    <button type="button"
-                      onClick={() => confirm('លុបប្រភេទនេះ?') && setMaterials(materials.filter((_, i) => i !== idx))}
-                      className="text-xs text-red-400 hover:underline flex items-center gap-1 cursor-pointer">
-                      <Trash2 className="w-3.5 h-3.5" /> លុប
-                    </button>
-                  )}
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div><label className="block text-[11px] text-gray-400 mb-1">ប្រភេទ (ខ្មែរ)</label>
-                    <input type="text" value={mat.khCategory} onChange={(e) => patchMaterial(idx, { khCategory: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" /></div>
-                  <div><label className="block text-[11px] text-gray-400 mb-1">ប្រភេទ (English)</label>
-                    <input type="text" value={mat.category} onChange={(e) => patchMaterial(idx, { category: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" /></div>
-                  <div><label className="block text-[11px] text-gray-400 mb-1">ឈ្មោះសម្ភារៈ (ខ្មែរ)</label>
-                    <input type="text" value={mat.khItem} onChange={(e) => patchMaterial(idx, { khItem: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" /></div>
-                  <div><label className="block text-[11px] text-gray-400 mb-1">ឈ្មោះសម្ភារៈ (English)</label>
-                    <input type="text" value={mat.item} onChange={(e) => patchMaterial(idx, { item: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" /></div>
-                  <div><label className="block text-[11px] text-gray-400 mb-1">ស្លាកម៉ាក/ស្តង់ដារ (ខ្មែរ)</label>
-                    <input type="text" value={mat.khOrigin} onChange={(e) => patchMaterial(idx, { khOrigin: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" /></div>
-                  <div><label className="block text-[11px] text-gray-400 mb-1">ស្លាកម៉ាក/ស្តង់ដារ (English)</label>
-                    <input type="text" value={mat.origin} onChange={(e) => patchMaterial(idx, { origin: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" /></div>
-                </div>
-                <div><label className="block text-[11px] text-gray-400 mb-1">លក្ខខណ្ឌធានា</label>
-                  <input type="text" value={mat.warranty} onChange={(e) => patchMaterial(idx, { warranty: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" /></div>
-
-                <div className="flex items-center gap-3">
-                  {mat.image && <img src={mat.image} alt="" className="w-14 h-14 rounded-lg object-cover border border-white/15" />}
-                  <div className="flex-1">
-                    <label className="flex items-center gap-1.5 text-[11px] text-gray-300 mb-1">
-                      <Upload className="w-3.5 h-3.5 text-[#E8BE68]" /> រូបតំណាងប្រភេទ
-                    </label>
-                    <input type="file" accept="image/*"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleImageFileUpload(f, (d) => patchMaterial(idx, { image: d }), showError, 400);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#E8BE68] file:text-black cursor-pointer" />
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-white/10 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">របស់ក្នុងប្រភេទនេះ ({mat.subItems.length} មុខ)</span>
-                    <button type="button"
-                      onClick={() => patchMaterial(idx, { subItems: [...mat.subItems, { name: 'ឈ្មោះសម្ភារៈថ្មី', spec: 'ព័ត៌មានលម្អិត', img: '' }] })}
-                      className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8BE68] text-[11px] font-bold flex items-center gap-1 cursor-pointer">
-                      <Plus className="w-3 h-3" /> បន្ថែមមុខ
-                    </button>
-                  </div>
-                  {mat.subItems.map((sub, sIdx) => (
-                    <div key={sIdx} className="p-3 rounded-xl bg-[#0B0D11] border border-white/10 flex gap-3">
-                      {sub.img ? <img src={sub.img} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" /> : <div className="w-16 h-16 rounded-lg bg-white/5 shrink-0" />}
-                      <div className="flex-1 space-y-2 min-w-0">
-                        <input type="text" value={sub.name} placeholder="ឈ្មោះ" onChange={(e) => patchSub(idx, sIdx, { name: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                        <input type="text" value={sub.spec} placeholder="ព័ត៌មានលម្អិត" onChange={(e) => patchSub(idx, sIdx, { spec: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white" />
-                        <div className="flex items-center gap-2">
-                          <input type="file" accept="image/*"
-                            onChange={(e) => {
-                              const f = e.target.files?.[0];
-                              if (f) handleImageFileUpload(f, (d) => patchSub(idx, sIdx, { img: d }), showError, 600);
-                            }}
-                            className="flex-1 min-w-0 text-[11px] text-gray-300 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-[#E8BE68] file:text-black cursor-pointer" />
-                          <button type="button"
-                            onClick={() => patchMaterial(idx, { subItems: mat.subItems.filter((_, k) => k !== sIdx) })}
-                            className="text-red-400 hover:underline text-[11px] flex items-center gap-1 cursor-pointer shrink-0">
-                            <Trash2 className="w-3 h-3" /> លុប
-                          </button>
-                        </div>
-                      </div>
-                    </div>
                   ))}
                 </div>
               </div>
-            ))}
 
-            <button type="button"
-              onClick={() => {
-                if (writeStorage(STORAGE_KEYS.materials, materialsMap, showError)) showToast('បានរក្សាទុកសម្ភារៈ និងការធានា!');
-              }}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-2 cursor-pointer">
-              <Save className="w-4 h-4" /> រក្សាទុកសម្ភារៈ
-            </button>
-          </div>
-        )}
+              <div className="rounded-xl bg-[#111827] border border-slate-800/90 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-900/70 text-slate-400 border-b border-slate-800">
+                      <tr>
+                        <th className="py-3 px-4 font-semibold">ឈ្មោះអតិថិជន</th>
+                        <th className="py-3 px-4 font-semibold">លេខទូរស័ព្ទ</th>
+                        <th className="py-3 px-4 font-semibold">ម៉ូដែល & ទីតាំង</th>
+                        <th className="py-3 px-4 font-semibold text-right">ថវិកាប៉ាន់ស្មាន</th>
+                        <th className="py-3 px-4 font-semibold">ស្ថានភាព</th>
+                        <th className="py-3 px-4 font-semibold text-right">សកម្មភាព</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70">
+                      {filteredQuotes.map((q) => (
+                        <tr key={q.id} className="hover:bg-slate-800/35 transition-colors">
+                          <td className="py-3 px-4 font-semibold text-white">{q.client_name}</td>
+                          <td className="py-3 px-4 font-mono tabular-nums text-slate-300">{q.phone}</td>
+                          <td className="py-3 px-4">
+                            <div className="font-medium text-blue-300">{q.project_type}</div>
+                            <div className="text-[11px] text-slate-400">{q.location}</div>
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-bold text-white tabular-nums">
+                            ${Number(q.budget_usd).toLocaleString()}
+                          </td>
+                          <td className="py-3 px-4">
+                            <select
+                              value={q.status}
+                              onChange={(e) => handleStatusChange(q.id, e.target.value)}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white focus:border-blue-500 focus:outline-none"
+                            >
+                              <option value="Pending">Pending (រង់ចាំពិនិត្យ)</option>
+                              <option value="Contacted">Contacted (បានទាក់ទងរួច)</option>
+                              <option value="Approved">Approved (អនុម័តសាងសង់)</option>
+                            </select>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleConvertQuoteToCustomer(q)}
+                                className="px-2.5 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                title="បញ្ចូលទៅក្នុង Customers"
+                              >
+                                <UserCheck className="w-3.5 h-3.5" />
+                                <span>បង្កើតអតិថិជន</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteQuote(q.id)}
+                                className="p-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
+                                title="លុប"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
 
-        {activeTab === 'blog' && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-extrabold text-white">គ្រប់គ្រងអត្ថបទ Blog</h2>
-
-            <form
-              onSubmit={handleSaveBlog}
-              className="p-5 rounded-2xl bg-[#121722] border border-[#E8BE68]/30 grid grid-cols-1 sm:grid-cols-2 gap-4"
-            >
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ប្រភេទអត្ថបទ</label>
-                <input
-                  type="text"
-                  value={blogForm.category}
-                  onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">កាលបរិច្ឆេទ</label>
-                <input
-                  type="text"
-                  value={blogForm.date}
-                  onChange={(e) => setBlogForm({ ...blogForm, date: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ចំណងជើង (English)</label>
-                <input
-                  type="text"
-                  required
-                  value={blogForm.title}
-                  onChange={(e) => setBlogForm({ ...blogForm, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ចំណងជើង (ខ្មែរ)</label>
-                <input
-                  type="text"
-                  required
-                  value={blogForm.khTitle}
-                  onChange={(e) => setBlogForm({ ...blogForm, khTitle: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="block text-xs text-gray-400 mb-1">សេចក្តីសង្ខេប</label>
-                <textarea
-                  rows={2}
-                  required
-                  value={blogForm.excerpt}
-                  onChange={(e) => setBlogForm({ ...blogForm, excerpt: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="flex items-center gap-1.5 text-xs text-gray-300 mb-1">
-                  <Upload className="w-3.5 h-3.5 text-[#E8BE68]" />
-                  <span>Upload រូបភាពអត្ថបទ</span>
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      handleImageFileUpload(
-                        file,
-                        (dataUrl) => setBlogForm({ ...blogForm, image: dataUrl }),
-                        showError
-                      );
+          {/* ================================================================
+              4. PROJECTS MANAGEMENT (គ្រប់គ្រងគម្រោងសាងសង់)
+             ================================================================ */}
+          {activeTab === 'projects' && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-bold text-white">
+                    គ្រប់គ្រងគម្រោងសាងសង់ & ម៉ូដែលផ្ទះ (Projects)
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    គ្រប់គ្រងវឌ្ឍនភាពការដ្ឋាន ម៉ូដែលផ្ទះ បន្ទប់ 360° និងព័ត៌មានបច្ចេកទេសបង្ហាញលើវេបសាយ
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (showProjectForm) {
+                      setShowProjectForm(false);
+                      setEditingId(null);
+                      setProjectForm(EMPTY_PROJECT_FORM);
+                    } else {
+                      setEditingId(null);
+                      setProjectForm(EMPTY_PROJECT_FORM);
+                      setShowProjectForm(true);
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#E8BE68] file:text-black cursor-pointer"
-                />
-              </div>
-              <div className="sm:col-span-2 flex gap-2">
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>{editingBlogId ? 'រក្សាទុកការកែប្រែ Blog' : 'បន្ថែមអត្ថបទ Blog'}</span>
+                  {showProjectForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  <span>{showProjectForm ? 'បិទទម្រង់' : 'បន្ថែមគម្រោងថ្មី'}</span>
                 </button>
-                {editingBlogId && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingBlogId(null);
-                      setBlogForm(EMPTY_BLOG_FORM);
-                    }}
-                    className="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold cursor-pointer"
-                  >
-                    បោះបង់
-                  </button>
-                )}
               </div>
-            </form>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {blogPosts.map((b) => (
-                <div
-                  key={b.id}
-                  className="rounded-2xl bg-[#121722] border border-white/10 overflow-hidden flex flex-col justify-between"
+              {showProjectForm && (
+                <form
+                  onSubmit={handleSaveProject}
+                  className="p-5 rounded-xl bg-[#111827] border border-blue-500/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
                 >
                   <div>
-                    <img src={b.image} alt={b.title} className="w-full h-36 object-cover" />
-                    <div className="p-4">
-                      <div className="text-[11px] text-[#E8BE68] font-bold">
-                        {b.category} • {b.date}
-                      </div>
-                      <h3 className="text-sm font-extrabold text-white mt-1">{b.khTitle}</h3>
-                      <p className="text-xs text-gray-400 mt-1">{b.excerpt}</p>
+                    <label className="block text-xs text-slate-400 mb-1">ប្រភេទ (Tag)</label>
+                    <input
+                      type="text"
+                      value={projectForm.tag}
+                      onChange={(e) => setProjectForm({ ...projectForm, tag: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">ឈ្មោះគម្រោង / ផ្ទះ (English) *</label>
+                    <input
+                      type="text"
+                      required
+                      value={projectForm.title}
+                      onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
+                      placeholder="e.g. Royal Modern Villa"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">ឈ្មោះគម្រោង / ផ្ទះ (ខ្មែរ) *</label>
+                    <input
+                      type="text"
+                      required
+                      value={projectForm.khTitle}
+                      onChange={(e) => setProjectForm({ ...projectForm, khTitle: e.target.value })}
+                      placeholder="ឧ. វីឡាទំនើបប្រណីត"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">តម្លៃសាងសង់ ($ USD) *</label>
+                    <input
+                      type="number"
+                      required
+                      value={projectForm.price}
+                      onChange={(e) => setProjectForm({ ...projectForm, price: e.target.value })}
+                      placeholder="120000"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">ប្រធានគម្រោង (Manager)</label>
+                    <input
+                      type="text"
+                      value={projectForm.manager}
+                      onChange={(e) => setProjectForm({ ...projectForm, manager: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">ស្ថានភាព & វឌ្ឍនភាព (%)</label>
+                    <div className="flex gap-2">
+                      <select
+                        value={projectForm.status}
+                        onChange={(e) =>
+                          setProjectForm({
+                            ...projectForm,
+                            status: e.target.value as ProjectFormState['status']
+                          })
+                        }
+                        className="w-1/2 px-2.5 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      >
+                        <option value="In Progress">In Progress</option>
+                        <option value="Planning">Planning</option>
+                        <option value="Completed">Completed</option>
+                        <option value="On Hold">On Hold</option>
+                      </select>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={projectForm.progress}
+                        onChange={(e) =>
+                          setProjectForm({ ...projectForm, progress: Number(e.target.value) })
+                        }
+                        className="w-1/2 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white font-mono"
+                      />
                     </div>
                   </div>
-                  <div className="px-4 pb-4 flex gap-2">
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">ទទឹង × បណ្តោយ</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={projectForm.width}
+                        onChange={(e) => setProjectForm({ ...projectForm, width: e.target.value })}
+                        className="w-1/2 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                      <input
+                        type="text"
+                        value={projectForm.length}
+                        onChange={(e) => setProjectForm({ ...projectForm, length: e.target.value })}
+                        className="w-1/2 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">ផ្ទៃក្រឡា / ជាន់ / ទីតាំង</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={projectForm.area}
+                        onChange={(e) => setProjectForm({ ...projectForm, area: e.target.value })}
+                        className="w-1/3 px-2 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                      <input
+                        type="number"
+                        value={projectForm.floors}
+                        onChange={(e) =>
+                          setProjectForm({ ...projectForm, floors: Number(e.target.value) })
+                        }
+                        className="w-1/4 px-2 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                      <input
+                        type="text"
+                        value={projectForm.location}
+                        onChange={(e) => setProjectForm({ ...projectForm, location: e.target.value })}
+                        className="w-5/12 px-2 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">កាលបរិច្ឆេទបញ្ចប់ & បន្ទប់</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="date"
+                        value={projectForm.endDate}
+                        onChange={(e) => setProjectForm({ ...projectForm, endDate: e.target.value })}
+                        className="w-1/2 px-2 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white font-mono"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        value={projectForm.bedrooms}
+                        onChange={(e) =>
+                          setProjectForm({ ...projectForm, bedrooms: Number(e.target.value) })
+                        }
+                        title="Bedrooms"
+                        className="w-1/4 px-2 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        value={projectForm.bathrooms}
+                        onChange={(e) =>
+                          setProjectForm({ ...projectForm, bathrooms: Number(e.target.value) })
+                        }
+                        title="Bathrooms"
+                        className="w-1/4 px-2 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2 lg:col-span-3 space-y-1.5">
+                    <label className="flex items-center gap-1.5 text-xs text-slate-300">
+                      <Upload className="w-3.5 h-3.5 text-blue-400" />
+                      <span>Upload រូបភាពម៉ូដែលផ្ទះ</span>
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          handleImageFileUpload(
+                            file,
+                            (dataUrl) => setProjectForm({ ...projectForm, image: dataUrl }),
+                            showError
+                          );
+                        }
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-slate-300 file:mr-2.5 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-semibold file:bg-blue-600 file:text-white cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2 lg:col-span-3 space-y-4 pt-4 border-t border-slate-800">
+                    <h3 className="text-sm font-bold text-blue-400">
+                      ព័ត៌មានលម្អិតរបស់ផ្ទះនេះ (បង្ហាញក្នុងផ្ទាំងលម្អិតរបស់ភ្ញៀវ)
+                    </h3>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-xs text-slate-400">ការពិពណ៌នា</label>
+                      <textarea
+                        rows={3}
+                        value={projectForm.description}
+                        onChange={(e) => patchForm({ description: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs text-slate-400">
+                        លក្ខណៈបច្ចេកទេសដែលរួមបញ្ចូល (មួយបន្ទាត់មួយមុខ)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={projectForm.specs.join('\n')}
+                        onChange={(e) => patchForm({ specs: e.target.value.split('\n') })}
+                        className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-white">
+                          រូបខាងក្នុង + 360° ({projectForm.interiorGallery.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => addRow('interiorGallery', { room: '', url: '' })}
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" /> បន្ថែមរូប
+                        </button>
+                      </div>
+                      {projectForm.interiorGallery.map((row, i) => (
+                        <div key={i} className="p-2.5 rounded-lg bg-[#0B1120] border border-slate-800 flex gap-3">
+                          {row.url ? (
+                            <img src={row.url} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" />
+                          ) : (
+                            <div className="w-16 h-16 rounded-lg bg-slate-800 shrink-0" />
+                          )}
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <input
+                              type="text"
+                              value={row.room}
+                              placeholder="ឈ្មោះបន្ទប់ ឧ. Living Room"
+                              onChange={(e) => patchRow('interiorGallery', i, { room: e.target.value })}
+                              className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white"
+                            />
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  if (f) handleImageFileUpload(f, (d) => patchRow('interiorGallery', i, { url: d }), showError, 700);
+                                }}
+                                className="flex-1 min-w-0 text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[11px] file:font-semibold file:bg-blue-600 file:text-white cursor-pointer"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => delRow('interiorGallery', i)}
+                                className="text-rose-400 hover:underline text-[11px] flex items-center gap-1 cursor-pointer shrink-0"
+                              >
+                                <Trash2 className="w-3 h-3" /> លុប
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-white">
+                          រូបខាងក្រៅ ({projectForm.exteriorViews.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => addRow('exteriorViews', { angle: '', url: '' })}
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" /> បន្ថែមរូប
+                        </button>
+                      </div>
+                      {projectForm.exteriorViews.map((row, i) => (
+                        <div key={i} className="p-2.5 rounded-lg bg-[#0B1120] border border-slate-800 flex gap-3">
+                          {row.url ? (
+                            <img src={row.url} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" />
+                          ) : (
+                            <div className="w-16 h-16 rounded-lg bg-slate-800 shrink-0" />
+                          )}
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <input
+                              type="text"
+                              value={row.angle}
+                              placeholder="ឈ្មោះមុំ ឧ. Front Facade"
+                              onChange={(e) => patchRow('exteriorViews', i, { angle: e.target.value })}
+                              className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white"
+                            />
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  if (f) handleImageFileUpload(f, (d) => patchRow('exteriorViews', i, { url: d }), showError, 700);
+                                }}
+                                className="flex-1 min-w-0 text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[11px] file:font-semibold file:bg-blue-600 file:text-white cursor-pointer"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => delRow('exteriorViews', i)}
+                                className="text-rose-400 hover:underline text-[11px] flex items-center gap-1 cursor-pointer shrink-0"
+                              >
+                                <Trash2 className="w-3 h-3" /> លុប
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-white">
+                          បន្ទប់ និងទំហំ — Floor Plan ({projectForm.roomSpecs.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            addRow('roomSpecs', {
+                              id: '',
+                              name: '',
+                              khName: '',
+                              dimensions: '',
+                              area: '',
+                              floor: '',
+                              details: ''
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" /> បន្ថែមបន្ទប់
+                        </button>
+                      </div>
+                      {projectForm.roomSpecs.map((rm, i) => (
+                        <div key={i} className="p-2.5 rounded-lg bg-[#0B1120] border border-slate-800 space-y-2">
+                          <div className="grid sm:grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={rm.khName}
+                              placeholder="ឈ្មោះបន្ទប់ (ខ្មែរ)"
+                              onChange={(e) => patchRow('roomSpecs', i, { khName: e.target.value })}
+                              className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white"
+                            />
+                            <input
+                              type="text"
+                              value={rm.name}
+                              placeholder="Room name (English)"
+                              onChange={(e) => patchRow('roomSpecs', i, { name: e.target.value })}
+                              className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white"
+                            />
+                            <input
+                              type="text"
+                              value={rm.dimensions}
+                              placeholder="ទំហំ ឧ. 7.5m × 5.8m"
+                              onChange={(e) => patchRow('roomSpecs', i, { dimensions: e.target.value })}
+                              className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white"
+                            />
+                            <input
+                              type="text"
+                              value={rm.area}
+                              placeholder="ផ្ទៃក្រឡា ឧ. 43.5 m²"
+                              onChange={(e) => patchRow('roomSpecs', i, { area: e.target.value })}
+                              className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white"
+                            />
+                            <input
+                              type="text"
+                              value={rm.floor}
+                              placeholder="ជាន់ ឧ. Ground Floor (E0)"
+                              onChange={(e) => patchRow('roomSpecs', i, { floor: e.target.value })}
+                              className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white"
+                            />
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={rm.details}
+                            placeholder="ការពិពណ៌នាបន្ទប់"
+                            onChange={(e) => patchRow('roomSpecs', i, { details: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => delRow('roomSpecs', i)}
+                            className="text-rose-400 hover:underline text-[11px] flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" /> លុបបន្ទប់នេះ
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2 lg:col-span-3 flex gap-2 pt-2">
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{editingId ? 'រក្សាទុកការកែប្រែ' : 'បន្ថែមគម្រោងថ្មី'}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
-                        setEditingBlogId(b.id);
-                        setBlogForm({
-                          category: b.category,
-                          date: b.date,
-                          title: b.title,
-                          khTitle: b.khTitle,
-                          excerpt: b.excerpt,
-                          image: b.image
-                        });
+                        setShowProjectForm(false);
+                        setEditingId(null);
+                        setProjectForm(EMPTY_PROJECT_FORM);
                       }}
-                      className="flex-1 py-2 rounded-lg bg-white/10 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                      className="px-4 py-2.5 rounded-lg bg-slate-800 text-xs font-semibold text-slate-300 cursor-pointer"
                     >
-                      <Edit3 className="w-3.5 h-3.5" /> កែប្រែ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteBlog(b.id)}
-                      className="px-3 py-2 rounded-lg bg-red-500/15 text-red-400 text-xs font-bold cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      បោះបង់
                     </button>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+                </form>
+              )}
 
-        {activeTab === 'about' && (
-          <div className="max-w-3xl space-y-5">
-            <h2 className="text-2xl font-extrabold text-white">គ្រប់គ្រងមាតិកាទំព័រអំពីយើង (About Us)</h2>
-
-            <div className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-3">
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ចំណងជើងធំ (English)</label>
-                <input
-                  type="text"
-                  value={aboutData.heroHeadline}
-                  onChange={(e) => setAboutData({ ...aboutData, heroHeadline: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">ចំណងជើងធំ (ភាសាខ្មែរ)</label>
-                <input
-                  type="text"
-                  value={aboutData.heroKhHeadline}
-                  onChange={(e) => setAboutData({ ...aboutData, heroKhHeadline: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">អំពីក្រុមហ៊ុន (Company Overview)</label>
-                <textarea
-                  rows={3}
-                  value={aboutData.overviewKm}
-                  onChange={(e) => setAboutData({ ...aboutData, overviewKm: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-gray-400 mb-1">បេសកកម្ម (Our Mission)</label>
-                  <textarea
-                    rows={3}
-                    value={aboutData.missionKm}
-                    onChange={(e) => setAboutData({ ...aboutData, missionKm: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-gray-400 mb-1">ចក្ខុវិស័យ (Our Vision)</label>
-                  <textarea
-                    rows={3}
-                    value={aboutData.visionKm}
-                    onChange={(e) => setAboutData({ ...aboutData, visionKm: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div>
-                  <label className="block text-[11px] text-gray-400 mb-1">Completed Projects</label>
-                  <input
-                    type="text"
-                    value={aboutData.statCompleted}
-                    onChange={(e) => setAboutData({ ...aboutData, statCompleted: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-[#E8BE68] font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-gray-400 mb-1">Professional Team</label>
-                  <input
-                    type="text"
-                    value={aboutData.statTeam}
-                    onChange={(e) => setAboutData({ ...aboutData, statTeam: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-[#E8BE68] font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-gray-400 mb-1">Years Experience</label>
-                  <input
-                    type="text"
-                    value={aboutData.statExperience}
-                    onChange={(e) => setAboutData({ ...aboutData, statExperience: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-[#E8BE68] font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-gray-400 mb-1">Client Satisfaction</label>
-                  <input
-                    type="text"
-                    value={aboutData.statSatisfaction}
-                    onChange={(e) => setAboutData({ ...aboutData, statSatisfaction: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-[#E8BE68] font-bold"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (writeStorage(STORAGE_KEYS.about, aboutData, showError)) {
-                    showToast('បានរក្សាទុកទិន្នន័យទំព័រអំពីយើង!');
-                  }
-                }}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center gap-2 cursor-pointer"
-              >
-                <Save className="w-4 h-4" /> រក្សាទុកទំព័រអំពីយើង
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'quotes' && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-extrabold text-white">បញ្ជីអតិថិជនសុំសម្រង់តម្លៃ</h2>
-            <div className="overflow-x-auto rounded-2xl bg-[#121722] border border-white/10">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-white/[0.04] text-gray-300">
-                  <tr>
-                    <th className="p-3.5">ឈ្មោះអតិថិជន</th>
-                    <th className="p-3.5">លេខទូរស័ព្ទ</th>
-                    <th className="p-3.5">ម៉ូដែលផ្ទះ</th>
-                    <th className="p-3.5">ថវិកាប៉ាន់ស្មាន</th>
-                    <th className="p-3.5">ស្ថានភាព</th>
-                    <th className="p-3.5">សកម្មភាព</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10">
-                  {quotes.map((q) => (
-                    <tr key={q.id}>
-                      <td className="p-3.5 font-bold text-white">{q.client_name}</td>
-                      <td className="p-3.5 text-gray-300">{q.phone}</td>
-                      <td className="p-3.5 text-[#E8BE68]">{q.project_type}</td>
-                      <td className="p-3.5 font-bold">${Number(q.budget_usd).toLocaleString()}</td>
-                      <td className="p-3.5">
-                        <select
-                          value={q.status}
-                          onChange={(e) => handleStatusChange(q.id, e.target.value)}
-                          className="px-2.5 py-1 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                        >
-                          <option value="Pending">Pending (រង់ចាំទាក់ទង)</option>
-                          <option value="Contacted">Contacted (បានទាក់ទងរួច)</option>
-                          <option value="Approved">Approved (ព្រមព្រៀងសាងសង់)</option>
-                        </select>
-                      </td>
-                      <td className="p-3.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {projects.map((p, idx) => {
+                  const progress = Number(p.progress ?? (85 - idx * 18));
+                  return (
+                    <div
+                      key={p.id}
+                      className="rounded-xl bg-[#111827] border border-slate-800/90 overflow-hidden flex flex-col justify-between"
+                    >
+                      <div>
+                        <img
+                          src={p.image}
+                          alt={p.title}
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = '/service-1.jpg';
+                          }}
+                          className="w-full h-40 object-cover"
+                        />
+                        <div className="p-4 space-y-2.5">
+                          <div className="flex justify-between items-start gap-2">
+                            <div>
+                              <div className="text-[11px] font-medium text-blue-400">{p.tag}</div>
+                              <h3 className="font-bold text-white text-sm mt-0.5">{p.title}</h3>
+                              <p className="text-xs text-slate-400">{p.khTitle}</p>
+                            </div>
+                            <span className="font-mono font-bold text-emerald-400 text-sm tabular-nums">
+                              ${Number(p.price).toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            {p.width} × {p.length} ({p.area}) · {p.floors} ជាន់ · {p.location}
+                          </div>
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-slate-400">{p.status || 'In Progress'}</span>
+                              <span className="font-mono font-bold text-white tabular-nums">{progress}%</span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full bg-blue-500 rounded-full"
+                                style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="px-4 pb-4 flex gap-2">
                         <button
                           type="button"
-                          onClick={() => handleDeleteQuote(q.id)}
-                          className="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 text-xs font-bold cursor-pointer"
+                          onClick={() => handleEditClick(p)}
+                          className="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-1 cursor-pointer"
                         >
-                          លុប
+                          <Edit3 className="w-3.5 h-3.5" /> កែប្រែ
                         </button>
-                      </td>
-                    </tr>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteProject(p.id)}
+                          className="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold flex items-center justify-center cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ================================================================
+              5. EMPLOYEES MANAGEMENT
+             ================================================================ */}
+          {activeTab === 'employees' && (
+            <EmployeesView
+              employees={employees}
+              projects={projects}
+              onSave={(next) => {
+                if (writeStorage(STORAGE_KEYS.employees, next, showError)) setEmployees(next);
+              }}
+              showToast={showToast}
+            />
+          )}
+
+          {/* ================================================================
+              6. FINANCE MANAGEMENT
+             ================================================================ */}
+          {activeTab === 'finance' && (
+            <FinanceView
+              finance={finance}
+              projects={projects}
+              onSave={(next) => {
+                if (writeStorage(STORAGE_KEYS.finance, next, showError)) setFinance(next);
+              }}
+              showToast={showToast}
+            />
+          )}
+
+          {/* ================================================================
+              7. DOCUMENTS MANAGEMENT
+             ================================================================ */}
+          {activeTab === 'documents' && (
+            <DocumentsView
+              documents={documents}
+              projects={projects}
+              onSave={(next) => {
+                if (writeStorage(STORAGE_KEYS.documents, next, showError)) setDocuments(next);
+              }}
+              showToast={showToast}
+              showError={showError}
+            />
+          )}
+
+          {/* ================================================================
+              8. NOTIFICATIONS CENTER
+             ================================================================ */}
+          {activeTab === 'notifications' && (
+            <NotificationsView
+              notifications={notifications}
+              onSave={(next) => {
+                if (writeStorage(STORAGE_KEYS.notifications, next, showError)) setNotifications(next);
+              }}
+              showToast={showToast}
+            />
+          )}
+
+          {/* ================================================================
+              9. SYSTEM SETTINGS (កំណត់ប្រព័ន្ធ)
+             ================================================================ */}
+          {activeTab === 'settings' && (
+            <div className="max-w-3xl space-y-6">
+              <div>
+                <h2 className="text-xl font-bold text-white">កំណត់ប្រព័ន្ធ និងព័ត៌មានក្រុមហ៊ុន (Settings)</h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  គ្រប់គ្រងព័ត៌មានទំនាក់ទំនង អត្រាតម្លៃគណនា សុវត្ថិភាពគណនី និងការស្ដារទិន្នន័យ
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-5 space-y-3">
+                <h3 className="text-sm font-bold text-white mb-2">ព័ត៌មានទំនាក់ទំនងក្រុមហ៊ុន</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {Object.entries(siteInfo).map(([key, val]) => (
+                    <div key={key}>
+                      <label className="block text-[11px] uppercase text-slate-400 mb-1">{key}</label>
+                      <input
+                        type="text"
+                        value={val}
+                        onChange={(e) => setSiteInfo({ ...siteInfo, [key]: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'pricing' && (
-          <div className="max-w-xl space-y-4">
-            <h2 className="text-2xl font-extrabold text-white">កំណត់តម្លៃសាងសង់ក្នុង ១ ម៉ែត្រការ៉េ ($/m²)</h2>
-            <div className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-4">
-              {Object.entries(rates).map(([key, val]) => (
-                <div key={key} className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-gray-300">{key} Rate ($):</span>
-                  <input
-                    type="number"
-                    value={val}
-                    onChange={(e) => setRates({ ...rates, [key]: Number(e.target.value) })}
-                    className="w-36 px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white text-right font-bold"
-                  />
                 </div>
-              ))}
-              <button
-                type="button"
-                onClick={() => {
-                  if (writeStorage(STORAGE_KEYS.rates, rates, showError)) {
-                    showToast('បានរក្សាទុកតម្លៃគណនាទៅទំព័រមុខ!');
-                  }
-                }}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Save className="w-4 h-4" /> រក្សាទុកតម្លៃ (Save Rates)
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'settings' && (
-          <div className="max-w-xl space-y-6">
-            <div className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-white">ព័ត៌មានទំនាក់ទំនងក្រុមហ៊ុន</h2>
-              <div className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-3">
-                {Object.entries(siteInfo).map(([key, val]) => (
-                  <div key={key}>
-                    <label className="block text-[11px] uppercase text-gray-400 mb-1">{key}</label>
-                    <input
-                      type="text"
-                      value={val}
-                      onChange={(e) => setSiteInfo({ ...siteInfo, [key]: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-                    />
-                  </div>
-                ))}
                 <button
                   type="button"
                   onClick={() => {
@@ -1823,56 +1919,648 @@ export default function AdminPanel() {
                       showToast('បានរក្សាទុកព័ត៌មានក្រុមហ៊ុនទៅទំព័រមុខ!');
                     }
                   }}
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Save className="w-4 h-4" /> រក្សាទុកការកំណត់
+                  <Save className="w-4 h-4" /> រក្សាទុកព័ត៌មានក្រុមហ៊ុន
+                </button>
+              </div>
+
+              <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-5 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-bold text-white">
+                  <KeyRound className="w-4 h-4 text-blue-400" />
+                  <span>ប្តូរលេខសម្ងាត់ Admin</span>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="password"
+                    value={newAdminPassword}
+                    onChange={(e) => setNewAdminPassword(e.target.value)}
+                    placeholder="វាយលេខសម្ងាត់ថ្មី (យ៉ាងតិច ៨ តួ)..."
+                    className="flex-1 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!newAdminPassword.trim()) return;
+                      api('/password', 'PUT', { password: newAdminPassword.trim() })
+                        .then(() => {
+                          setNewAdminPassword('');
+                          showToast('បានប្តូរលេខសម្ងាត់ Admin រួចរាល់!');
+                        })
+                        .catch((e) => showError(e.message));
+                    }}
+                    className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    រក្សាទុកលេខសម្ងាត់ថ្មី
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#111827] border border-rose-500/30 p-5 space-y-2.5">
+                <div className="text-sm font-bold text-rose-400">
+                  ស្ដារទិន្នន័យដើមឡើងវិញ (Reset Data)
+                </div>
+                <p className="text-xs text-slate-400">
+                  ប្រើប៊ូតុងនេះប្រសិនបើអ្នកចង់លុបការកែប្រែទាំងអស់ ហើយត្រឡប់ទៅប្រើទិន្នន័យដើមរបស់ប្រព័ន្ធវិញ។
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResetAllDefaults}
+                  className="px-4 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>ស្ដារទិន្នន័យដើមទាំងអស់</span>
                 </button>
               </div>
             </div>
+          )}
 
-            <div className="p-5 rounded-2xl bg-[#121722] border border-white/10 space-y-3">
-              <div className="flex items-center gap-2 text-sm font-extrabold text-[#E8BE68]">
-                <KeyRound className="w-4 h-4" />
-                <span>ប្តូរលេខសម្ងាត់ Admin</span>
+          {/* ================================================================
+              10. WEBSITE CMS (Hero, Services, Materials, Blog, About, Rates)
+             ================================================================ */}
+          {activeTab === 'cms' && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-bold text-white">គ្រប់គ្រងមាតិកាវេបសាយ (Website CMS)</h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  កែសម្រួលផ្ទាំង Hero Banner សេវាកម្ម សម្ភារៈសំណង់ អត្ថបទ Blog ទំព័រអំពីយើង និងតម្លៃគណនា $/m²
+                </p>
               </div>
-              <input
-                type="password"
-                value={newAdminPassword}
-                onChange={(e) => setNewAdminPassword(e.target.value)}
-                placeholder="វាយលេខសម្ងាត់ថ្មី..."
-                className="w-full px-3 py-2 rounded-lg bg-[#0B0D11] border border-white/15 text-xs text-white"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  if (!newAdminPassword.trim()) return;
-                  api('/password', 'PUT', { password: newAdminPassword.trim() })
-                    .then(() => { setNewAdminPassword(''); showToast('បានប្តូរលេខសម្ងាត់ Admin រួចរាល់!'); })
-                    .catch((e) => showError(e.message));
-                }}
-                className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer"
-              >
-                រក្សាទុកលេខសម្ងាត់ថ្មី
-              </button>
-            </div>
 
-            <div className="p-5 rounded-2xl bg-[#121722] border border-red-500/25 space-y-2.5">
-              <div className="text-sm font-extrabold text-red-400">ស្ដារទិន្នន័យដើមឡើងវិញ (Reset Data)</div>
-              <p className="text-xs text-gray-400">
-                ប្រើប៊ូតុងនេះប្រសិនបើអ្នកចង់លុបការកែប្រែទាំងអស់ ហើយត្រឡប់ទៅប្រើទិន្នន័យដើមរបស់វេបសាយវិញ។
-              </p>
-              <button
-                type="button"
-                onClick={handleResetAllDefaults}
-                className="px-4 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>ស្ដារទិន្នន័យដើមទាំងអស់</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-[#111827] border border-slate-800 rounded-lg w-fit">
+                {(
+                  [
+                    { id: 'hero', label: 'Hero Banner', icon: ImageIcon },
+                    { id: 'services', label: 'Services', icon: Compass },
+                    { id: 'materials', label: 'Materials', icon: Layers },
+                    { id: 'blog', label: 'Blog', icon: BookOpen },
+                    { id: 'about', label: 'About Us', icon: Info },
+                    { id: 'pricing', label: 'Pricing $/m²', icon: DollarSign }
+                  ] as const
+                ).map((sub) => {
+                  const Icon = sub.icon;
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setCmsSubTab(sub.id)}
+                      className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                        cmsSubTab === sub.id
+                          ? 'bg-blue-600 text-white'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{sub.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {cmsSubTab === 'hero' && (
+                <div className="max-w-3xl space-y-4">
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleAddHeroSlide}
+                      className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> បន្ថែម Slide ថ្មី
+                    </button>
+                  </div>
+                  {heroSlides.map((slide, idx) => (
+                    <div
+                      key={slide.id}
+                      className="p-5 rounded-xl bg-[#111827] border border-slate-800/90 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-blue-400">Slide #{idx + 1}</span>
+                        {heroSlides.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setHeroSlides(heroSlides.filter((_, i) => i !== idx))}
+                            className="text-xs text-rose-400 hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> លុប Slide
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          value={slide.titleMain || ''}
+                          placeholder="Title (EN)"
+                          onChange={(e) => {
+                            const next = [...heroSlides];
+                            next[idx] = { ...next[idx], titleMain: e.target.value };
+                            setHeroSlides(next);
+                          }}
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={slide.titleHighlight || ''}
+                          placeholder="Highlight (EN)"
+                          onChange={(e) => {
+                            const next = [...heroSlides];
+                            next[idx] = { ...next[idx], titleHighlight: e.target.value };
+                            setHeroSlides(next);
+                          }}
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={slide.khTitleMain}
+                          placeholder="Title (KH)"
+                          onChange={(e) => {
+                            const next = [...heroSlides];
+                            next[idx] = { ...next[idx], khTitleMain: e.target.value };
+                            setHeroSlides(next);
+                          }}
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={slide.khTitleHighlight}
+                          placeholder="Highlight (KH)"
+                          onChange={(e) => {
+                            const next = [...heroSlides];
+                            next[idx] = { ...next[idx], khTitleHighlight: e.target.value };
+                            setHeroSlides(next);
+                          }}
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={slide.khmerSub}
+                        onChange={(e) => {
+                          const next = [...heroSlides];
+                          next[idx] = { ...next[idx], khmerSub: e.target.value };
+                          setHeroSlides(next);
+                        }}
+                        className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            handleImageFileUpload(
+                              file,
+                              (dataUrl) => {
+                                const next = [...heroSlides];
+                                next[idx] = { ...next[idx], image: dataUrl };
+                                setHeroSlides(next);
+                              },
+                              showError
+                            );
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white cursor-pointer"
+                      />
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (writeStorage(STORAGE_KEYS.hero, heroSlides, showError)) {
+                        showToast('បានរក្សាទុកផ្ទាំង Hero Banner ទៅទំព័រមុខ!');
+                      }
+                    }}
+                    className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-2 cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" /> រក្សាទុក Hero Banner
+                  </button>
+                </div>
+              )}
+
+              {cmsSubTab === 'services' && (
+                <div className="max-w-3xl space-y-4">
+                  <form
+                    onSubmit={handleAddService}
+                    className="p-5 rounded-xl bg-[#111827] border border-slate-800/90 grid grid-cols-1 sm:grid-cols-2 gap-3"
+                  >
+                    <input
+                      type="text"
+                      required
+                      value={serviceForm.en}
+                      onChange={(e) => setServiceForm({ ...serviceForm, en: e.target.value })}
+                      placeholder="Service Name (English)"
+                      className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={serviceForm.km}
+                      onChange={(e) => setServiceForm({ ...serviceForm, km: e.target.value })}
+                      placeholder="ឈ្មោះសេវាកម្ម (ខ្មែរ)"
+                      className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                    <div className="sm:col-span-2">
+                      <button
+                        type="submit"
+                        className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" /> បន្ថែមសេវាកម្មថ្មី
+                      </button>
+                    </div>
+                  </form>
+
+                  <div className="space-y-2">
+                    {services.map((srv, idx) => (
+                      <div
+                        key={srv.id}
+                        className="p-3 rounded-xl bg-[#111827] border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
+                      >
+                        <input
+                          type="text"
+                          value={srv.en}
+                          onChange={(e) => {
+                            const next = [...services];
+                            next[idx] = { ...next[idx], en: e.target.value };
+                            setServices(next);
+                          }}
+                          className="sm:col-span-5 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={srv.km}
+                          onChange={(e) => {
+                            const next = [...services];
+                            next[idx] = { ...next[idx], km: e.target.value };
+                            setServices(next);
+                          }}
+                          className="sm:col-span-5 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-blue-300"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteService(srv.id)}
+                          className="sm:col-span-2 py-2 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> លុប
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSaveServicesList}
+                    className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-2 cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" /> រក្សាទុកបញ្ជីសេវាកម្ម
+                  </button>
+                </div>
+              )}
+
+              {cmsSubTab === 'materials' && (
+                <div className="max-w-3xl space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <select
+                      value={matTarget}
+                      onChange={(e) => setMatTarget(e.target.value)}
+                      className="flex-1 px-3 py-2 rounded-lg bg-[#111827] border border-slate-800 text-xs text-white"
+                    >
+                      <option value="default">ទាំងអស់ (ផ្ទះដែលមិនទាន់កំណត់ផ្ទាល់ខ្លួន)</option>
+                      {projects.map((pr) => (
+                        <option key={pr.id} value={String(pr.id)}>
+                          {pr.title}
+                          {materialsMap[String(pr.id)] ? ' ✓ កំណត់ផ្ទាល់ខ្លួន' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleAddMaterial}
+                      className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> បន្ថែមប្រភេទ
+                    </button>
+                  </div>
+
+                  {materials.map((mat, idx) => (
+                    <div
+                      key={mat.id}
+                      className="p-5 rounded-xl bg-[#111827] border border-slate-800/90 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-blue-400">
+                          {idx + 1}. {mat.khCategory}
+                        </span>
+                        {materials.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setMaterials(materials.filter((_, i) => i !== idx))}
+                            className="text-xs text-rose-400 hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> លុប
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          value={mat.khCategory}
+                          onChange={(e) => patchMaterial(idx, { khCategory: e.target.value })}
+                          placeholder="ប្រភេទ (ខ្មែរ)"
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={mat.category}
+                          onChange={(e) => patchMaterial(idx, { category: e.target.value })}
+                          placeholder="Category (EN)"
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={mat.khItem}
+                          onChange={(e) => patchMaterial(idx, { khItem: e.target.value })}
+                          placeholder="ឈ្មោះសម្ភារៈ (ខ្មែរ)"
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={mat.item}
+                          onChange={(e) => patchMaterial(idx, { item: e.target.value })}
+                          placeholder="Item (EN)"
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={mat.warranty}
+                        onChange={(e) => patchMaterial(idx, { warranty: e.target.value })}
+                        placeholder="លក្ខខណ្ឌធានា"
+                        className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                      <div className="pt-2 border-t border-slate-800 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-white">
+                            របស់ក្នុងប្រភេទនេះ ({mat.subItems.length} មុខ)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              patchMaterial(idx, {
+                                subItems: [
+                                  ...mat.subItems,
+                                  { name: 'ឈ្មោះសម្ភារៈថ្មី', spec: 'ព័ត៌មានលម្អិត', img: '' }
+                                ]
+                              })
+                            }
+                            className="px-2.5 py-1 rounded bg-slate-800 text-blue-300 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" /> បន្ថែមមុខ
+                          </button>
+                        </div>
+                        {mat.subItems.map((sub, sIdx) => (
+                          <div key={sIdx} className="p-2.5 rounded-lg bg-[#0B1120] border border-slate-800 flex gap-3">
+                            <div className="flex-1 space-y-2">
+                              <input
+                                type="text"
+                                value={sub.name}
+                                onChange={(e) => patchSub(idx, sIdx, { name: e.target.value })}
+                                className="w-full px-2.5 py-1.5 rounded bg-[#111827] border border-slate-700 text-xs text-white"
+                              />
+                              <input
+                                type="text"
+                                value={sub.spec}
+                                onChange={(e) => patchSub(idx, sIdx, { spec: e.target.value })}
+                                className="w-full px-2.5 py-1.5 rounded bg-[#111827] border border-slate-700 text-xs text-slate-300"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                patchMaterial(idx, {
+                                  subItems: mat.subItems.filter((_, k) => k !== sIdx)
+                                })
+                              }
+                              className="text-rose-400 text-xs cursor-pointer self-start"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (writeStorage(STORAGE_KEYS.materials, materialsMap, showError)) {
+                        showToast('បានរក្សាទុកសម្ភារៈ និងការធានា!');
+                      }
+                    }}
+                    className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-2 cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" /> រក្សាទុកសម្ភារៈ
+                  </button>
+                </div>
+              )}
+
+              {cmsSubTab === 'blog' && (
+                <div className="space-y-5">
+                  <form
+                    onSubmit={handleSaveBlog}
+                    className="p-5 rounded-xl bg-[#111827] border border-slate-800/90 grid grid-cols-1 sm:grid-cols-2 gap-4"
+                  >
+                    <input
+                      type="text"
+                      value={blogForm.category}
+                      onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}
+                      placeholder="Category"
+                      className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      value={blogForm.date}
+                      onChange={(e) => setBlogForm({ ...blogForm, date: e.target.value })}
+                      placeholder="Date"
+                      className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={blogForm.title}
+                      onChange={(e) => setBlogForm({ ...blogForm, title: e.target.value })}
+                      placeholder="Title (EN)"
+                      className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={blogForm.khTitle}
+                      onChange={(e) => setBlogForm({ ...blogForm, khTitle: e.target.value })}
+                      placeholder="ចំណងជើង (ខ្មែរ)"
+                      className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                    <textarea
+                      rows={2}
+                      required
+                      value={blogForm.excerpt}
+                      onChange={(e) => setBlogForm({ ...blogForm, excerpt: e.target.value })}
+                      placeholder="Excerpt"
+                      className="sm:col-span-2 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                    <div className="sm:col-span-2 flex gap-2">
+                      <button
+                        type="submit"
+                        className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>{editingBlogId ? 'រក្សាទុកការកែប្រែ Blog' : 'បន្ថែមអត្ថបទ Blog'}</span>
+                      </button>
+                      {editingBlogId && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingBlogId(null);
+                            setBlogForm(EMPTY_BLOG_FORM);
+                          }}
+                          className="px-4 py-2 rounded-lg bg-slate-800 text-xs font-semibold text-slate-300 cursor-pointer"
+                        >
+                          បោះបង់
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {blogPosts.map((b) => (
+                      <div
+                        key={b.id}
+                        className="rounded-xl bg-[#111827] border border-slate-800/90 overflow-hidden flex flex-col justify-between"
+                      >
+                        <div>
+                          <img
+                            src={b.image}
+                            alt={b.title}
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = '/service-3.jpg';
+                            }}
+                            className="w-full h-36 object-cover"
+                          />
+                          <div className="p-4">
+                            <div className="text-[11px] text-blue-400 font-semibold">
+                              {b.category} · {b.date}
+                            </div>
+                            <h3 className="text-sm font-bold text-white mt-1">{b.khTitle}</h3>
+                            <p className="text-xs text-slate-400 mt-1">{b.excerpt}</p>
+                          </div>
+                        </div>
+                        <div className="px-4 pb-4 flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingBlogId(b.id);
+                              setBlogForm({
+                                category: b.category,
+                                date: b.date,
+                                title: b.title,
+                                khTitle: b.khTitle,
+                                excerpt: b.excerpt,
+                                image: b.image
+                              });
+                            }}
+                            className="flex-1 py-2 rounded-lg bg-slate-800 text-xs font-semibold text-white flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" /> កែប្រែ
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBlog(b.id)}
+                            className="px-3 py-2 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-semibold cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {cmsSubTab === 'about' && (
+                <div className="max-w-3xl p-5 rounded-xl bg-[#111827] border border-slate-800/90 space-y-3">
+                  <input
+                    type="text"
+                    value={aboutData.heroHeadline}
+                    onChange={(e) => setAboutData({ ...aboutData, heroHeadline: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    value={aboutData.heroKhHeadline}
+                    onChange={(e) => setAboutData({ ...aboutData, heroKhHeadline: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                  />
+                  <textarea
+                    rows={3}
+                    value={aboutData.overviewKm}
+                    onChange={(e) => setAboutData({ ...aboutData, overviewKm: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <textarea
+                      rows={3}
+                      value={aboutData.missionKm}
+                      onChange={(e) => setAboutData({ ...aboutData, missionKm: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                    <textarea
+                      rows={3}
+                      value={aboutData.visionKm}
+                      onChange={(e) => setAboutData({ ...aboutData, visionKm: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (writeStorage(STORAGE_KEYS.about, aboutData, showError)) {
+                        showToast('បានរក្សាទុកទិន្នន័យទំព័រអំពីយើង!');
+                      }
+                    }}
+                    className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-2 cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" /> រក្សាទុកទំព័រអំពីយើង
+                  </button>
+                </div>
+              )}
+
+              {cmsSubTab === 'pricing' && (
+                <div className="max-w-xl p-5 rounded-xl bg-[#111827] border border-slate-800/90 space-y-4">
+                  {Object.entries(rates).map(([key, val]) => (
+                    <div key={key} className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase text-slate-300">{key} Rate ($):</span>
+                      <input
+                        type="number"
+                        value={val}
+                        onChange={(e) => setRates({ ...rates, [key]: Number(e.target.value) })}
+                        className="w-36 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white text-right font-mono font-bold"
+                      />
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (writeStorage(STORAGE_KEYS.rates, rates, showError)) {
+                        showToast('បានរក្សាទុកតម្លៃគណនាទៅទំព័រមុខ!');
+                      }
+                    }}
+                    className="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" /> រក្សាទុកតម្លៃ (Save Rates)
+                  </button>
+                </div>
+              )}
             </div>
-          </div>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

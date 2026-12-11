@@ -12,23 +12,52 @@ const rawUrl =
 
 const connStr = rawUrl.replace(/([?&])sslmode=[^&]+(&|$)/, '$1').replace(/[?&]$/, '');
 
-const pool = new Pool({
-  connectionString: connStr,
-  ssl: { rejectUnauthorized: false }
-});
+let pool;
+if (connStr) {
+  try {
+    pool = new Pool({
+      connectionString: connStr,
+      ssl: { rejectUnauthorized: false }
+    });
+  } catch {
+    console.warn('[AI Studio] PostgreSQL not connected — mock active');
+    pool = {
+      query: async () => ({ rows: [] }),
+      connect: async () => ({ query: async () => ({ rows: [] }), release: () => {} })
+    };
+  }
+} else {
+  console.warn('[AI Studio] POSTGRES_URL not set — PostgreSQL mock active');
+  pool = {
+    query: async () => ({ rows: [] }),
+    connect: async () => ({ query: async () => ({ rows: [] }), release: () => {} })
+  };
+}
 
 const app = express();
 const small = express.json({ limit: '20kb' });
 const big = express.json({ limit: '15mb' });
 
-const KEYS = ['projects', 'rates', 'hero', 'materials', 'services', 'blog', 'about', 'site'].map(
-  (k) => 'skyworld_admin_' + k
-);
+const KEYS = [
+  'projects',
+  'rates',
+  'hero',
+  'materials',
+  'services',
+  'blog',
+  'about',
+  'site',
+  'customers',
+  'employees',
+  'finance',
+  'documents',
+  'notifications'
+].map((k) => 'skyworld_admin_' + k);
 
 let initPromise = null;
 function initDb() {
   if (!connStr) {
-    throw new Error('Missing POSTGRES_URL environment variable');
+    return Promise.resolve();
   }
   if (!initPromise) {
     initPromise = (async () => {

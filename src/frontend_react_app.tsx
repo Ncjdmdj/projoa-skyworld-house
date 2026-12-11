@@ -667,7 +667,7 @@ const BrandLogo = ({
 }) => {
   const scale = size === 'sm' ? 'h-8' : 'h-8 sm:h-11';
   return (
-    <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none">
+    <div className="flex items-center gap-1.5 min-[400px]:gap-2 sm:gap-2.5 select-none max-w-full min-w-0">
       <div
         className={`${scale} aspect-square rounded-xl bg-gradient-to-br from-[#F3D184] via-[#E8BE68] to-[#B6842B] p-[1.5px] shadow-[0_0_20px_rgba(232,190,104,0.3)] shrink-0`}
       >
@@ -691,11 +691,11 @@ const BrandLogo = ({
           </svg>
         </div>
       </div>
-      <div className="leading-tight">
-        <div className="text-xs sm:text-base font-extrabold tracking-wide text-white whitespace-nowrap">
+      <div className="leading-tight min-w-0 flex-1">
+        <div className="text-[10px] min-[400px]:text-xs sm:text-base font-extrabold tracking-tight min-[400px]:tracking-wide text-white truncate">
           {brandTitle} <span className="text-[#E8BE68]">{brandHighlight}</span>
         </div>
-        <div className="text-[9px] sm:text-[10px] font-semibold tracking-widest text-[#E8BE68]/90 uppercase">
+        <div className="text-[8px] min-[420px]:text-[9px] sm:text-[10px] font-semibold tracking-wider sm:tracking-widest text-[#E8BE68]/90 uppercase truncate">
           {brandTagline}
         </div>
       </div>
@@ -1747,11 +1747,11 @@ export default function App() {
           1. TOP HEADER / NAVBAR
          ==================================================================== */}
       <header className="sticky top-0 z-40 w-full bg-[#0B0D11]/95 backdrop-blur-md border-b border-[#E8BE68]/25">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => navigateTo('home')}
-            className="text-left focus:outline-none min-w-0 shrink cursor-pointer"
+            className="text-left focus:outline-none min-w-0 flex-1 xl:flex-none overflow-hidden cursor-pointer"
           >
             <BrandLogo
               brandTitle={siteSettings.brandTitle}
