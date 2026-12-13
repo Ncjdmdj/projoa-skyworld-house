@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node server/server.js",
     "build": "vite build",
+    "lint": "tsc --noEmit",
     "start": "NODE_ENV=production node server/server.js"
   },
   "dependencies": {

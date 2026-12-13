@@ -136,7 +136,7 @@ export function CustomersView({
             setEditingId(null);
             setShowForm((prev) => !prev);
           }}
-          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
         >
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           <span>{showForm ? 'បិទទម្រង់' : 'បន្ថែមអតិថិជនថ្មី'}</span>
@@ -146,7 +146,7 @@ export function CustomersView({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl bg-[#111827] border border-blue-500/40 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          className="rounded-xl bg-[#091228] border border-[#D4A738]/70 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
         >
           <div>
             <label className="block text-xs text-slate-400 mb-1.5">ឈ្មោះអតិថិជន *</label>
@@ -232,7 +232,7 @@ export function CustomersView({
           <div className="sm:col-span-2 lg:col-span-3 flex justify-end gap-2 pt-2">
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold cursor-pointer"
             >
               {editingId ? 'រក្សាទុកការកែប្រែ' : 'រក្សាទុកអតិថិជន'}
             </button>
@@ -248,18 +248,18 @@ export function CustomersView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ស្វែងរកឈ្មោះ ទូរស័ព្ទ ឬទីតាំង..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#111827] border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#091228] border border-[#D4A738]/55 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[#111827] border border-slate-800 rounded-lg">
+        <div className="flex items-center gap-1 p-1 bg-[#091228] border border-[#D4A738]/55 rounded-lg">
           {['All', 'Active', 'Lead', 'Completed'].map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                statusFilter === st ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                statusFilter === st ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold' : 'text-slate-300 hover:text-[#F7CE5B]'
               }`}
             >
               {st}
@@ -268,7 +268,7 @@ export function CustomersView({
         </div>
       </div>
 
-      <div className="rounded-xl bg-[#111827] border border-slate-800/90 overflow-hidden">
+      <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-10 text-center space-y-3">
             <Users className="w-10 h-10 text-slate-600 mx-auto" />
@@ -287,7 +287,7 @@ export function CustomersView({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-900/70 text-slate-400 border-b border-slate-800">
+              <thead className="bg-[#050A17]/80 text-[#E9C97B] border-b border-[#D4A738]/25">
                 <tr>
                   <th className="py-3 px-4 font-semibold">អតិថិជន</th>
                   <th className="py-3 px-4 font-semibold">ទំនាក់ទំនង</th>
@@ -463,7 +463,7 @@ export function EmployeesView({
             setEditingId(null);
             setShowForm((prev) => !prev);
           }}
-          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
         >
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           <span>{showForm ? 'បិទទម្រង់' : 'បន្ថែមបុគ្គលិក'}</span>
@@ -473,7 +473,7 @@ export function EmployeesView({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl bg-[#111827] border border-blue-500/40 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="rounded-xl bg-[#091228] border border-[#D4A738]/70 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
           <div>
             <label className="block text-xs text-slate-400 mb-1.5">ឈ្មោះបុគ្គលិក *</label>
@@ -551,7 +551,7 @@ export function EmployeesView({
           <div className="flex items-end">
             <button
               type="submit"
-              className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer"
+              className="w-full py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold cursor-pointer"
             >
               {editingId ? 'រក្សាទុកការកែប្រែ' : 'បន្ថែមបុគ្គលិក'}
             </button>
@@ -567,17 +567,17 @@ export function EmployeesView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ស្វែងរកឈ្មោះ តួនាទី ឬគម្រោង..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#111827] border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#091228] border border-[#D4A738]/55 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#111827] border border-slate-800 rounded-lg">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#091228] border border-[#D4A738]/55 rounded-lg">
           {['All', 'Architecture', 'Engineering', 'Site Supervision', 'Finance & Admin'].map((dept) => (
             <button
               key={dept}
               type="button"
               onClick={() => setDeptFilter(dept)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                deptFilter === dept ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                deptFilter === dept ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold' : 'text-slate-300 hover:text-[#F7CE5B]'
               }`}
             >
               {dept}
@@ -586,10 +586,10 @@ export function EmployeesView({
         </div>
       </div>
 
-      <div className="rounded-xl bg-[#111827] border border-slate-800/90 overflow-hidden">
+      <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/70 text-slate-400 border-b border-slate-800">
+            <thead className="bg-[#050A17]/80 text-[#E9C97B] border-b border-[#D4A738]/25">
               <tr>
                 <th className="py-3 px-4 font-semibold">បុគ្គលិក</th>
                 <th className="py-3 px-4 font-semibold">តួនាទី & ផ្នែក</th>
@@ -772,7 +772,7 @@ export function FinanceView({
           <button
             type="button"
             onClick={() => setShowForm((p) => !p)}
-            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>{showForm ? 'បិទទម្រង់' : 'បន្ថែមប្រតិបត្តិការ'}</span>
@@ -781,25 +781,25 @@ export function FinanceView({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-4">
+        <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
           <div className="text-xs text-slate-400">ចំណូលបានទូទាត់ (Paid Income)</div>
           <div className="text-2xl font-extrabold text-emerald-400 font-mono tabular-nums mt-1">
             ${totalIncome.toLocaleString()}
           </div>
         </div>
-        <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-4">
+        <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
           <div className="text-xs text-slate-400">ចំណាយសរុប (Expenses)</div>
           <div className="text-2xl font-extrabold text-rose-400 font-mono tabular-nums mt-1">
             ${totalExpense.toLocaleString()}
           </div>
         </div>
-        <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-4">
+        <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
           <div className="text-xs text-slate-400">សមតុល្យសុទ្ធ (Net Balance)</div>
           <div className="text-2xl font-extrabold text-white font-mono tabular-nums mt-1">
             ${netBalance.toLocaleString()}
           </div>
         </div>
-        <div className="rounded-xl bg-[#111827] border border-slate-800/90 p-4">
+        <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
           <div className="text-xs text-slate-400">រង់ចាំទូទាត់ (Pending / Overdue)</div>
           <div className="text-2xl font-extrabold text-amber-400 font-mono tabular-nums mt-1">
             ${pendingReceivables.toLocaleString()}
@@ -810,7 +810,7 @@ export function FinanceView({
       {showForm && (
         <form
           onSubmit={handleAdd}
-          className="rounded-xl bg-[#111827] border border-blue-500/40 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="rounded-xl bg-[#091228] border border-[#D4A738]/70 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
           <div>
             <label className="block text-xs text-slate-400 mb-1.5">លេខយោង (Ref)</label>
@@ -879,7 +879,7 @@ export function FinanceView({
           <div className="flex items-end">
             <button
               type="submit"
-              className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer"
+              className="w-full py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold cursor-pointer"
             >
               រក្សាទុកប្រតិបត្តិការ
             </button>
@@ -887,14 +887,14 @@ export function FinanceView({
         </form>
       )}
 
-      <div className="flex items-center gap-1 p-1 bg-[#111827] border border-slate-800 rounded-lg w-fit">
+      <div className="flex items-center gap-1 p-1 bg-[#091228] border border-[#D4A738]/55 rounded-lg w-fit">
         {(['All', 'Income', 'Expense'] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTypeFilter(t)}
             className={`px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
-              typeFilter === t ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+              typeFilter === t ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold' : 'text-slate-300 hover:text-[#F7CE5B]'
             }`}
           >
             {t === 'All' ? 'ទាំងអស់ (All)' : t === 'Income' ? 'ចំណូល (Income)' : 'ចំណាយ (Expense)'}
@@ -902,10 +902,10 @@ export function FinanceView({
         ))}
       </div>
 
-      <div className="rounded-xl bg-[#111827] border border-slate-800/90 overflow-hidden">
+      <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/70 text-slate-400 border-b border-slate-800">
+            <thead className="bg-[#050A17]/80 text-[#E9C97B] border-b border-[#D4A738]/25">
               <tr>
                 <th className="py-3 px-4 font-semibold">លេខយោង</th>
                 <th className="py-3 px-4 font-semibold">បរិយាយ & ផ្នែក</th>
@@ -1080,7 +1080,7 @@ export function DocumentsView({
 
       <form
         onSubmit={handleUpload}
-        className="rounded-xl bg-[#111827] border border-slate-800/90 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
+        className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
       >
         <div>
           <label className="block text-xs text-slate-400 mb-1.5">ឈ្មោះឯកសារ *</label>
@@ -1120,7 +1120,7 @@ export function DocumentsView({
         </div>
         <button
           type="submit"
-          className="py-2 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+          className="py-2 px-4 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Upload className="w-4 h-4" />
           <span>បញ្ចូលឯកសារ</span>
@@ -1135,17 +1135,17 @@ export function DocumentsView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ស្វែងរកឯកសារ..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#111827] border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#091228] border border-[#D4A738]/55 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#111827] border border-slate-800 rounded-lg">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#091228] border border-[#D4A738]/55 rounded-lg">
           {['All', 'Blueprints', 'Contracts', 'Permits', 'PDF Reports'].map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCatFilter(cat)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
-                catFilter === cat ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                catFilter === cat ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold' : 'text-slate-300 hover:text-[#F7CE5B]'
               }`}
             >
               {cat}
@@ -1158,7 +1158,7 @@ export function DocumentsView({
         {filtered.map((doc) => (
           <div
             key={doc.id}
-            className="rounded-xl bg-[#111827] border border-slate-800/90 p-4 flex items-center justify-between gap-4 hover:border-slate-700 transition-colors"
+            className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4 flex items-center justify-between gap-4 hover:border-slate-700 transition-colors"
           >
             <div className="flex items-start gap-3 min-w-0">
               <div className="w-10 h-10 rounded-lg bg-blue-600/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
@@ -1244,14 +1244,14 @@ export function NotificationsView({
         </button>
       </div>
 
-      <div className="flex items-center gap-1 p-1 bg-[#111827] border border-slate-800 rounded-lg w-fit">
+      <div className="flex items-center gap-1 p-1 bg-[#091228] border border-[#D4A738]/55 rounded-lg w-fit">
         {(['All', 'Unread'] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setFilter(tab)}
             className={`px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
-              filter === tab ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+              filter === tab ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold' : 'text-slate-300 hover:text-[#F7CE5B]'
             }`}
           >
             {tab === 'All' ? `ទាំងអស់ (${notifications.length})` : `មិនទាន់អាន (${unreadCount})`}
@@ -1259,7 +1259,7 @@ export function NotificationsView({
         ))}
       </div>
 
-      <div className="rounded-xl bg-[#111827] border border-slate-800/90 divide-y divide-slate-800/80">
+      <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] divide-y divide-slate-800/80">
         {displayed.length === 0 ? (
           <div className="p-10 text-center space-y-2">
             <Bell className="w-9 h-9 text-slate-600 mx-auto" />
