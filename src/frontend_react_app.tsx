@@ -1956,7 +1956,7 @@ export default function App() {
             {/* ==============================================================
                 2. FULL-BLEED HERO BANNER (BLACK & KHMER ROYAL GOLD)
                ============================================================== */}
-            <section className="group/hero relative w-full min-h-[360px] sm:min-h-[385px] lg:min-h-[405px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#031B0F]">
+            <section className="group/hero relative w-full min-h-[500px] sm:min-h-[560px] lg:min-h-[615px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#031B0F]">
               <img
                 src={currentSlide.image}
                 alt={`${currentSlide.titleMain} ${currentSlide.titleHighlight}`}
@@ -2075,7 +2075,7 @@ export default function App() {
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
-              <div className="relative z-20 max-w-[1400px] mx-auto px-10 sm:px-14 lg:px-16 w-full py-6 sm:py-8">
+              <div className="relative z-20 max-w-[1400px] mx-auto px-10 sm:px-14 lg:px-16 w-full py-10 sm:py-14">
                 {/* Mobile Floating Script */}
                 <div className="text-right mb-3 sm:hidden select-none pointer-events-none transform -rotate-3 pr-1">
                   <div className="font-script text-xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
@@ -2087,7 +2087,7 @@ export default function App() {
                 </div>
 
                 {/* Desktop Floating Script Top-Right */}
-                <div className="hidden sm:block absolute top-5 left-40 lg:left-48 text-left select-none pointer-events-none transform -rotate-6">
+                <div className="hidden sm:block absolute top-8 right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
                   <div
                     className={`${
                       lang === 'km' ? 'font-sans font-bold text-xl lg:text-2xl' : 'font-script text-3xl lg:text-[40px] leading-none'
@@ -2157,14 +2157,6 @@ export default function App() {
                       <span>{t.exploreProjects}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setVideoModalOpen(true)}
-                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#E8BE68]/80 bg-[#031B0F]/75 px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-lg transition hover:bg-[#0A3520] hover:border-[#FCE49E] whitespace-nowrap"
-                    >
-                      <Play className="w-4 h-4 fill-current" />
-                      <span>{lang === 'km' ? 'មើលវីដេអូ' : 'Watch Video'}</span>
-                    </button>
                   </div>
                 </div>
               </div>
@@ -2189,7 +2181,7 @@ export default function App() {
             {/* ==============================================================
                 3. STATS STRIP (BLACK & GOLD KBACH CORNERS + MARQUEE)
                ============================================================== */}
-            <section className="w-full bg-[#031B0F] border-b border-[#E8BE68]/45 overflow-hidden py-2 sm:py-2.5 relative">
+            <section className="w-full bg-[#031B0F] border-b border-[#E8BE68]/45 overflow-hidden py-3.5 sm:py-4 relative">
               <KhmerCornerFiligreeSVG position="tl" />
               <KhmerCornerFiligreeSVG position="tr" />
               <KhmerCornerFiligreeSVG position="bl" />
@@ -2329,8 +2321,8 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3.5 flex-1">
-                    {projects.slice(0, 3).map((project) => (
+                  <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5 flex-1">
+                    {projects.slice(0, 4).map((project) => (
                       <div
                         key={project.id}
                         onClick={() => openProjectModal(project, 'interior')}
