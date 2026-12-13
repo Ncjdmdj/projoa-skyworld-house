@@ -65,6 +65,7 @@ export async function api(path: string, method = 'GET', body?: unknown) {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (memoryToken) {
     headers.Authorization = `Bearer ${memoryToken}`;
+    headers['X-Auth-Token'] = memoryToken;
   }
   const res = await fetch('/api' + path, {
     method,
@@ -83,8 +84,18 @@ export async function api(path: string, method = 'GET', body?: unknown) {
 }
 
 export async function login(password: string, username = ''): Promise<AuthUser> {
-  const { token, user } = await api('/login', 'POST', { username, password });
-  saveSession(token, user);
+  const data = await api('/login', 'POST', { username, password });
+  if (!data?.token) {
+    throw new ApiError('Invalid login response from server', 500);
+  }
+  const user: AuthUser = data.user || {
+    id: username && username !== 'admin' ? username : 'admin',
+    username: username || 'admin',
+    name: username && username !== 'admin' ? username : 'Skyworld Admin',
+    role: 'admin',
+    department: 'Executive'
+  };
+  saveSession(data.token, user);
   return user;
 }
 
@@ -98,16 +109,26 @@ export async function logout() {
   }
 }
 
-export async function hydrate(isAdmin: boolean) {
+export async function hydrate(isAdmin: boolean, throwOnAuthError = false) {
   const data = await api('/data');
-  for (const [k, v] of Object.entries(data)) localStorage.setItem(k, JSON.stringify(v));
+  for (const [k, v] of Object.entries(data)) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {
+      // ignore storage quota errors during hydrate
+    }
+  }
   localStorage.removeItem(QUOTES);
   if (isAdmin && memoryToken) {
     try {
-      const me = await api('/me');
+      const me = await api('/me').catch((err) => {
+        if (err instanceof ApiError && err.status === 404) return null;
+        throw err;
+      });
       if (me?.user) saveSession(memoryToken, me.user);
       localStorage.setItem(QUOTES, JSON.stringify(await api('/quotes')));
-    } catch {
+    } catch (err) {
+      if (throwOnAuthError) throw err;
       saveSession('', null);
     }
   }

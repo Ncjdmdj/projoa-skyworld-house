@@ -54,6 +54,26 @@ const KEYS = [
   'notifications'
 ].map((k) => 'skyworld_admin_' + k);
 
+const MANAGER_ALLOWED_KEYS = [
+  'projects',
+  'customers',
+  'employees',
+  'finance',
+  'documents',
+  'notifications'
+].map((k) => 'skyworld_admin_' + k);
+
+const STAFF_ALLOWED_KEYS = ['projects', 'documents', 'notifications'].map(
+  (k) => 'skyworld_admin_' + k
+);
+
+const hash = (p, salt) => crypto.scryptSync(String(p), salt, 32).toString('hex');
+const safeEqual = (a, b) => {
+  const bufA = Buffer.from(String(a));
+  const bufB = Buffer.from(String(b));
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+};
+
 let initPromise = null;
 function initDb() {
   if (!connStr) {
@@ -80,11 +100,11 @@ function initDb() {
         );
       `);
       const { rows } = await pool.query("SELECT v FROM skyworld_kv WHERE k = 'auth'");
-      if (rows.length === 0 && process.env.ADMIN_PASSWORD) {
+      if (rows.length === 0) {
+        const initialPassword = process.env.ADMIN_PASSWORD || 'skyworld123';
         const salt = crypto.randomBytes(16).toString('hex');
-        const hash = crypto.scryptSync(process.env.ADMIN_PASSWORD, salt, 32).toString('hex');
         await pool.query("INSERT INTO skyworld_kv (k, v) VALUES ('auth', $1)", [
-          JSON.stringify({ salt, hash })
+          JSON.stringify({ salt, hash: hash(initialPassword, salt) })
         ]);
       }
     })().catch((err) => {
@@ -95,21 +115,93 @@ function initDb() {
   return initPromise;
 }
 
-const SECRET = process.env.ADMIN_PASSWORD || 'skyworld-fallback-secret';
-function signToken(exp) {
-  const sig = crypto.createHmac('sha256', SECRET).update(String(exp)).digest('hex');
-  return `${exp}.${sig}`;
+const SECRET = process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || 'skyworld-fallback-secret';
+
+function signToken(user) {
+  const payload = { exp: Date.now() + 8 * 3600000, user };
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', SECRET).update(encoded).digest('base64url');
+  return `${encoded}.${sig}`;
 }
 
-function verifyToken(token = '') {
-  const [exp, sig] = String(token).split('.');
-  if (!exp || !sig || Number(exp) < Date.now()) return false;
-  const expected = crypto.createHmac('sha256', SECRET).update(exp).digest('hex');
-  return sig.length === expected.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+function extractToken(req) {
+  const authHeader = String(req.get('authorization') || '').trim();
+  const fallbackHeader = String(req.get('x-auth-token') || '').trim();
+  const raw = authHeader || fallbackHeader;
+  if (!raw) return '';
+  if (raw.toLowerCase().startsWith('bearer ')) return raw.slice(7).trim();
+  return raw;
 }
 
-const admin = (req, res, next) =>
-  verifyToken(req.get('authorization')) ? next() : res.status(401).json({ error: 'Unauthorized' });
+function getSession(req) {
+  const token = extractToken(req);
+  if (!token) return null;
+  const dot = token.indexOf('.');
+  if (dot <= 0) return null;
+  const encoded = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
+  if (!encoded || !sig) return null;
+  const expectedSig = crypto.createHmac('sha256', SECRET).update(encoded).digest('base64url');
+  if (!safeEqual(sig, expectedSig)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+    if (!payload || !payload.user || Number(payload.exp) <= Date.now()) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+const requireAuth = (req, res, next) => {
+  const sess = getSession(req);
+  if (!sess) return res.status(401).json({ error: 'Unauthorized' });
+  req.user = sess.user;
+  next();
+};
+
+const requireAdminOrManager = (req, res, next) => {
+  const sess = getSession(req);
+  if (!sess) return res.status(401).json({ error: 'Unauthorized' });
+  if (sess.user.role !== 'admin' && sess.user.role !== 'manager') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  req.user = sess.user;
+  next();
+};
+
+const requireAdmin = (req, res, next) => {
+  const sess = getSession(req);
+  if (!sess) return res.status(401).json({ error: 'Unauthorized' });
+  if (sess.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+  req.user = sess.user;
+  next();
+};
+
+const sanitizeUser = (u) => ({
+  id: u.id,
+  username: u.username,
+  name: u.name,
+  role: u.role,
+  department: u.department || '',
+  active: u.active !== false,
+  createdAt: u.createdAt || ''
+});
+
+async function loadUsers() {
+  if (!connStr) return [];
+  const { rows } = await pool.query("SELECT v FROM skyworld_kv WHERE k = 'users'");
+  return Array.isArray(rows[0]?.v) ? rows[0].v : [];
+}
+
+async function saveUsers(users) {
+  if (!connStr) return;
+  await pool.query(
+    "INSERT INTO skyworld_kv (k, v) VALUES ('users', $1) ON CONFLICT (k) DO UPDATE SET v = $1",
+    [JSON.stringify(users)]
+  );
+}
 
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 async function notifyTelegram(q) {
@@ -129,33 +221,192 @@ async function notifyTelegram(q) {
 app.post('/api/login', small, async (req, res) => {
   try {
     await initDb();
-    const { rows } = await pool.query("SELECT v FROM skyworld_kv WHERE k = 'auth'");
-    const auth = rows[0]?.v;
-    if (!auth) return res.status(500).json({ error: 'ADMIN_PASSWORD not configured' });
+    const usernameInput = String(req.body?.username || '').trim().toLowerCase();
+    const passwordInput = String(req.body?.password || '');
+    if (!passwordInput) {
+      return res.status(400).json({ error: 'Password required' });
+    }
 
-    const inputHash = crypto.scryptSync(String(req.body?.password || ''), auth.salt, 32).toString('hex');
-    const ok = crypto.timingSafeEqual(Buffer.from(inputHash), Buffer.from(auth.hash));
-    if (!ok) return res.status(401).json({ error: 'Wrong password' });
+    let authUser = null;
 
-    const token = signToken(Date.now() + 8 * 3600000);
-    res.json({ token });
+    if (!usernameInput || usernameInput === 'admin') {
+      const envAdminPass = process.env.ADMIN_PASSWORD;
+      const matchesEnv = Boolean(envAdminPass) && safeEqual(passwordInput, envAdminPass);
+      let matchesDb = false;
+      if (connStr) {
+        const { rows } = await pool.query("SELECT v FROM skyworld_kv WHERE k = 'auth'");
+        const auth = rows[0]?.v;
+        if (auth?.salt && auth?.hash) {
+          matchesDb = safeEqual(hash(passwordInput, auth.salt), auth.hash);
+        }
+      } else if (!envAdminPass) {
+        matchesDb = safeEqual(passwordInput, 'skyworld123');
+      }
+
+      if (!matchesEnv && !matchesDb) {
+        return res.status(401).json({ error: 'Wrong password' });
+      }
+      authUser = {
+        id: 'admin',
+        username: 'admin',
+        name: 'Skyworld Admin',
+        role: 'admin',
+        department: 'Executive'
+      };
+    } else {
+      const users = await loadUsers();
+      const found = users.find((u) => String(u.username || '').toLowerCase() === usernameInput);
+      if (!found || found.active === false) {
+        return res.status(401).json({ error: 'Invalid username or password' });
+      }
+      if (!safeEqual(hash(passwordInput, found.salt), found.hash)) {
+        return res.status(401).json({ error: 'Invalid username or password' });
+      }
+      authUser = {
+        id: found.id,
+        username: found.username,
+        name: found.name,
+        role: found.role,
+        department: found.department || ''
+      };
+    }
+
+    const token = signToken(authUser);
+    res.json({ token, user: authUser });
   } catch (e) {
     console.error('LOGIN ERROR:', e);
     res.status(500).json({ error: e.message });
   }
 });
 
-app.put('/api/password', admin, small, async (req, res) => {
+app.post('/api/logout', (req, res) => {
+  res.json({ ok: true });
+});
+
+app.get('/api/me', requireAuth, (req, res) => {
+  res.json({ user: req.user });
+});
+
+app.put('/api/password', requireAdmin, small, async (req, res) => {
   try {
     await initDb();
     const p = String(req.body?.password || '');
     if (p.length < 8) return res.status(400).json({ error: 'Min 8 characters' });
     const salt = crypto.randomBytes(16).toString('hex');
-    const hash = crypto.scryptSync(p, salt, 32).toString('hex');
     await pool.query(
       "INSERT INTO skyworld_kv (k, v) VALUES ('auth', $1) ON CONFLICT (k) DO UPDATE SET v = $1",
-      [JSON.stringify({ salt, hash })]
+      [JSON.stringify({ salt, hash: hash(p, salt) })]
     );
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get('/api/users', requireAdminOrManager, async (req, res) => {
+  try {
+    await initDb();
+    const users = await loadUsers();
+    res.json(users.map(sanitizeUser));
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post('/api/users', requireAdminOrManager, small, async (req, res) => {
+  try {
+    await initDb();
+    const b = req.body || {};
+    const username = String(b.username || '').trim().toLowerCase();
+    const name = String(b.name || '').trim().slice(0, 80);
+    const password = String(b.password || '');
+    const role = b.role === 'manager' ? 'manager' : b.role === 'staff' ? 'staff' : '';
+    const department = String(b.department || '').trim().slice(0, 60);
+
+    if (!/^[a-z0-9._-]{3,32}$/.test(username) || username === 'admin') {
+      return res.status(400).json({ error: 'Username must be 3-32 valid characters (letters, numbers, ., _, -)' });
+    }
+    if (!name) return res.status(400).json({ error: 'Name is required' });
+    if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    if (!role) return res.status(400).json({ error: 'Role must be manager or staff' });
+    if (req.user.role === 'manager' && role !== 'staff') {
+      return res.status(403).json({ error: 'Managers can only create staff accounts' });
+    }
+
+    const users = await loadUsers();
+    if (users.some((u) => u.username.toLowerCase() === username)) {
+      return res.status(409).json({ error: 'Username already exists' });
+    }
+
+    const salt = crypto.randomBytes(16).toString('hex');
+    const userObj = {
+      id: crypto.randomUUID(),
+      username,
+      name,
+      role,
+      department,
+      active: true,
+      salt,
+      hash: hash(password, salt),
+      createdAt: new Date().toISOString().slice(0, 10)
+    };
+    await saveUsers([userObj, ...users]);
+    res.status(201).json(sanitizeUser(userObj));
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.put('/api/users/:id', requireAdminOrManager, small, async (req, res) => {
+  try {
+    await initDb();
+    const users = await loadUsers();
+    const idx = users.findIndex((u) => u.id === req.params.id);
+    if (idx === -1) return res.status(404).json({ error: 'User not found' });
+
+    const existing = users[idx];
+    if (req.user.role === 'manager' && existing.role !== 'staff') {
+      return res.status(403).json({ error: 'Managers can only modify staff accounts' });
+    }
+
+    const b = req.body || {};
+    const next = { ...existing };
+    if (typeof b.name === 'string' && b.name.trim()) next.name = b.name.trim().slice(0, 80);
+    if (typeof b.department === 'string') next.department = b.department.trim().slice(0, 60);
+    if (typeof b.active === 'boolean') next.active = b.active;
+    if (b.role === 'manager' || b.role === 'staff') {
+      if (req.user.role !== 'admin' && b.role !== 'staff') {
+        return res.status(403).json({ error: 'Only Admin can assign Manager role' });
+      }
+      next.role = b.role;
+    }
+    if (typeof b.password === 'string' && b.password.length > 0) {
+      if (b.password.length < 8) {
+        return res.status(400).json({ error: 'Password must be at least 8 characters' });
+      }
+      const salt = crypto.randomBytes(16).toString('hex');
+      next.salt = salt;
+      next.hash = hash(b.password, salt);
+    }
+
+    users[idx] = next;
+    await saveUsers(users);
+    res.json(sanitizeUser(next));
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.delete('/api/users/:id', requireAdminOrManager, async (req, res) => {
+  try {
+    await initDb();
+    const users = await loadUsers();
+    const existing = users.find((u) => u.id === req.params.id);
+    if (!existing) return res.status(404).json({ error: 'User not found' });
+    if (req.user.role === 'manager' && existing.role !== 'staff') {
+      return res.status(403).json({ error: 'Managers can only delete staff accounts' });
+    }
+    await saveUsers(users.filter((u) => u.id !== req.params.id));
     res.json({ ok: true });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -165,7 +416,7 @@ app.put('/api/password', admin, small, async (req, res) => {
 app.get('/api/data', async (req, res) => {
   try {
     await initDb();
-    const { rows } = await pool.query("SELECT k, v FROM skyworld_kv WHERE k != 'auth'");
+    const { rows } = await pool.query("SELECT k, v FROM skyworld_kv WHERE k NOT IN ('auth', 'users')");
     const out = {};
     for (const r of rows) out[r.k] = r.v;
     res.json(out);
@@ -175,13 +426,20 @@ app.get('/api/data', async (req, res) => {
   }
 });
 
-app.put('/api/data/:key', admin, big, async (req, res) => {
+app.put('/api/data/:key', requireAuth, big, async (req, res) => {
   try {
     await initDb();
-    if (!KEYS.includes(req.params.key)) return res.sendStatus(404);
+    const key = req.params.key;
+    if (!KEYS.includes(key)) return res.sendStatus(404);
+    if (req.user.role === 'manager' && !MANAGER_ALLOWED_KEYS.includes(key)) {
+      return res.status(403).json({ error: 'Managers cannot modify this section' });
+    }
+    if (req.user.role === 'staff' && !STAFF_ALLOWED_KEYS.includes(key)) {
+      return res.status(403).json({ error: 'Staff cannot modify this section' });
+    }
     await pool.query(
       'INSERT INTO skyworld_kv (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2',
-      [req.params.key, JSON.stringify(req.body.value)]
+      [key, JSON.stringify(req.body.value)]
     );
     res.json({ ok: true });
   } catch (e) {
@@ -189,10 +447,10 @@ app.put('/api/data/:key', admin, big, async (req, res) => {
   }
 });
 
-app.delete('/api/data', admin, async (req, res) => {
+app.delete('/api/data', requireAdmin, async (req, res) => {
   try {
     await initDb();
-    await pool.query("DELETE FROM skyworld_kv WHERE k != 'auth'");
+    await pool.query("DELETE FROM skyworld_kv WHERE k NOT IN ('auth', 'users')");
     res.json({ ok: true });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -226,7 +484,7 @@ app.post('/api/quotes', small, async (req, res) => {
   }
 });
 
-app.get('/api/quotes', admin, async (req, res) => {
+app.get('/api/quotes', requireAuth, async (req, res) => {
   try {
     await initDb();
     const { rows } = await pool.query('SELECT * FROM skyworld_quotes ORDER BY id DESC');
@@ -236,7 +494,7 @@ app.get('/api/quotes', admin, async (req, res) => {
   }
 });
 
-app.put('/api/quotes', admin, big, async (req, res) => {
+app.put('/api/quotes', requireAdminOrManager, big, async (req, res) => {
   try {
     await initDb();
     const list = Array.isArray(req.body.value) ? req.body.value : [];

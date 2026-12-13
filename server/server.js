@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
 const FILE = new URL('./db.json', import.meta.url);
-let db = { data: {}, quotes: null, users: [] };
+let db = { data: {}, quotes: null, users: [], tokenVersion: 1 };
 try {
   if (fs.existsSync(FILE)) {
     const parsed = JSON.parse(fs.readFileSync(FILE, 'utf8'));
@@ -16,11 +16,12 @@ try {
       data: parsed.data || {},
       quotes: parsed.quotes ?? null,
       users: Array.isArray(parsed.users) ? parsed.users : [],
-      auth: parsed.auth
+      auth: parsed.auth,
+      tokenVersion: Number(parsed.tokenVersion) || 1
     };
   }
 } catch {
-  db = { data: {}, quotes: null, users: [] };
+  db = { data: {}, quotes: null, users: [], tokenVersion: 1 };
 }
 
 const save = () => {
@@ -80,7 +81,7 @@ const STAFF_ALLOWED_KEYS = ['projects', 'documents', 'notifications'].map(
   (k) => 'skyworld_admin_' + k
 );
 
-const sessions = new Map();
+const revokedTokens = new Set();
 const hits = new Map();
 const limit = (max) => (req, res, next) => {
   const k = req.ip + req.path;
@@ -91,8 +92,25 @@ const limit = (max) => (req, res, next) => {
   next();
 };
 
+function getTokenSecret() {
+  return process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || db.auth?.hash || 'skyworld-session-secret';
+}
+
+function signSessionToken(user) {
+  const payload = {
+    exp: Date.now() + 8 * 3600000,
+    tv: Number(db.tokenVersion) || 1,
+    user
+  };
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getTokenSecret()).update(encoded).digest('base64url');
+  return `${encoded}.${sig}`;
+}
+
 function extractToken(req) {
-  const raw = String(req.get('authorization') || '').trim();
+  const authHeader = String(req.get('authorization') || '').trim();
+  const fallbackHeader = String(req.get('x-auth-token') || '').trim();
+  const raw = authHeader || fallbackHeader;
   if (!raw) return '';
   if (raw.toLowerCase().startsWith('bearer ')) return raw.slice(7).trim();
   return raw;
@@ -100,13 +118,36 @@ function extractToken(req) {
 
 function getSession(req) {
   const token = extractToken(req);
-  if (!token) return null;
-  const sess = sessions.get(token);
-  if (!sess || sess.exp <= Date.now()) {
-    if (sess) sessions.delete(token);
+  if (!token || revokedTokens.has(token)) return null;
+  const dot = token.indexOf('.');
+  if (dot <= 0) return null;
+  const encoded = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
+  if (!encoded || !sig) return null;
+  const expectedSig = crypto.createHmac('sha256', getTokenSecret()).update(encoded).digest('base64url');
+  if (!safeEqual(sig, expectedSig)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+    if (!payload || !payload.user || Number(payload.exp) <= Date.now()) return null;
+    if (Number(payload.tv || 1) !== (Number(db.tokenVersion) || 1)) return null;
+    if (payload.user.id !== 'admin') {
+      const found = (db.users || []).find((u) => u.id === payload.user.id);
+      if (!found || found.active === false) return null;
+      return {
+        exp: payload.exp,
+        user: {
+          id: found.id,
+          username: found.username,
+          name: found.name,
+          role: found.role,
+          department: found.department || ''
+        }
+      };
+    }
+    return { exp: payload.exp, user: payload.user };
+  } catch {
     return null;
   }
-  return sess;
 }
 
 const requireAuth = (req, res, next) => {
@@ -220,14 +261,13 @@ app.post('/api/login', limit(40), small, (req, res) => {
     };
   }
 
-  const token = crypto.randomBytes(32).toString('hex');
-  sessions.set(token, { exp: Date.now() + 8 * 3600000, user: authUser });
+  const token = signSessionToken(authUser);
   res.json({ token, user: authUser });
 });
 
 app.post('/api/logout', (req, res) => {
   const token = extractToken(req);
-  if (token) sessions.delete(token);
+  if (token) revokedTokens.add(token);
   res.json({ ok: true });
 });
 
@@ -238,8 +278,8 @@ app.get('/api/me', requireAuth, (req, res) => {
 app.put('/api/password', requireAdmin, small, (req, res) => {
   const p = String(req.body?.password || '');
   if (p.length < 8) return res.status(400).json({ error: 'Min 8 characters' });
+  db.tokenVersion = (Number(db.tokenVersion) || 1) + 1;
   setPassword(p);
-  sessions.clear();
   res.json({ ok: true });
 });
 
@@ -316,11 +356,6 @@ app.put('/api/users/:id', requireAdminOrManager, small, (req, res) => {
   }
 
   db.users[idx] = next;
-  if (next.active === false) {
-    for (const [tok, sess] of sessions.entries()) {
-      if (sess.user?.id === next.id) sessions.delete(tok);
-    }
-  }
   save();
   res.json(sanitizeUser(next));
 });
@@ -332,9 +367,6 @@ app.delete('/api/users/:id', requireAdminOrManager, (req, res) => {
     return res.status(403).json({ error: 'Managers can only delete staff accounts' });
   }
   db.users = (db.users || []).filter((u) => u.id !== req.params.id);
-  for (const [tok, sess] of sessions.entries()) {
-    if (sess.user?.id === existing.id) sessions.delete(tok);
-  }
   save();
   res.json({ ok: true });
 });

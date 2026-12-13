@@ -388,7 +388,7 @@ export default function AdminPanel() {
         );
         return;
       }
-      await hydrate(true).catch(() => {});
+      await hydrate(true, true);
       setQuotes(readStorage(STORAGE_KEYS.quotes, DEFAULT_QUOTES));
       setProjects(readStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS));
       setCustomers(readStorage(STORAGE_KEYS.customers, DEFAULT_CUSTOMERS));
