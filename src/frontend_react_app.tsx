@@ -49,11 +49,18 @@ import {
   Trash2,
   Edit3,
   LogOut,
-  Save
+  Save,
+  UserCheck
 } from 'lucide-react';
 import { api } from './api';
 import { DEFAULT_MATERIALS, normalizeMaterialsMap, getMaterialsFor, type MaterialsMap } from './materials';
 import AdminPanel from './admin/page';
+import {
+  DEFAULT_EMPLOYEES,
+  STORAGE_KEYS,
+  getEmployeeLevel,
+  type EmployeeRecord
+} from './admin/types';
 
 // ============================================================================
 // [FILE 1: src/data/skyworldData.js] - ទិន្នន័យគម្រោង សេវាកម្ម និងសម្ភារៈសំណង់
@@ -1217,6 +1224,34 @@ export default function App() {
     statYears: '15+',
     statLocation: 'Phnom Penh'
   });
+
+  const [teamMembers, setTeamMembers] = useState<EmployeeRecord[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.employees);
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_EMPLOYEES;
+    } catch {
+      return DEFAULT_EMPLOYEES;
+    }
+  });
+
+  useEffect(() => {
+    const syncTeam = () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.employees);
+        const parsed = saved ? JSON.parse(saved) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) setTeamMembers(parsed);
+      } catch {
+        // ignore parse errors
+      }
+    };
+    window.addEventListener('skyworld_data_updated', syncTeam);
+    window.addEventListener('storage', syncTeam);
+    return () => {
+      window.removeEventListener('skyworld_data_updated', syncTeam);
+      window.removeEventListener('storage', syncTeam);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -3093,6 +3128,88 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* Managers & Staff Directory on Public About Page */}
+            <div className="rounded-2xl bg-[#121722] border border-[#E5B95C]/30 p-5 sm:p-8 shadow-2xl space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
+                    MANAGEMENT &amp; ENGINEERING STAFF
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-white mt-1">
+                    {lang === 'km'
+                      ? 'គណៈគ្រប់គ្រង និងបុគ្គលិកជំនាញ (Managers & Staff)'
+                      : 'Our Managers & Engineering Staff'}
+                  </h3>
+                </div>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="px-3 py-1 rounded-full bg-[#E5B95C]/15 border border-[#E5B95C]/40 text-[#E5B95C] font-bold">
+                    {teamMembers.filter((m) => getEmployeeLevel(m) === 'Manager').length}{' '}
+                    {lang === 'km' ? 'អ្នកគ្រប់គ្រង' : 'Managers'}
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 font-bold">
+                    {teamMembers.filter((m) => getEmployeeLevel(m) === 'Staff').length}{' '}
+                    {lang === 'km' ? 'បុគ្គលិក' : 'Staff'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {teamMembers
+                  .slice()
+                  .sort(
+                    (a, b) =>
+                      (getEmployeeLevel(a) === 'Manager' ? 0 : 1) -
+                      (getEmployeeLevel(b) === 'Manager' ? 0 : 1)
+                  )
+                  .map((member) => {
+                    const isMgr = getEmployeeLevel(member) === 'Manager';
+                    return (
+                      <div
+                        key={member.id}
+                        className={`rounded-xl p-4 border transition ${
+                          isMgr
+                            ? 'bg-gradient-to-br from-[#191E2D] to-[#111622] border-[#E5B95C]/45'
+                            : 'bg-[#0E131E] border-white/10'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              className={`w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-xs shrink-0 border ${
+                                isMgr
+                                  ? 'bg-[#E5B95C]/20 border-[#E5B95C]/60 text-[#F6D992]'
+                                  : 'bg-sky-500/15 border-sky-400/35 text-sky-300'
+                              }`}
+                            >
+                              {isMgr ? <ShieldCheck className="w-5 h-5" /> : <UserCheck className="w-5 h-5" />}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-sm font-bold text-white truncate">{member.name}</div>
+                              <div className="text-xs text-gray-300 truncate">{member.role}</div>
+                            </div>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
+                              isMgr
+                                ? 'bg-[#E5B95C]/15 border-[#E5B95C]/50 text-[#F6D992]'
+                                : 'bg-sky-500/15 border-sky-400/35 text-sky-300'
+                            }`}
+                          >
+                            {isMgr ? (lang === 'km' ? 'អ្នកគ្រប់គ្រង' : 'Manager') : lang === 'km' ? 'បុគ្គលិក' : 'Staff'}
+                          </span>
+                        </div>
+                        <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-gray-400">
+                          <span>{member.department}</span>
+                          <span className="text-[#E5B95C] font-medium truncate max-w-[140px]">
+                            {member.assignedProject}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           </section>

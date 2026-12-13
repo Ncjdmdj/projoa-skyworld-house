@@ -8,12 +8,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
 const FILE = new URL('./db.json', import.meta.url);
-let db = { data: {}, quotes: null };
+let db = { data: {}, quotes: null, users: [] };
 try {
-  if (fs.existsSync(FILE)) db = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  if (fs.existsSync(FILE)) {
+    const parsed = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+    db = {
+      data: parsed.data || {},
+      quotes: parsed.quotes ?? null,
+      users: Array.isArray(parsed.users) ? parsed.users : [],
+      auth: parsed.auth
+    };
+  }
 } catch {
-  db = { data: {}, quotes: null };
+  db = { data: {}, quotes: null, users: [] };
 }
+
 const save = () => {
   try {
     fs.writeFileSync(FILE, JSON.stringify(db, null, 2));
@@ -21,12 +30,14 @@ const save = () => {
     console.warn('Could not persist db.json, continuing in-memory:', err.message);
   }
 };
+
 const hash = (p, salt) => crypto.scryptSync(p, salt, 32).toString('hex');
 const setPassword = (p) => {
   const salt = crypto.randomBytes(16).toString('hex');
   db.auth = { salt, hash: hash(p, salt) };
   save();
 };
+
 if (!db.auth) {
   const initialPassword = process.env.ADMIN_PASSWORD || 'skyworld123';
   if (!process.env.ADMIN_PASSWORD) {
@@ -50,23 +61,89 @@ const KEYS = [
   'documents',
   'notifications'
 ].map((k) => 'skyworld_admin_' + k);
+
+const MANAGER_ALLOWED_KEYS = [
+  'projects',
+  'customers',
+  'employees',
+  'finance',
+  'documents',
+  'notifications'
+].map((k) => 'skyworld_admin_' + k);
+
+const STAFF_ALLOWED_KEYS = ['projects', 'documents', 'notifications'].map(
+  (k) => 'skyworld_admin_' + k
+);
+
 const sessions = new Map();
 const hits = new Map();
 const limit = (max) => (req, res, next) => {
-  const k = req.ip + req.path,
-    now = Date.now();
+  const k = req.ip + req.path;
+  const now = Date.now();
   const list = (hits.get(k) || []).filter((t) => now - t < 600000);
   if (list.length >= max) return res.status(429).json({ error: 'Too many requests' });
   hits.set(k, [...list, now]);
   next();
 };
-const admin = (req, res, next) =>
-  sessions.get(req.get('authorization')) > Date.now()
-    ? next()
-    : res.status(401).json({ error: 'Unauthorized' });
+
+function extractToken(req) {
+  const raw = String(req.get('authorization') || '').trim();
+  if (!raw) return '';
+  if (raw.toLowerCase().startsWith('bearer ')) return raw.slice(7).trim();
+  return raw;
+}
+
+function getSession(req) {
+  const token = extractToken(req);
+  if (!token) return null;
+  const sess = sessions.get(token);
+  if (!sess || sess.exp <= Date.now()) {
+    if (sess) sessions.delete(token);
+    return null;
+  }
+  return sess;
+}
+
+const requireAuth = (req, res, next) => {
+  const sess = getSession(req);
+  if (!sess) return res.status(401).json({ error: 'Unauthorized' });
+  req.user = sess.user;
+  next();
+};
+
+const requireAdminOrManager = (req, res, next) => {
+  const sess = getSession(req);
+  if (!sess) return res.status(401).json({ error: 'Unauthorized' });
+  if (sess.user.role !== 'admin' && sess.user.role !== 'manager') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  req.user = sess.user;
+  next();
+};
+
+const requireAdmin = (req, res, next) => {
+  const sess = getSession(req);
+  if (!sess) return res.status(401).json({ error: 'Unauthorized' });
+  if (sess.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+  req.user = sess.user;
+  next();
+};
+
+const sanitizeUser = (u) => ({
+  id: u.id,
+  username: u.username,
+  name: u.name,
+  role: u.role,
+  department: u.department || '',
+  active: u.active !== false,
+  createdAt: u.createdAt || ''
+});
 
 const esc = (s) =>
   String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
 async function notifyTelegram(q) {
   const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chat } = process.env;
   if (!token || !chat) return;
@@ -90,31 +167,195 @@ const app = express();
 const small = express.json({ limit: '20kb' });
 const big = express.json({ limit: '15mb' });
 
-app.post('/api/login', limit(10), small, (req, res) => {
-  const ok = crypto.timingSafeEqual(
-    Buffer.from(hash(String(req.body?.password), db.auth.salt)),
-    Buffer.from(db.auth.hash)
-  );
-  if (!ok) return res.status(401).json({ error: 'Wrong password' });
+app.post('/api/login', limit(15), small, (req, res) => {
+  const usernameInput = String(req.body?.username || '').trim().toLowerCase();
+  const passwordInput = String(req.body?.password || '');
+  if (!passwordInput) {
+    return res.status(400).json({ error: 'Password required' });
+  }
+
+  let authUser = null;
+
+  if (!usernameInput || usernameInput === 'admin') {
+    const envAdminPass = process.env.ADMIN_PASSWORD;
+    const matchesEnv =
+      Boolean(envAdminPass) &&
+      envAdminPass.length === passwordInput.length &&
+      crypto.timingSafeEqual(Buffer.from(passwordInput), Buffer.from(envAdminPass));
+    const matchesDb =
+      Boolean(db.auth?.salt && db.auth?.hash) &&
+      crypto.timingSafeEqual(
+        Buffer.from(hash(passwordInput, db.auth.salt)),
+        Buffer.from(db.auth.hash)
+      );
+
+    if (!matchesEnv && !matchesDb) {
+      return res.status(401).json({ error: 'Wrong password' });
+    }
+    authUser = {
+      id: 'admin',
+      username: 'admin',
+      name: 'Skyworld Admin',
+      role: 'admin',
+      department: 'Executive'
+    };
+  } else {
+    const found = (db.users || []).find(
+      (u) => String(u.username || '').toLowerCase() === usernameInput
+    );
+    if (!found || found.active === false) {
+      return res.status(401).json({ error: 'Invalid username or password' });
+    }
+    const inputHash = hash(passwordInput, found.salt);
+    const ok = crypto.timingSafeEqual(Buffer.from(inputHash), Buffer.from(found.hash));
+    if (!ok) {
+      return res.status(401).json({ error: 'Invalid username or password' });
+    }
+    authUser = {
+      id: found.id,
+      username: found.username,
+      name: found.name,
+      role: found.role,
+      department: found.department || ''
+    };
+  }
+
   const token = crypto.randomBytes(32).toString('hex');
-  sessions.set(token, Date.now() + 8 * 3600000);
-  res.json({ token });
+  sessions.set(token, { exp: Date.now() + 8 * 3600000, user: authUser });
+  res.json({ token, user: authUser });
 });
-app.put('/api/password', admin, small, (req, res) => {
+
+app.post('/api/logout', (req, res) => {
+  const token = extractToken(req);
+  if (token) sessions.delete(token);
+  res.json({ ok: true });
+});
+
+app.get('/api/me', requireAuth, (req, res) => {
+  res.json({ user: req.user });
+});
+
+app.put('/api/password', requireAdmin, small, (req, res) => {
   const p = String(req.body?.password || '');
   if (p.length < 8) return res.status(400).json({ error: 'Min 8 characters' });
   setPassword(p);
   sessions.clear();
   res.json({ ok: true });
 });
-app.get('/api/data', (req, res) => res.json(db.data));
-app.put('/api/data/:key', admin, big, (req, res) => {
-  if (!KEYS.includes(req.params.key)) return res.sendStatus(404);
-  db.data[req.params.key] = req.body.value;
+
+// Manager & Staff User Accounts Management
+app.get('/api/users', requireAdminOrManager, (req, res) => {
+  res.json((db.users || []).map(sanitizeUser));
+});
+
+app.post('/api/users', requireAdminOrManager, small, (req, res) => {
+  const b = req.body || {};
+  const username = String(b.username || '').trim().toLowerCase();
+  const name = String(b.name || '').trim().slice(0, 80);
+  const password = String(b.password || '');
+  const role = b.role === 'manager' ? 'manager' : b.role === 'staff' ? 'staff' : '';
+  const department = String(b.department || '').trim().slice(0, 60);
+
+  if (!/^[a-z0-9._-]{3,32}$/.test(username) || username === 'admin') {
+    return res.status(400).json({ error: 'Username must be 3-32 valid characters (letters, numbers, ., _, -)' });
+  }
+  if (!name) return res.status(400).json({ error: 'Name is required' });
+  if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  if (!role) return res.status(400).json({ error: 'Role must be manager or staff' });
+  if (req.user.role === 'manager' && role !== 'staff') {
+    return res.status(403).json({ error: 'Managers can only create staff accounts' });
+  }
+  if ((db.users || []).some((u) => u.username.toLowerCase() === username)) {
+    return res.status(409).json({ error: 'Username already exists' });
+  }
+
+  const salt = crypto.randomBytes(16).toString('hex');
+  const userObj = {
+    id: crypto.randomUUID(),
+    username,
+    name,
+    role,
+    department,
+    active: true,
+    salt,
+    hash: hash(password, salt),
+    createdAt: new Date().toISOString().slice(0, 10)
+  };
+  db.users = [userObj, ...(db.users || [])];
+  save();
+  res.status(201).json(sanitizeUser(userObj));
+});
+
+app.put('/api/users/:id', requireAdminOrManager, small, (req, res) => {
+  const idx = (db.users || []).findIndex((u) => u.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'User not found' });
+
+  const existing = db.users[idx];
+  if (req.user.role === 'manager' && existing.role !== 'staff') {
+    return res.status(403).json({ error: 'Managers can only modify staff accounts' });
+  }
+
+  const b = req.body || {};
+  const next = { ...existing };
+  if (typeof b.name === 'string' && b.name.trim()) next.name = b.name.trim().slice(0, 80);
+  if (typeof b.department === 'string') next.department = b.department.trim().slice(0, 60);
+  if (typeof b.active === 'boolean') next.active = b.active;
+  if (b.role === 'manager' || b.role === 'staff') {
+    if (req.user.role !== 'admin' && b.role !== 'staff') {
+      return res.status(403).json({ error: 'Only Admin can assign Manager role' });
+    }
+    next.role = b.role;
+  }
+  if (typeof b.password === 'string' && b.password.length > 0) {
+    if (b.password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+    const salt = crypto.randomBytes(16).toString('hex');
+    next.salt = salt;
+    next.hash = hash(b.password, salt);
+  }
+
+  db.users[idx] = next;
+  if (next.active === false) {
+    for (const [tok, sess] of sessions.entries()) {
+      if (sess.user?.id === next.id) sessions.delete(tok);
+    }
+  }
+  save();
+  res.json(sanitizeUser(next));
+});
+
+app.delete('/api/users/:id', requireAdminOrManager, (req, res) => {
+  const existing = (db.users || []).find((u) => u.id === req.params.id);
+  if (!existing) return res.status(404).json({ error: 'User not found' });
+  if (req.user.role === 'manager' && existing.role !== 'staff') {
+    return res.status(403).json({ error: 'Managers can only delete staff accounts' });
+  }
+  db.users = (db.users || []).filter((u) => u.id !== req.params.id);
+  for (const [tok, sess] of sessions.entries()) {
+    if (sess.user?.id === existing.id) sessions.delete(tok);
+  }
   save();
   res.json({ ok: true });
 });
-app.delete('/api/data', admin, (req, res) => {
+
+app.get('/api/data', (req, res) => res.json(db.data));
+
+app.put('/api/data/:key', requireAuth, big, (req, res) => {
+  const key = req.params.key;
+  if (!KEYS.includes(key)) return res.sendStatus(404);
+  if (req.user.role === 'manager' && !MANAGER_ALLOWED_KEYS.includes(key)) {
+    return res.status(403).json({ error: 'Managers cannot modify this section' });
+  }
+  if (req.user.role === 'staff' && !STAFF_ALLOWED_KEYS.includes(key)) {
+    return res.status(403).json({ error: 'Staff cannot modify this section' });
+  }
+  db.data[key] = req.body.value;
+  save();
+  res.json({ ok: true });
+});
+
+app.delete('/api/data', requireAdmin, (req, res) => {
   db.data = {};
   save();
   res.json({ ok: true });
@@ -140,8 +381,10 @@ app.post('/api/quotes', limit(5), small, (req, res) => {
   res.status(201).json(row);
   notifyTelegram(row);
 });
-app.get('/api/quotes', admin, (req, res) => res.json(db.quotes || []));
-app.put('/api/quotes', admin, big, (req, res) => {
+
+app.get('/api/quotes', requireAuth, (req, res) => res.json(db.quotes || []));
+
+app.put('/api/quotes', requireAdminOrManager, big, (req, res) => {
   db.quotes = req.body.value;
   save();
   res.json({ ok: true });

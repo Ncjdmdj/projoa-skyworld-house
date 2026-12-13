@@ -17,15 +17,23 @@ import {
   Wallet,
   Bell,
   Check,
-  X
+  X,
+  Shield,
+  UserCheck,
+  KeyRound,
+  UserPlus
 } from 'lucide-react';
-import type {
-  CustomerRecord,
-  EmployeeRecord,
-  FinanceRecord,
-  DocumentRecord,
-  NotificationItem,
-  ProjectItem
+import {
+  getEmployeeLevel,
+  type CustomerRecord,
+  type EmployeeRecord,
+  type FinanceRecord,
+  type DocumentRecord,
+  type NotificationItem,
+  type ProjectItem,
+  type SystemUser,
+  type TeamLevel,
+  type AccountRole
 } from './types';
 
 function getInitials(name: string) {
@@ -382,297 +390,937 @@ export function CustomersView({
 }
 
 /* ============================================================================
-   2. EMPLOYEES MANAGEMENT (គ្រប់គ្រងបុគ្គលិក)
+   2. MANAGERS & STAFF MANAGEMENT (គ្រប់គ្រងអ្នកគ្រប់គ្រង និង បុគ្គលិក)
    ============================================================================ */
 export function EmployeesView({
   employees,
   projects,
+  users = [],
+  currentRole = 'admin',
   onSave,
-  showToast
+  onCreateUser,
+  onUpdateUser,
+  onDeleteUser,
+  showToast,
+  showError
 }: {
   employees: EmployeeRecord[];
   projects: ProjectItem[];
+  users?: SystemUser[];
+  currentRole?: AccountRole;
   onSave: (next: EmployeeRecord[]) => void;
+  onCreateUser?: (payload: {
+    username: string;
+    name: string;
+    password: string;
+    role: 'manager' | 'staff';
+    department?: string;
+  }) => Promise<SystemUser>;
+  onUpdateUser?: (
+    id: string,
+    payload: Partial<{
+      name: string;
+      role: 'manager' | 'staff';
+      department: string;
+      active: boolean;
+      password: string;
+    }>
+  ) => Promise<SystemUser>;
+  onDeleteUser?: (id: string) => Promise<void>;
   showToast: (msg: string) => void;
+  showError?: (msg: string) => void;
 }) {
+  const canManageTeam = currentRole === 'admin' || currentRole === 'manager';
   const [search, setSearch] = useState('');
+  const [levelFilter, setLevelFilter] = useState<'All' | TeamLevel>('All');
   const [deptFilter, setDeptFilter] = useState('All');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+
+  const [createAccount, setCreateAccount] = useState(false);
+  const [accountUsername, setAccountUsername] = useState('');
+  const [accountPassword, setAccountPassword] = useState('');
+  const [accountRole, setAccountRole] = useState<'manager' | 'staff'>('staff');
+  const [submitting, setSubmitting] = useState(false);
+
+  // Standalone user account form / password reset state
+  const [showAccountForm, setShowAccountForm] = useState(false);
+  const [newAccForm, setNewAccForm] = useState({
+    name: '',
+    username: '',
+    password: '',
+    role: 'staff' as 'manager' | 'staff',
+    department: 'Management'
+  });
+  const [resetPwUserId, setResetPwUserId] = useState<string | null>(null);
+  const [resetPwValue, setResetPwValue] = useState('');
+
   const [form, setForm] = useState<Omit<EmployeeRecord, 'id'>>({
     name: '',
+    positionLevel: 'Staff',
     role: '',
     department: 'Engineering',
     phone: '',
+    email: '',
     assignedProject: projects[0]?.title || 'Modern Villa',
     salaryUsd: 1200,
     status: 'Active',
     joinedDate: new Date().toISOString().slice(0, 10)
   });
 
+  const openAddForm = (level: TeamLevel) => {
+    setEditingId(null);
+    setForm({
+      name: '',
+      positionLevel: level,
+      role: level === 'Manager' ? 'Project Manager' : '',
+      department: level === 'Manager' ? 'Management' : 'Engineering',
+      phone: '',
+      email: '',
+      assignedProject: projects[0]?.title || 'All Projects',
+      salaryUsd: level === 'Manager' ? 1800 : 1100,
+      status: 'Active',
+      joinedDate: new Date().toISOString().slice(0, 10)
+    });
+    setCreateAccount(false);
+    setAccountUsername('');
+    setAccountPassword('');
+    setAccountRole(level === 'Manager' && currentRole === 'admin' ? 'manager' : 'staff');
+    setShowForm(true);
+  };
+
+  const managersCount = employees.filter((e) => getEmployeeLevel(e) === 'Manager').length;
+  const staffCount = employees.filter((e) => getEmployeeLevel(e) === 'Staff').length;
+  const onSiteCount = employees.filter((e) => e.status === 'On Site').length;
+  const totalPayroll = employees.reduce((s, e) => s + Number(e.salaryUsd || 0), 0);
+
   const filtered = employees.filter((emp) => {
+    const empLevel = getEmployeeLevel(emp);
+    const matchLevel = levelFilter === 'All' || empLevel === levelFilter;
     const matchDept = deptFilter === 'All' || emp.department === deptFilter;
     const q = search.trim().toLowerCase();
     const matchSearch =
       !q ||
       emp.name.toLowerCase().includes(q) ||
       emp.role.toLowerCase().includes(q) ||
-      emp.assignedProject.toLowerCase().includes(q);
-    return matchDept && matchSearch;
+      emp.assignedProject.toLowerCase().includes(q) ||
+      (emp.email || '').toLowerCase().includes(q) ||
+      (emp.accountUsername || '').toLowerCase().includes(q);
+    return matchLevel && matchDept && matchSearch;
   });
 
-  const totalPayroll = employees.reduce((s, e) => s + Number(e.salaryUsd || 0), 0);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.role.trim()) return;
-    if (editingId !== null) {
-      onSave(employees.map((item) => (item.id === editingId ? { ...form, id: editingId } : item)));
-      showToast('បានកែប្រែព័ត៌មានបុគ្គលិក!');
-    } else {
-      onSave([{ ...form, id: Date.now() }, ...employees]);
-      showToast('បានបន្ថែមបុគ្គលិកថ្មី!');
+    setSubmitting(true);
+    try {
+      let linkedUsername = form.accountUsername;
+      let linkedRole = form.accountRole;
+
+      if (createAccount && onCreateUser && !linkedUsername) {
+        const created = await onCreateUser({
+          username: accountUsername.trim().toLowerCase(),
+          name: form.name.trim(),
+          password: accountPassword,
+          role: currentRole === 'admin' ? accountRole : 'staff',
+          department: form.department
+        });
+        linkedUsername = created.username;
+        linkedRole = created.role;
+      }
+
+      const payload: Omit<EmployeeRecord, 'id'> = {
+        ...form,
+        accountUsername: linkedUsername,
+        accountRole: linkedRole
+      };
+
+      if (editingId !== null) {
+        onSave(employees.map((item) => (item.id === editingId ? { ...payload, id: editingId } : item)));
+        showToast('បានកែប្រែព័ត៌មានអ្នកគ្រប់គ្រង / បុគ្គលិក!');
+      } else {
+        onSave([{ ...payload, id: Date.now() }, ...employees]);
+        showToast(
+          form.positionLevel === 'Manager'
+            ? 'បានបន្ថែមអ្នកគ្រប់គ្រង (Manager) ថ្មី!'
+            : 'បានបន្ថែមបុគ្គលិក (Staff) ថ្មី!'
+        );
+      }
+
+      setShowForm(false);
+      setEditingId(null);
+      setCreateAccount(false);
+      setAccountUsername('');
+      setAccountPassword('');
+    } catch (err) {
+      if (showError) showError((err as Error).message);
+    } finally {
+      setSubmitting(false);
     }
-    setShowForm(false);
-    setEditingId(null);
-    setForm({
-      name: '',
-      role: '',
-      department: 'Engineering',
-      phone: '',
-      assignedProject: projects[0]?.title || 'Modern Villa',
-      salaryUsd: 1200,
-      status: 'Active',
-      joinedDate: new Date().toISOString().slice(0, 10)
-    });
+  };
+
+  const handleCreateAccountOnly = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onCreateUser) return;
+    setSubmitting(true);
+    try {
+      await onCreateUser({
+        username: newAccForm.username.trim().toLowerCase(),
+        name: newAccForm.name.trim(),
+        password: newAccForm.password,
+        role: currentRole === 'admin' ? newAccForm.role : 'staff',
+        department: newAccForm.department
+      });
+      showToast('បានបង្កើតគណនីចូលប្រព័ន្ធដោយជោគជ័យ!');
+      setShowAccountForm(false);
+      setNewAccForm({
+        name: '',
+        username: '',
+        password: '',
+        role: 'staff',
+        department: 'Management'
+      });
+    } catch (err) {
+      if (showError) showError((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white">គ្រប់គ្រងបុគ្គលិក (Employees)</h2>
+          <h2 className="text-xl font-bold text-white">
+            អ្នកគ្រប់គ្រង និង បុគ្គលិក (Managers &amp; Staff)
+          </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            ស្ថាបត្យករ វិស្វករ មេការការដ្ឋាន និងបុគ្គលិកប្រចាំការ · បៀវត្សរ៍ប្រចាំខែសរុប:{' '}
-            <span className="font-mono font-bold text-emerald-400 tabular-nums">${totalPayroll.toLocaleString()}</span>
+            គ្រប់គ្រងគណៈគ្រប់គ្រងគម្រោង វិស្វករ មេការការដ្ឋាន និងគណនីបុគ្គលិកចូលប្រព័ន្ធ
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setEditingId(null);
-            setShowForm((prev) => !prev);
-          }}
-          className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          <span>{showForm ? 'បិទទម្រង់' : 'បន្ថែមបុគ្គលិក'}</span>
-        </button>
+
+        {canManageTeam && (
+          <div className="flex flex-wrap items-center gap-2">
+            {currentRole === 'admin' && (
+              <button
+                type="button"
+                onClick={() => openAddForm('Manager')}
+                className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <Shield className="w-4 h-4" />
+                <span>បន្ថែមអ្នកគ្រប់គ្រង (Manager)</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => openAddForm('Staff')}
+              className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-[0_4px_14px_rgba(2,132,199,0.28)] text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>បន្ថែមបុគ្គលិក (Staff)</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      {showForm && (
+      {/* Summary KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
+          <div className="text-xs text-[#E9C97B] font-semibold">អ្នកគ្រប់គ្រង (Managers)</div>
+          <div className="text-2xl font-extrabold text-white font-mono tabular-nums mt-1">
+            {managersCount}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-0.5">ប្រធានគម្រោង និងថ្នាក់ដឹកនាំ</div>
+        </div>
+
+        <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
+          <div className="text-xs text-sky-400 font-semibold">បុគ្គលិក (Staff)</div>
+          <div className="text-2xl font-extrabold text-white font-mono tabular-nums mt-1">
+            {staffCount}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-0.5">វិស្វករ ស្ថាបត្យករ និងមេការ</div>
+        </div>
+
+        <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
+          <div className="text-xs text-emerald-400 font-semibold">នៅការដ្ឋាន (On Site)</div>
+          <div className="text-2xl font-extrabold text-white font-mono tabular-nums mt-1">
+            {onSiteCount}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-0.5">សកម្មតាមគម្រោងសាងសង់</div>
+        </div>
+
+        <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
+          <div className="text-xs text-slate-300 font-semibold">
+            {canManageTeam ? 'បៀវត្សរ៍ប្រចាំខែ (Payroll)' : 'សមាជិកក្រុមសរុប (Team)'}
+          </div>
+          <div className="text-2xl font-extrabold text-emerald-400 font-mono tabular-nums mt-1">
+            {canManageTeam ? `$${totalPayroll.toLocaleString()}` : employees.length}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-0.5">
+            {canManageTeam ? `${users.filter((u) => u.active).length} គណនីចូលប្រព័ន្ធសកម្ម` : 'Skyworld Team'}
+          </div>
+        </div>
+      </div>
+
+      {/* Add / Edit Manager or Staff Form */}
+      {showForm && canManageTeam && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl bg-[#091228] border border-[#D4A738]/70 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="rounded-xl bg-[#091228] border border-[#D4A738]/70 p-5 space-y-4"
         >
-          <div>
-            <label className="block text-xs text-slate-400 mb-1.5">ឈ្មោះបុគ្គលិក *</label>
-            <input
-              type="text"
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1.5">តួនាទី *</label>
-            <input
-              type="text"
-              required
-              value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value })}
-              placeholder="e.g. Site Engineer"
-              className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1.5">ផ្នែក (Department)</label>
-            <select
-              value={form.department}
-              onChange={(e) => setForm({ ...form, department: e.target.value as EmployeeRecord['department'] })}
-              className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="text-sm font-bold text-[#F7CE5B]">
+              {editingId !== null
+                ? 'កែប្រែព័ត៌មានអ្នកគ្រប់គ្រង / បុគ្គលិក'
+                : form.positionLevel === 'Manager'
+                ? 'បន្ថែមអ្នកគ្រប់គ្រងថ្មី (Add Manager)'
+                : 'បន្ថែមបុគ្គលិកថ្មី (Add Staff)'}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowForm(false);
+                setEditingId(null);
+              }}
+              className="p-1 text-slate-400 hover:text-white cursor-pointer"
             >
-              <option value="Architecture">Architecture</option>
-              <option value="Engineering">Engineering</option>
-              <option value="Site Supervision">Site Supervision</option>
-              <option value="Finance & Admin">Finance & Admin</option>
-            </select>
+              <X className="w-4 h-4" />
+            </button>
           </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1.5">លេខទូរស័ព្ទ</label>
-            <input
-              type="text"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
-            />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-xs text-slate-400 mb-1.5">ឈ្មោះពេញ *</label>
+              <input
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="ឧ. ចាន់ សុខា (Sokha Chan)"
+                className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1.5">កម្រិត (Position Level) *</label>
+              <select
+                value={form.positionLevel || 'Staff'}
+                onChange={(e) => {
+                  const lvl = e.target.value as TeamLevel;
+                  setForm({ ...form, positionLevel: lvl });
+                  setAccountRole(lvl === 'Manager' && currentRole === 'admin' ? 'manager' : 'staff');
+                }}
+                className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+              >
+                <option value="Manager">Manager (អ្នកគ្រប់គ្រង)</option>
+                <option value="Staff">Staff (បុគ្គលិក)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1.5">តួនាទី (Role Title) *</label>
+              <input
+                type="text"
+                required
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+                placeholder={form.positionLevel === 'Manager' ? 'e.g. Project Manager' : 'e.g. Site Engineer'}
+                className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1.5">ផ្នែក (Department)</label>
+              <select
+                value={form.department}
+                onChange={(e) =>
+                  setForm({ ...form, department: e.target.value as EmployeeRecord['department'] })
+                }
+                className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+              >
+                <option value="Management">Management</option>
+                <option value="Architecture">Architecture</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Site Supervision">Site Supervision</option>
+                <option value="Finance & Admin">Finance &amp; Admin</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1.5">លេខទូរស័ព្ទ</label>
+              <input
+                type="text"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                placeholder="+855 12 345 678"
+                className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1.5">អ៊ីមែល (Email)</label>
+              <input
+                type="email"
+                value={form.email || ''}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="name@skyworld.com"
+                className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1.5">គម្រោងទទួលបន្ទុក</label>
+              <select
+                value={form.assignedProject}
+                onChange={(e) => setForm({ ...form, assignedProject: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+              >
+                <option value="All Projects">All Projects (គ្រប់គម្រោង)</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.title}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-xs text-slate-400 mb-1.5">ប្រាក់ខែ ($)</label>
+                <input
+                  type="number"
+                  value={form.salaryUsd}
+                  onChange={(e) => setForm({ ...form, salaryUsd: Number(e.target.value) })}
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1.5">ស្ថានភាព</label>
+                <select
+                  value={form.status}
+                  onChange={(e) =>
+                    setForm({ ...form, status: e.target.value as EmployeeRecord['status'] })
+                  }
+                  className="w-full px-2.5 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                >
+                  <option value="Active">Active</option>
+                  <option value="On Site">On Site</option>
+                  <option value="On Leave">On Leave</option>
+                </select>
+              </div>
+            </div>
           </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1.5">គម្រោងទទួលបន្ទុក</label>
-            <input
-              type="text"
-              value={form.assignedProject}
-              onChange={(e) => setForm({ ...form, assignedProject: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1.5">ប្រាក់ខែ ($ USD)</label>
-            <input
-              type="number"
-              value={form.salaryUsd}
-              onChange={(e) => setForm({ ...form, salaryUsd: Number(e.target.value) })}
-              className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white font-mono"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1.5">ស្ថានភាព</label>
-            <select
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value as EmployeeRecord['status'] })}
-              className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+
+          {/* Optional System Login Account Provisioning */}
+          {onCreateUser && !form.accountUsername && (currentRole === 'admin' || form.positionLevel !== 'Manager') && (
+            <div className="rounded-lg bg-[#0B1120] border border-slate-800 p-3.5 space-y-3">
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={createAccount}
+                  onChange={(e) => setCreateAccount(e.target.checked)}
+                  className="rounded border-slate-600 accent-[#F5C443]"
+                />
+                <KeyRound className="w-3.5 h-3.5 text-[#F6CC54]" />
+                <span>បង្កើតគណនីចូលប្រព័ន្ធសម្រាប់សមាជិកនេះ (Create Login Account)</span>
+              </label>
+
+              {createAccount && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      ឈ្មោះគណនី (Username) *
+                    </label>
+                    <input
+                      type="text"
+                      required={createAccount}
+                      value={accountUsername}
+                      onChange={(e) => setAccountUsername(e.target.value)}
+                      placeholder="e.g. sokha.mgr"
+                      className="w-full px-3 py-2 rounded-lg bg-[#091228] border border-slate-700 text-xs text-white font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      សិទ្ធិប្រើប្រាស់ (Role)
+                    </label>
+                    <select
+                      value={currentRole === 'admin' ? accountRole : 'staff'}
+                      disabled={currentRole !== 'admin'}
+                      onChange={(e) => setAccountRole(e.target.value as 'manager' | 'staff')}
+                      className="w-full px-3 py-2 rounded-lg bg-[#091228] border border-slate-700 text-xs text-white disabled:opacity-60"
+                    >
+                      {currentRole === 'admin' && <option value="manager">Manager (អ្នកគ្រប់គ្រង)</option>}
+                      <option value="staff">Staff (បុគ្គលិក)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      លេខសម្ងាត់ (យ៉ាងតិច ៨ តួ) *
+                    </label>
+                    <input
+                      type="password"
+                      required={createAccount}
+                      minLength={8}
+                      value={accountPassword}
+                      onChange={(e) => setAccountPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full px-3 py-2 rounded-lg bg-[#091228] border border-slate-700 text-xs text-white"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShowForm(false);
+                setEditingId(null);
+              }}
+              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
             >
-              <option value="Active">Active (ប្រចាំការិយាល័យ)</option>
-              <option value="On Site">On Site (នៅការដ្ឋាន)</option>
-              <option value="On Leave">On Leave (សុំច្បាប់)</option>
-            </select>
-          </div>
-          <div className="flex items-end">
+              បោះបង់
+            </button>
             <button
               type="submit"
-              className="w-full py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold cursor-pointer"
+              disabled={submitting}
+              className="px-5 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs cursor-pointer disabled:opacity-60"
             >
-              {editingId ? 'រក្សាទុកការកែប្រែ' : 'បន្ថែមបុគ្គលិក'}
+              {submitting ? 'កំពុងរក្សាទុក...' : editingId ? 'រក្សាទុកការកែប្រែ' : 'រក្សាទុកសមាជិក'}
             </button>
           </div>
         </form>
       )}
 
+      {/* Search & Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-[220px] max-w-sm">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="ស្វែងរកឈ្មោះ តួនាទី ឬគម្រោង..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#091228] border border-[#D4A738]/55 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 p-1 bg-[#091228] border border-[#D4A738]/55 rounded-lg">
+            {([
+              { id: 'All', label: `ទាំងអស់ (${employees.length})` },
+              { id: 'Manager', label: `អ្នកគ្រប់គ្រង (${managersCount})` },
+              { id: 'Staff', label: `បុគ្គលិក (${staffCount})` }
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setLevelFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  levelFilter === tab.id
+                    ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold'
+                    : 'text-slate-300 hover:text-[#F7CE5B]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative min-w-[200px] sm:w-60">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="ស្វែងរកឈ្មោះ តួនាទី ឬគម្រោង..."
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#091228] border border-[#D4A738]/55 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
         </div>
+
         <div className="flex flex-wrap items-center gap-1 p-1 bg-[#091228] border border-[#D4A738]/55 rounded-lg">
-          {['All', 'Architecture', 'Engineering', 'Site Supervision', 'Finance & Admin'].map((dept) => (
-            <button
-              key={dept}
-              type="button"
-              onClick={() => setDeptFilter(dept)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                deptFilter === dept ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold' : 'text-slate-300 hover:text-[#F7CE5B]'
-              }`}
-            >
-              {dept}
-            </button>
-          ))}
+          {['All', 'Management', 'Architecture', 'Engineering', 'Site Supervision', 'Finance & Admin'].map(
+            (dept) => (
+              <button
+                key={dept}
+                type="button"
+                onClick={() => setDeptFilter(dept)}
+                className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  deptFilter === dept
+                    ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold'
+                    : 'text-slate-300 hover:text-[#F7CE5B]'
+                }`}
+              >
+                {dept}
+              </button>
+            )
+          )}
         </div>
       </div>
 
+      {/* Team Members Table */}
       <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#050A17]/80 text-[#E9C97B] border-b border-[#D4A738]/25">
               <tr>
-                <th className="py-3 px-4 font-semibold">បុគ្គលិក</th>
-                <th className="py-3 px-4 font-semibold">តួនាទី & ផ្នែក</th>
+                <th className="py-3 px-4 font-semibold">ឈ្មោះសមាជិក</th>
+                <th className="py-3 px-4 font-semibold">កម្រិត</th>
+                <th className="py-3 px-4 font-semibold">តួនាទី &amp; ផ្នែក</th>
                 <th className="py-3 px-4 font-semibold">គម្រោងទទួលបន្ទុក</th>
-                <th className="py-3 px-4 font-semibold">ទូរស័ព្ទ</th>
-                <th className="py-3 px-4 font-semibold text-right">ប្រាក់ខែ</th>
+                <th className="py-3 px-4 font-semibold">ទំនាក់ទំនង</th>
+                {canManageTeam && <th className="py-3 px-4 font-semibold text-right">ប្រាក់ខែ</th>}
                 <th className="py-3 px-4 font-semibold">ស្ថានភាព</th>
-                <th className="py-3 px-4 font-semibold text-right">សកម្មភាព</th>
+                {canManageTeam && <th className="py-3 px-4 font-semibold text-right">សកម្មភាព</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
-              {filtered.map((emp) => (
-                <tr key={emp.id} className="hover:bg-slate-800/35 transition-colors">
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-bold text-[11px] flex items-center justify-center shrink-0">
-                        {getInitials(emp.name)}
-                      </div>
-                      <div className="font-semibold text-white">{emp.name}</div>
-                    </div>
-                  </td>
-                  <td className="py-3 px-4">
-                    <div className="text-slate-200 font-medium">{emp.role}</div>
-                    <div className="text-[11px] text-slate-400">{emp.department}</div>
-                  </td>
-                  <td className="py-3 px-4 text-slate-300">{emp.assignedProject}</td>
-                  <td className="py-3 px-4 font-mono tabular-nums text-slate-300">{emp.phone}</td>
-                  <td className="py-3 px-4 text-right font-mono font-bold text-white tabular-nums">
-                    ${Number(emp.salaryUsd).toLocaleString()}
-                  </td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`text-xs font-medium ${
-                        emp.status === 'Active'
-                          ? 'text-emerald-400'
-                          : emp.status === 'On Site'
-                          ? 'text-sky-400'
-                          : 'text-amber-400'
-                      }`}
-                    >
-                      {emp.status}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingId(emp.id);
-                          setForm({
-                            name: emp.name,
-                            role: emp.role,
-                            department: emp.department,
-                            phone: emp.phone,
-                            assignedProject: emp.assignedProject,
-                            salaryUsd: emp.salaryUsd,
-                            status: emp.status,
-                            joinedDate: emp.joinedDate
-                          });
-                          setShowForm(true);
-                        }}
-                        className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSave(employees.filter((x) => x.id !== emp.id));
-                          showToast('បានលុបបុគ្គលិក!');
-                        }}
-                        className="p-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={canManageTeam ? 8 : 6} className="py-10 text-center text-slate-400">
+                    មិនមានទិន្នន័យអ្នកគ្រប់គ្រង ឬបុគ្គលិកត្រូវតាមការស្វែងរកទេ
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filtered.map((emp) => {
+                  const level = getEmployeeLevel(emp);
+                  return (
+                    <tr key={emp.id} className="hover:bg-slate-800/35 transition-colors">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-8 h-8 rounded-full font-bold text-[11px] flex items-center justify-center shrink-0 border ${
+                              level === 'Manager'
+                                ? 'bg-[#F5C443]/15 border-[#F5C443]/50 text-[#F9D66B]'
+                                : 'bg-sky-500/15 border-sky-400/35 text-sky-300'
+                            }`}
+                          >
+                            {getInitials(emp.name)}
+                          </div>
+                          <div>
+                            <div className="font-semibold text-white">{emp.name}</div>
+                            {emp.accountUsername && (
+                              <div className="text-[10px] text-[#F6CC54] font-mono">
+                                @{emp.accountUsername}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            level === 'Manager'
+                              ? 'bg-amber-500/15 border-amber-400/40 text-[#F9D66B]'
+                              : 'bg-sky-500/15 border-sky-400/35 text-sky-300'
+                          }`}
+                        >
+                          {level === 'Manager' ? (
+                            <>
+                              <Shield className="w-3 h-3" />
+                              <span>Manager</span>
+                            </>
+                          ) : (
+                            <>
+                              <UserCheck className="w-3 h-3" />
+                              <span>Staff</span>
+                            </>
+                          )}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="text-slate-200 font-medium">{emp.role}</div>
+                        <div className="text-[11px] text-slate-400">{emp.department}</div>
+                      </td>
+                      <td className="py-3 px-4 text-slate-300">{emp.assignedProject}</td>
+                      <td className="py-3 px-4">
+                        <div className="font-mono tabular-nums text-slate-300">{emp.phone}</div>
+                        {emp.email && (
+                          <div className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                            {emp.email}
+                          </div>
+                        )}
+                      </td>
+                      {canManageTeam && (
+                        <td className="py-3 px-4 text-right font-mono font-bold text-white tabular-nums">
+                          ${Number(emp.salaryUsd).toLocaleString()}
+                        </td>
+                      )}
+                      <td className="py-3 px-4">
+                        <span
+                          className={`text-xs font-medium ${
+                            emp.status === 'Active'
+                              ? 'text-emerald-400'
+                              : emp.status === 'On Site'
+                              ? 'text-sky-400'
+                              : 'text-amber-400'
+                          }`}
+                        >
+                          {emp.status}
+                        </span>
+                      </td>
+                      {canManageTeam && (
+                        <td className="py-3 px-4 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingId(emp.id);
+                                setForm({
+                                  name: emp.name,
+                                  positionLevel: getEmployeeLevel(emp),
+                                  role: emp.role,
+                                  department: emp.department,
+                                  phone: emp.phone,
+                                  email: emp.email || '',
+                                  assignedProject: emp.assignedProject,
+                                  salaryUsd: emp.salaryUsd,
+                                  status: emp.status,
+                                  joinedDate: emp.joinedDate,
+                                  accountUsername: emp.accountUsername,
+                                  accountRole: emp.accountRole
+                                });
+                                setCreateAccount(false);
+                                setShowForm(true);
+                              }}
+                              className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                              title="កែប្រែ"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onSave(employees.filter((x) => x.id !== emp.id));
+                                showToast('បានលុបសមាជិក!');
+                              }}
+                              className="p-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
+                              title="លុប"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
       </div>
+
+      {/* System Login Accounts Section (Admin & Manager only) */}
+      {canManageTeam && onCreateUser && (
+        <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#F7CE5B] flex items-center gap-2">
+                <KeyRound className="w-4 h-4" />
+                <span>គណនីចូលប្រព័ន្ធ (Manager &amp; Staff Login Accounts)</span>
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                បង្កើត ឬគ្រប់គ្រងឈ្មោះគណនី និងលេខសម្ងាត់សម្រាប់អ្នកគ្រប់គ្រង (Manager) និងបុគ្គលិក (Staff) ចូលប្រើប្រព័ន្ធ
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAccountForm((prev) => !prev)}
+              className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-[#D4A738]/40 text-xs font-semibold text-[#F9D66B] flex items-center gap-1.5 cursor-pointer"
+            >
+              {showAccountForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+              <span>{showAccountForm ? 'បិទ' : 'បង្កើតគណនីថ្មី'}</span>
+            </button>
+          </div>
+
+          {showAccountForm && (
+            <form
+              onSubmit={handleCreateAccountOnly}
+              className="rounded-xl bg-[#091228] border border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+            >
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">ឈ្មោះអ្នកប្រើ *</label>
+                <input
+                  type="text"
+                  required
+                  value={newAccForm.name}
+                  onChange={(e) => setNewAccForm({ ...newAccForm, name: e.target.value })}
+                  placeholder="ឧ. Sokha Chan"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">ឈ្មោះគណនី (Username) *</label>
+                <input
+                  type="text"
+                  required
+                  value={newAccForm.username}
+                  onChange={(e) => setNewAccForm({ ...newAccForm, username: e.target.value })}
+                  placeholder="sokha.mgr"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">តួនាទី (Role)</label>
+                <select
+                  value={currentRole === 'admin' ? newAccForm.role : 'staff'}
+                  disabled={currentRole !== 'admin'}
+                  onChange={(e) =>
+                    setNewAccForm({ ...newAccForm, role: e.target.value as 'manager' | 'staff' })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white disabled:opacity-60"
+                >
+                  {currentRole === 'admin' && <option value="manager">Manager (អ្នកគ្រប់គ្រង)</option>}
+                  <option value="staff">Staff (បុគ្គលិក)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">លេខសម្ងាត់ (≥ 8 តួ) *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={newAccForm.password}
+                  onChange={(e) => setNewAccForm({ ...newAccForm, password: e.target.value })}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="py-2 px-4 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold text-xs cursor-pointer disabled:opacity-60"
+              >
+                បង្កើតគណនី
+              </button>
+            </form>
+          )}
+
+          {users.length === 0 ? (
+            <div className="rounded-lg bg-[#050A17]/60 border border-slate-800/80 p-6 text-center text-xs text-slate-400">
+              មិនទាន់មានគណនី Manager ឬ Staff បន្ថែមនៅឡើយទេ។ ចុច «បង្កើតគណនីថ្មី» ដើម្បីអនុញ្ញាតឱ្យអ្នកគ្រប់គ្រង និងបុគ្គលិកចូលប្រើប្រព័ន្ធ។
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {users.map((u) => {
+                const canModify = currentRole === 'admin' || (currentRole === 'manager' && u.role === 'staff');
+                return (
+                  <div
+                    key={u.id}
+                    className="rounded-xl bg-[#070E20] border border-slate-800 p-3.5 flex flex-col gap-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-white truncate">{u.name}</span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              u.role === 'manager'
+                                ? 'bg-amber-500/15 text-[#F9D66B] border border-amber-400/35'
+                                : 'bg-sky-500/15 text-sky-300 border border-sky-400/35'
+                            }`}
+                          >
+                            {u.role}
+                          </span>
+                          <span
+                            className={`text-[10px] font-semibold ${
+                              u.active ? 'text-emerald-400' : 'text-rose-400'
+                            }`}
+                          >
+                            {u.active ? 'Active' : 'Disabled'}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                          @{u.username} {u.department ? `· ${u.department}` : ''}
+                        </div>
+                      </div>
+
+                      {canModify && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {onUpdateUser && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    await onUpdateUser(u.id, { active: !u.active });
+                                    showToast(u.active ? 'បានបិទគណនីបណ្ដោះអាសន្ន' : 'បានបើកគណនីឡើងវិញ');
+                                  } catch (err) {
+                                    if (showError) showError((err as Error).message);
+                                  }
+                                }}
+                                className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 cursor-pointer"
+                              >
+                                {u.active ? 'បិទ' : 'បើក'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setResetPwUserId(resetPwUserId === u.id ? null : u.id);
+                                  setResetPwValue('');
+                                }}
+                                className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 cursor-pointer"
+                                title="ប្តូរលេខសម្ងាត់"
+                              >
+                                <KeyRound className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                          {onDeleteUser && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await onDeleteUser(u.id);
+                                  showToast('បានលុបគណនីចូលប្រព័ន្ធ!');
+                                } catch (err) {
+                                  if (showError) showError((err as Error).message);
+                                }
+                              }}
+                              className="p-1.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
+                              title="លុបគណនី"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {resetPwUserId === u.id && onUpdateUser && (
+                      <div className="flex items-center gap-2 pt-1 border-t border-slate-800/80">
+                        <input
+                          type="password"
+                          minLength={8}
+                          value={resetPwValue}
+                          onChange={(e) => setResetPwValue(e.target.value)}
+                          placeholder="លេខសម្ងាត់ថ្មី (≥ 8 តួ)..."
+                          className="flex-1 px-2.5 py-1.5 rounded bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (resetPwValue.length < 8) {
+                              if (showError) showError('លេខសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួ!');
+                              return;
+                            }
+                            try {
+                              await onUpdateUser(u.id, { password: resetPwValue });
+                              showToast('បានប្តូរលេខសម្ងាត់ថ្មី!');
+                              setResetPwUserId(null);
+                              setResetPwValue('');
+                            } catch (err) {
+                              if (showError) showError((err as Error).message);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded bg-amber-500 text-[#091022] font-bold text-[11px] cursor-pointer"
+                        >
+                          រក្សាទុក
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

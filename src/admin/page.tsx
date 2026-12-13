@@ -38,9 +38,22 @@ import {
   UserCheck,
   ChevronDown,
   ClipboardList,
-  ArrowRight
+  ArrowRight,
+  Shield
 } from 'lucide-react';
-import { api, login, push } from '../api';
+import {
+  api,
+  login,
+  logout,
+  push,
+  hydrate,
+  getAuthUser,
+  setOnUnauthorized,
+  fetchUsers,
+  createUser,
+  updateUser,
+  deleteUser
+} from '../api';
 import { PROJECT_DETAILS, type Gal, type Ext, type Room } from '../projectDetails';
 import {
   DEFAULT_MATERIALS,
@@ -64,13 +77,16 @@ import {
   DEFAULT_FINANCE,
   DEFAULT_DOCUMENTS,
   DEFAULT_NOTIFICATIONS,
+  getEmployeeLevel,
   type ProjectItem,
   type QuoteItem,
   type CustomerRecord,
   type EmployeeRecord,
   type FinanceRecord,
   type DocumentRecord,
-  type NotificationItem
+  type NotificationItem,
+  type AuthUser,
+  type SystemUser
 } from './types';
 import {
   Sparkline,
@@ -235,14 +251,14 @@ function computeStorageUsageKb() {
 }
 
 export default function AdminPanel() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('skyworld_admin_auth') === '1';
-    }
-    return false;
-  });
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => getAuthUser());
+  const isAuthenticated = Boolean(authUser);
+  const [loginRoleTab, setLoginRoleTab] = useState<'admin' | 'manager' | 'staff'>('admin');
+  const [loginUsername, setLoginUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [users, setUsers] = useState<SystemUser[]>([]);
 
   const [activeTab, setActiveTab] = useState('dashboard');
   const [cmsSubTab, setCmsSubTab] = useState<'hero' | 'services' | 'materials' | 'blog' | 'about' | 'pricing'>('hero');
@@ -324,6 +340,22 @@ export default function AdminPanel() {
     };
   }, []);
 
+  useEffect(() => {
+    setOnUnauthorized(() => {
+      setAuthUser(null);
+      setUsers([]);
+    });
+    return () => setOnUnauthorized(null);
+  }, []);
+
+  useEffect(() => {
+    if (authUser && (authUser.role === 'admin' || authUser.role === 'manager')) {
+      fetchUsers()
+        .then(setUsers)
+        .catch(() => {});
+    }
+  }, [authUser]);
+
   const showToast = (msg: string) => {
     setSaveToast(msg);
     setTimeout(() => setSaveToast(''), 3000);
@@ -336,18 +368,78 @@ export default function AdminPanel() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoginError('');
+    setLoginLoading(true);
     try {
-      await login(password);
-      sessionStorage.setItem('skyworld_admin_auth', '1');
-      location.reload();
-    } catch {
-      setLoginError('លេខសម្ងាត់មិនត្រឹមត្រូវទេ!');
+      const uname = loginRoleTab === 'admin' ? 'admin' : loginUsername.trim();
+      const user = await login(password, uname);
+      if (loginRoleTab !== 'admin' && user.role !== loginRoleTab) {
+        await logout();
+        setLoginError(
+          loginRoleTab === 'manager'
+            ? 'គណនីនេះមិនមែនជាគណនីអ្នកគ្រប់គ្រង (Manager) ទេ!'
+            : 'គណនីនេះមិនមែនជាគណនីបុគ្គលិក (Staff) ទេ!'
+        );
+        return;
+      }
+      await hydrate(true).catch(() => {});
+      setQuotes(readStorage(STORAGE_KEYS.quotes, DEFAULT_QUOTES));
+      setProjects(readStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS));
+      setCustomers(readStorage(STORAGE_KEYS.customers, DEFAULT_CUSTOMERS));
+      setEmployees(readStorage(STORAGE_KEYS.employees, DEFAULT_EMPLOYEES));
+      setFinance(readStorage(STORAGE_KEYS.finance, DEFAULT_FINANCE));
+      setDocuments(readStorage(STORAGE_KEYS.documents, DEFAULT_DOCUMENTS));
+      setNotifications(readStorage(STORAGE_KEYS.notifications, DEFAULT_NOTIFICATIONS));
+      setAuthUser(user);
+      setPassword('');
+      setActiveTab('dashboard');
+    } catch (err) {
+      setLoginError(
+        loginRoleTab === 'admin'
+          ? 'លេខសម្ងាត់មិនត្រឹមត្រូវទេ!'
+          : (err as Error).message || 'ឈ្មោះគណនី ឬលេខសម្ងាត់មិនត្រឹមត្រូវទេ!'
+      );
+    } finally {
+      setLoginLoading(false);
     }
   };
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    sessionStorage.removeItem('skyworld_admin_auth');
+  const handleLogout = async () => {
+    await logout();
+    setAuthUser(null);
+    setUsers([]);
+  };
+
+  const handleCreateUser = async (payload: {
+    username: string;
+    name: string;
+    password: string;
+    role: 'manager' | 'staff';
+    department?: string;
+  }) => {
+    const created = await createUser(payload);
+    setUsers((prev) => [created, ...prev]);
+    return created;
+  };
+
+  const handleUpdateUser = async (
+    id: string,
+    payload: Partial<{
+      name: string;
+      role: 'manager' | 'staff';
+      department: string;
+      active: boolean;
+      password: string;
+    }>
+  ) => {
+    const updated = await updateUser(id, payload);
+    setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
+    return updated;
+  };
+
+  const handleDeleteUser = async (id: string) => {
+    await deleteUser(id);
+    setUsers((prev) => prev.filter((u) => u.id !== id));
   };
 
   const handleGoHome = (e: React.MouseEvent) => {
@@ -642,7 +734,7 @@ export default function AdminPanel() {
     showToast('បានស្ដារទិន្នន័យដើមទាំងអស់ឡើងវិញដោយជោគជ័យ!');
   };
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !authUser) {
     return (
       <div className="min-h-screen bg-[#040814] text-white flex items-center justify-center p-4">
         <KhmerOrnateCard showFlower className="w-full max-w-md p-8">
@@ -667,10 +759,58 @@ export default function AdminPanel() {
             </p>
           </div>
 
+          {/* Role Selector Tabs: Admin / Manager / Staff */}
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#040814]/90 border border-[#D4A738]/40 mb-4">
+            {([
+              { id: 'admin', label: 'Admin', kh: 'អភិបាល' },
+              { id: 'manager', label: 'Manager', kh: 'អ្នកគ្រប់គ្រង' },
+              { id: 'staff', label: 'Staff', kh: 'បុគ្គលិក' }
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setLoginRoleTab(tab.id);
+                  setLoginError('');
+                }}
+                className={`py-2 px-2 rounded-lg text-center transition-all cursor-pointer ${
+                  loginRoleTab === tab.id
+                    ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-extrabold shadow-sm'
+                    : 'text-slate-300 hover:text-[#F6CC54]'
+                }`}
+              >
+                <div className="text-xs leading-tight">{tab.label}</div>
+                <div className="text-[10px] opacity-85">{tab.kh}</div>
+              </button>
+            ))}
+          </div>
+
           <form onSubmit={handleLogin} className="space-y-4">
+            {loginRoleTab !== 'admin' && (
+              <div>
+                <label className="block text-xs font-semibold text-[#F6CC54] mb-1.5">
+                  {loginRoleTab === 'manager'
+                    ? 'ឈ្មោះគណនីអ្នកគ្រប់គ្រង (Manager Username)'
+                    : 'ឈ្មោះគណនីបុគ្គលិក (Staff Username)'}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={loginUsername}
+                  onChange={(e) => setLoginUsername(e.target.value)}
+                  placeholder={loginRoleTab === 'manager' ? 'ឧ. sokha.mgr' : 'ឧ. dara.staff'}
+                  className="w-full px-4 py-3 rounded-xl bg-[#040814]/90 border border-[#D4A738]/55 text-sm text-white placeholder-slate-500 focus:border-[#F6D365] focus:outline-none font-mono"
+                />
+              </div>
+            )}
+
             <div>
               <label className="block text-xs font-semibold text-[#F6CC54] mb-1.5">
-                លេខសម្ងាត់អ្នកគ្រប់គ្រង (Admin Password)
+                {loginRoleTab === 'admin'
+                  ? 'លេខសម្ងាត់អភិបាល (Admin Password)'
+                  : loginRoleTab === 'manager'
+                  ? 'លេខសម្ងាត់អ្នកគ្រប់គ្រង (Manager Password)'
+                  : 'លេខសម្ងាត់បុគ្គលិក (Staff Password)'}
               </label>
               <input
                 type="password"
@@ -690,9 +830,10 @@ export default function AdminPanel() {
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#0A1020] font-extrabold text-sm shadow-[0_6px_20px_rgba(245,184,46,0.3)] transition-all cursor-pointer"
+              disabled={loginLoading}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#0A1020] font-extrabold text-sm shadow-[0_6px_20px_rgba(245,184,46,0.3)] transition-all cursor-pointer disabled:opacity-60"
             >
-              ចូលគ្រប់គ្រងប្រព័ន្ធ (Login)
+              {loginLoading ? 'កំពុងផ្ទៀងផ្ទាត់...' : 'ចូលគ្រប់គ្រងប្រព័ន្ធ (Login)'}
             </button>
 
             <div className="text-center pt-1">
@@ -725,7 +866,7 @@ export default function AdminPanel() {
   const timeframeFactor = timeframe === 'month' ? 0.35 : timeframe === 'quarter' ? 0.68 : 1;
   const displayedTotalBudget = Math.round(totalProjectsBudget * timeframeFactor);
 
-  const navItems = [
+  const allNavItems = [
     { id: 'dashboard', label: 'Dashboard', khSub: 'ផ្ទាំងគ្រប់គ្រង', icon: LayoutDashboard },
     { id: 'customers', label: 'Customers', khSub: 'គ្រប់គ្រងអតិថិជន', icon: Users },
     {
@@ -736,7 +877,7 @@ export default function AdminPanel() {
       badge: pendingQuotesCount
     },
     { id: 'projects', label: 'Projects', khSub: 'គ្រប់គ្រងគម្រោងសាងសង់', icon: Building2 },
-    { id: 'employees', label: 'Employees', khSub: 'គ្រប់គ្រងបុគ្គលិក', icon: Briefcase },
+    { id: 'employees', label: 'Managers & Staff', khSub: 'អ្នកគ្រប់គ្រង និងបុគ្គលិក', icon: Briefcase },
     { id: 'finance', label: 'Finance', khSub: 'ចំណូល ចំណាយ និងទូទាត់', icon: DollarSign },
     { id: 'documents', label: 'Documents', khSub: 'ប្លង់ កិច្ចសន្យា និង PDF', icon: FolderOpen },
     {
@@ -749,6 +890,12 @@ export default function AdminPanel() {
     { id: 'settings', label: 'Settings', khSub: 'កំណត់ប្រព័ន្ធ', icon: Settings },
     { id: 'cms', label: 'Website CMS', khSub: 'គ្រប់គ្រងមាតិកាវេបសាយ', icon: Globe }
   ];
+
+  const navItems = allNavItems.filter((item) => {
+    if (authUser.role === 'admin') return true;
+    if (authUser.role === 'manager') return item.id !== 'settings' && item.id !== 'cms';
+    return item.id !== 'finance' && item.id !== 'settings' && item.id !== 'cms';
+  });
 
   const activeMeta =
     navItems.find((n) => n.id === activeTab) || {
@@ -989,15 +1136,31 @@ export default function AdminPanel() {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('settings')}
+                  onClick={() => {
+                    if (authUser.role === 'admin') setActiveTab('settings');
+                  }}
                   className="flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-[#091228] border border-[#D4A738]/75 hover:border-[#F9D66B] transition-colors cursor-pointer shadow-[0_4px_18px_rgba(0,0,0,0.45)]"
                 >
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] border border-sky-300/40 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                    SW
+                  <div
+                    className={`w-8 h-8 rounded-full border text-white font-bold text-xs flex items-center justify-center shrink-0 ${
+                      authUser.role === 'admin'
+                        ? 'bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] border-sky-300/40'
+                        : authUser.role === 'manager'
+                        ? 'bg-gradient-to-br from-[#D97706] to-[#B45309] border-amber-300/40'
+                        : 'bg-gradient-to-br from-[#0284C7] to-[#0369A1] border-sky-300/40'
+                    }`}
+                  >
+                    {authUser.name.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="hidden md:block text-left leading-tight">
-                    <div className="text-xs font-bold text-white whitespace-nowrap">Skyworld Admin</div>
-                    <div className="text-[10px] text-slate-300 whitespace-nowrap">Administrator</div>
+                    <div className="text-xs font-bold text-white whitespace-nowrap">{authUser.name}</div>
+                    <div className="text-[10px] text-[#F6CC54] whitespace-nowrap">
+                      {authUser.role === 'admin'
+                        ? 'Administrator'
+                        : authUser.role === 'manager'
+                        ? 'Manager (អ្នកគ្រប់គ្រង)'
+                        : 'Staff (បុគ្គលិក)'}
+                    </div>
                   </div>
                   <ChevronDown className="w-3.5 h-3.5 text-[#F6CC54] hidden md:block" />
                 </button>
@@ -1519,10 +1682,22 @@ export default function AdminPanel() {
                     <label className="block text-xs text-slate-400 mb-1">ប្រធានគម្រោង (Manager)</label>
                     <input
                       type="text"
+                      list="skyworld-managers-list"
                       value={projectForm.manager}
                       onChange={(e) => setProjectForm({ ...projectForm, manager: e.target.value })}
+                      placeholder="ជ្រើសរើស ឬវាយឈ្មោះអ្នកគ្រប់គ្រង..."
                       className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
                     />
+                    <datalist id="skyworld-managers-list">
+                      {employees
+                        .slice()
+                        .sort((a, b) => (getEmployeeLevel(a) === 'Manager' ? -1 : 1) - (getEmployeeLevel(b) === 'Manager' ? -1 : 1))
+                        .map((emp) => (
+                          <option key={emp.id} value={emp.name}>
+                            {getEmployeeLevel(emp)} · {emp.role}
+                          </option>
+                        ))}
+                    </datalist>
                   </div>
                   <div>
                     <label className="block text-xs text-slate-400 mb-1">ស្ថានភាព & វឌ្ឍនភាព (%)</label>
@@ -1952,23 +2127,29 @@ export default function AdminPanel() {
           )}
 
           {/* ================================================================
-              5. EMPLOYEES MANAGEMENT
+              5. MANAGERS & STAFF MANAGEMENT
              ================================================================ */}
           {activeTab === 'employees' && (
             <EmployeesView
               employees={employees}
               projects={projects}
+              users={users}
+              currentRole={authUser.role}
               onSave={(next) => {
                 if (writeStorage(STORAGE_KEYS.employees, next, showError)) setEmployees(next);
               }}
+              onCreateUser={handleCreateUser}
+              onUpdateUser={handleUpdateUser}
+              onDeleteUser={handleDeleteUser}
               showToast={showToast}
+              showError={showError}
             />
           )}
 
           {/* ================================================================
               6. FINANCE MANAGEMENT
              ================================================================ */}
-          {activeTab === 'finance' && (
+          {activeTab === 'finance' && authUser.role !== 'staff' && (
             <FinanceView
               finance={finance}
               projects={projects}
@@ -2010,7 +2191,7 @@ export default function AdminPanel() {
           {/* ================================================================
               9. SYSTEM SETTINGS (កំណត់ប្រព័ន្ធ)
              ================================================================ */}
-          {activeTab === 'settings' && (
+          {activeTab === 'settings' && authUser.role === 'admin' && (
             <div className="max-w-3xl space-y-6">
               <div>
                 <h2 className="text-xl font-bold text-white">កំណត់ប្រព័ន្ធ និងព័ត៌មានក្រុមហ៊ុន (Settings)</h2>
@@ -2100,7 +2281,7 @@ export default function AdminPanel() {
           {/* ================================================================
               10. WEBSITE CMS (Hero, Services, Materials, Blog, About, Rates)
              ================================================================ */}
-          {activeTab === 'cms' && (
+          {activeTab === 'cms' && authUser.role === 'admin' && (
             <div className="space-y-6">
               <div>
                 <h2 className="text-xl font-bold text-white">គ្រប់គ្រងមាតិកាវេបសាយ (Website CMS)</h2>

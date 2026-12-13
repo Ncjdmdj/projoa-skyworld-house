@@ -68,16 +68,52 @@ export interface CustomerRecord {
   notes?: string;
 }
 
+export type TeamLevel = 'Manager' | 'Staff';
+export type AccountRole = 'admin' | 'manager' | 'staff';
+
+export interface AuthUser {
+  id: string;
+  username: string;
+  name: string;
+  role: AccountRole;
+  department?: string;
+}
+
+export interface SystemUser {
+  id: string;
+  username: string;
+  name: string;
+  role: 'manager' | 'staff';
+  department?: string;
+  active: boolean;
+  createdAt?: string;
+}
+
 export interface EmployeeRecord {
   id: number;
   name: string;
+  positionLevel?: TeamLevel;
   role: string;
-  department: 'Architecture' | 'Engineering' | 'Site Supervision' | 'Finance & Admin';
+  department: 'Management' | 'Architecture' | 'Engineering' | 'Site Supervision' | 'Finance & Admin';
   phone: string;
+  email?: string;
   assignedProject: string;
   salaryUsd: number;
   status: 'Active' | 'On Site' | 'On Leave';
   joinedDate: string;
+  accountUsername?: string;
+  accountRole?: 'manager' | 'staff';
+}
+
+export function getEmployeeLevel(emp: Pick<EmployeeRecord, 'positionLevel' | 'role'>): TeamLevel {
+  if (emp.positionLevel === 'Manager' || emp.positionLevel === 'Staff') {
+    return emp.positionLevel;
+  }
+  const r = String(emp.role || '').toLowerCase();
+  if (r.includes('manager') || r.includes('lead') || r.includes('director') || r.includes('head')) {
+    return 'Manager';
+  }
+  return 'Staff';
 }
 
 export interface FinanceRecord {
@@ -261,31 +297,37 @@ export const DEFAULT_EMPLOYEES: EmployeeRecord[] = [
   {
     id: 301,
     name: 'ចាន់ សុខា (Sokha Chan)',
-    role: 'Lead Project Architect',
-    department: 'Architecture',
+    positionLevel: 'Manager',
+    role: 'Project Director & Lead Architect',
+    department: 'Management',
     phone: '+855 12 901 201',
+    email: 'sokha.chan@skyworld.com',
     assignedProject: 'Modern Villa',
-    salaryUsd: 1850,
+    salaryUsd: 1950,
     status: 'Active',
     joinedDate: '2023-03-10'
   },
   {
     id: 302,
     name: 'កែម វិសាល (Visal Kem)',
-    role: 'Senior Structural Engineer',
+    positionLevel: 'Manager',
+    role: 'Engineering & Site Manager',
     department: 'Engineering',
     phone: '+855 96 512 889',
+    email: 'visal.kem@skyworld.com',
     assignedProject: 'Family House',
-    salaryUsd: 1650,
+    salaryUsd: 1750,
     status: 'On Site',
     joinedDate: '2023-07-18'
   },
   {
     id: 303,
     name: 'ហេង តារា (Dara Heng)',
+    positionLevel: 'Staff',
     role: 'Site Construction Supervisor',
     department: 'Site Supervision',
     phone: '+855 77 204 511',
+    email: 'dara.heng@skyworld.com',
     assignedProject: 'Modern House',
     salaryUsd: 1200,
     status: 'On Site',
@@ -294,13 +336,28 @@ export const DEFAULT_EMPLOYEES: EmployeeRecord[] = [
   {
     id: 304,
     name: 'សុខ ម៉ាលី (Maly Sok)',
-    role: 'Quantity Surveyor & Finance',
+    positionLevel: 'Staff',
+    role: 'Quantity Surveyor & Finance Staff',
     department: 'Finance & Admin',
     phone: '+855 10 882 340',
+    email: 'maly.sok@skyworld.com',
     assignedProject: 'All Projects',
     salaryUsd: 1350,
     status: 'Active',
     joinedDate: '2024-05-01'
+  },
+  {
+    id: 305,
+    name: 'ភុំ វិចិត្រ (Vichetr Phum)',
+    positionLevel: 'Staff',
+    role: '3D BIM & Interior Designer',
+    department: 'Architecture',
+    phone: '+855 88 712 409',
+    email: 'vichetr.phum@skyworld.com',
+    assignedProject: 'Modern Villa',
+    salaryUsd: 1150,
+    status: 'Active',
+    joinedDate: '2024-09-12'
   }
 ];
 
