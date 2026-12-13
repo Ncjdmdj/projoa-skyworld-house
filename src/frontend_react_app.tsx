@@ -51,7 +51,9 @@ import {
   LogOut,
   Save,
   UserCheck,
-  Wallet
+  Wallet,
+  BedDouble,
+  ShoppingCart
 } from 'lucide-react';
 import { api } from './api';
 import { DEFAULT_MATERIALS, normalizeMaterialsMap, getMaterialsFor, type MaterialsMap } from './materials';
@@ -62,8 +64,12 @@ import {
   getEmployeeLevel,
   type EmployeeRecord
 } from './admin/types';
+import {
+  ChampaFlowerClusterSVG,
+  KhmerCornerFiligreeSVG
+} from './admin/KhmerTheme';
+import heroLuxuryPoolVillaImg from './assets/images/hero_luxury_pool_villa_1797182397724.jpg';
 import heroTwilightVillaImg from './assets/images/hero_twilight_villa_1797179274139.jpg';
-import heroModernVillaImg from './assets/images/hero_modern_villa_1797179274107.jpg';
 import heroCourtyardVillaImg from './assets/images/hero_courtyard_villa_1797179274846.jpg';
 
 // ============================================================================
@@ -72,42 +78,6 @@ import heroCourtyardVillaImg from './assets/images/hero_courtyard_villa_17971792
 const INITIAL_HERO_SLIDES = [
   {
     id: 1,
-    eyebrow: 'TRUSTED ACROSS CAMBODIA',
-    khEyebrow: 'ទទួលបានទំនុកចិត្តទូទាំងប្រទេសកម្ពុជា',
-    titleMain: 'Smart Family',
-    khTitleMain: 'គេហដ្ឋានគ្រួសារ',
-    titleHighlight: 'Residences',
-    khTitleHighlight: 'ទាន់សម័យ',
-    khmerSub: 'សាងសង់ដោយវិស្វករជំនាញ និងធានាគុណភាពខ្ពស់',
-    tagline: 'On-Time Delivery • Transparent Budget • 24/7 Support',
-    khTagline: 'ប្រគល់ជូនទាន់ពេលវេលា • តម្លៃច្បាស់លាស់ • គាំទ្រ 24/7',
-    features: [
-      { icon: 'shield', line1: 'On-Time', line2: 'Delivery', khLine1: 'ប្រគល់ជូន', khLine2: 'ទាន់ពេលវេលា' },
-      { icon: 'wallet', line1: 'Transparent', line2: 'Budget', khLine1: 'តម្លៃសាងសង់', khLine2: 'ច្បាស់លាស់' },
-      { icon: 'headset', line1: '24/7', line2: 'Support', khLine1: 'គាំទ្រអតិថិជន', khLine2: '24/7' }
-    ],
-    image: heroTwilightVillaImg
-  },
-  {
-    id: 2,
-    eyebrow: 'ARCHITECTURAL EXCELLENCE',
-    khEyebrow: 'ឧត្តមភាពនៃស្ថាបត្យកម្មទំនើប',
-    titleMain: 'Luxury Modern',
-    khTitleMain: 'វីឡាទំនើប',
-    titleHighlight: 'Villas',
-    khTitleHighlight: 'ប្រណីតឥតខ្ចោះ',
-    khmerSub: 'រចនាបថទំនើប សំណង់រឹងមាំ ប្រណីតភាពឥតខ្ចោះ',
-    tagline: '3D BIM Visualization • Turnkey Construction • Phnom Penh',
-    khTagline: 'បង្ហាញគំរូ 3D • សាងសង់រួចរាល់ ១០០% • រាជធានីភ្នំពេញ',
-    features: [
-      { icon: 'shield', line1: '3D BIM', line2: 'Modeling', khLine1: 'បង្ហាញគំរូ', khLine2: '3D BIM' },
-      { icon: 'wallet', line1: 'Turnkey', line2: 'Construction', khLine1: 'សាងសង់', khLine2: 'រួចរាល់ ១០០%' },
-      { icon: 'headset', line1: 'Phnom Penh', line2: '& Provinces', khLine1: 'ភ្នំពេញ និង', khLine2: 'តាមបណ្តាខេត្ត' }
-    ],
-    image: heroModernVillaImg
-  },
-  {
-    id: 3,
     eyebrow: 'BUILDING DREAMS TOGETHER',
     khEyebrow: 'រួមគ្នាសាងសង់ក្តីស្រមៃរបស់អ្នក',
     titleMain: 'Building Skyworld',
@@ -117,11 +87,32 @@ const INITIAL_HERO_SLIDES = [
     khmerSub: 'សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក',
     tagline: 'Modern Design • Premium Quality • Trusted Quality',
     khTagline: 'រចនាបថទំនើប • គុណភាពខ្ពស់ • ទំនុកចិត្ត និងស្តង់ដារ',
-    features: [
-      { icon: 'shield', line1: 'Premium', line2: 'Materials', khLine1: 'សម្ភារៈសំណង់', khLine2: 'ស្តង់ដារខ្ពស់' },
-      { icon: 'wallet', line1: 'Clear', line2: 'Pricing', khLine1: 'សម្រង់តម្លៃ', khLine2: 'មានតម្លាភាព' },
-      { icon: 'headset', line1: 'Engineer', line2: 'Supervision', khLine1: 'ត្រួតពិនិត្យ', khLine2: 'ដោយវិស្វករ' }
-    ],
+    image: heroLuxuryPoolVillaImg
+  },
+  {
+    id: 2,
+    eyebrow: 'TRUSTED ACROSS CAMBODIA',
+    khEyebrow: 'ទទួលបានទំនុកចិត្តទូទាំងប្រទេសកម្ពុជា',
+    titleMain: 'Smart Family',
+    khTitleMain: 'គេហដ្ឋានគ្រួសារ',
+    titleHighlight: 'Residences',
+    khTitleHighlight: 'ទាន់សម័យ',
+    khmerSub: 'សាងសង់ដោយវិស្វករជំនាញ និងធានាគុណភាពខ្ពស់',
+    tagline: 'On-Time Delivery • Transparent Budget • 24/7 Support',
+    khTagline: 'ប្រគល់ជូនទាន់ពេលវេលា • តម្លៃច្បាស់លាស់ • គាំទ្រ 24/7',
+    image: heroTwilightVillaImg
+  },
+  {
+    id: 3,
+    eyebrow: 'ARCHITECTURAL EXCELLENCE',
+    khEyebrow: 'ឧត្តមភាពនៃស្ថាបត្យកម្មទំនើប',
+    titleMain: 'Luxury Modern',
+    khTitleMain: 'វីឡាទំនើប',
+    titleHighlight: 'Villas',
+    khTitleHighlight: 'ប្រណីតឥតខ្ចោះ',
+    khmerSub: 'រចនាបថទំនើប សំណង់រឹងមាំ ប្រណីតភាពឥតខ្ចោះ',
+    tagline: '3D BIM Visualization • Turnkey Construction • Phnom Penh',
+    khTagline: 'បង្ហាញគំរូ 3D • សាងសង់រួចរាល់ ១០០% • រាជធានីភ្នំពេញ',
     image: heroCourtyardVillaImg
   }
 ];
@@ -1796,7 +1787,7 @@ export default function App() {
   const comparedProjects = projects.filter((p) => compareIds.includes(p.id));
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#0B0D11] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black pb-16 xl:pb-0">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#090B0E] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black pb-16 xl:pb-0">
       {toastMessage && (
         <div className="fixed top-20 right-4 z-50 px-4 py-3 rounded-xl bg-red-950/95 border border-red-500/50 text-xs font-semibold text-white shadow-2xl">
           {toastMessage}
@@ -1804,10 +1795,10 @@ export default function App() {
       )}
 
       {/* ====================================================================
-          1. TOP HEADER / NAVBAR
+          1. TOP HEADER / NAVBAR (BLACK & ROYAL GOLD)
          ==================================================================== */}
-      <header className="sticky top-0 z-40 w-full bg-[#090E1C]/88 backdrop-blur-md border-b border-[#E8BE68]/45 shadow-[0_6px_28px_rgba(0,0,0,0.45)]">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
+      <header className="sticky top-0 z-40 w-full bg-[#090B0E]/95 backdrop-blur-md border-b border-[#E8BE68]/45 shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => navigateTo('home')}
@@ -1820,38 +1811,34 @@ export default function App() {
             />
           </button>
 
-          <nav className="hidden xl:flex items-center gap-1.5">
+          <nav className="hidden xl:flex items-center gap-1">
             {navItems.map((item) => {
+              const Icon = item.icon;
               const isActive = activeRoute === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => navigateTo(item.id)}
-                  className={`relative px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? 'text-[#FCE49E] bg-white/[0.06] border border-[#E8BE68]/65 shadow-[0_0_16px_rgba(232,190,104,0.22)]'
-                      : 'text-gray-200 hover:text-[#FCE49E] border border-transparent hover:bg-white/[0.04]'
+                      ? 'bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-bold shadow-[0_2px_16px_rgba(232,190,104,0.45)]'
+                      : 'text-gray-200 hover:text-[#FCE49E] hover:bg-white/[0.05]'
                   }`}
                 >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#090B0E]' : 'text-[#E8BE68]'}`} />
                   <span>{item.label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -bottom-[15px] left-2 right-2 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#FCE49E] to-transparent shadow-[0_0_12px_#E8BE68]"
-                    />
-                  )}
                 </button>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleLanguage}
               aria-label="Toggle Language"
-              className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 text-white bg-[#0D1426]/90 hover:bg-[#E8BE68]/15 border border-[#E8BE68]/45 hover:border-[#FCE49E] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 text-white bg-[#12151B] hover:bg-[#E8BE68]/15 border border-[#E8BE68]/45 hover:border-[#FCE49E] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <span>{t.langBtn}</span>
             </button>
@@ -1859,7 +1846,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo('walkthrough')}
-              className="group hidden sm:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-white bg-[#0D1426]/90 hover:bg-[#17213B] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.35)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="group hidden sm:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-white bg-[#12151B] hover:bg-[#191D26] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <Box className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
               <span>{t.tour3d}</span>
@@ -1868,16 +1855,24 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDbInspectorOpen(true)}
-              className="group hidden md:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-white bg-[#0D1426]/90 hover:bg-[#17213B] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.35)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="group hidden md:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-white bg-[#12151B] hover:bg-[#191D26] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <Database className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
               <span>API/DB</span>
             </button>
 
+            <a
+              href={`tel:${siteSettings.phone.replace(/\s+/g, '')}`}
+              className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 text-gray-200 hover:text-[#FCE49E] hover:bg-white/[0.05] transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
+              <span>{siteSettings.phone}</span>
+            </a>
+
             <button
               type="button"
               onClick={() => setQuoteModalOpen(true)}
-              className="group relative overflow-hidden px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 shadow-[0_4px_20px_rgba(232,190,104,0.45)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#FCE49E] cursor-pointer"
+              className="group relative overflow-hidden px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 shadow-[0_4px_20px_rgba(232,190,104,0.45)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#FCE49E] cursor-pointer"
             >
               <span className="relative">{t.getQuote}</span>
               <ArrowRight className="relative w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -1895,7 +1890,7 @@ export default function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="xl:hidden bg-[#0A101E]/95 backdrop-blur-md border-t border-[#E8BE68]/25 px-4 py-4 space-y-1.5 shadow-2xl">
+          <div className="xl:hidden bg-[#0B0D11]/98 backdrop-blur-md border-t border-[#E8BE68]/25 px-4 py-4 space-y-1.5 shadow-2xl">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeRoute === item.id;
@@ -1959,9 +1954,9 @@ export default function App() {
         {activeRoute === 'home' && (
           <>
             {/* ==============================================================
-                2. FULL-BLEED HERO BANNER
+                2. FULL-BLEED HERO BANNER (BLACK & KHMER ROYAL GOLD)
                ============================================================== */}
-            <section className="group/hero relative w-full min-h-[480px] sm:min-h-[545px] lg:min-h-[600px] flex items-center overflow-hidden border-b border-[#E8BE68]/40 bg-[#070D1F]">
+            <section className="group/hero relative w-full min-h-[500px] sm:min-h-[560px] lg:min-h-[615px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#090B0E]">
               <img
                 src={currentSlide.image}
                 alt={`${currentSlide.titleMain} ${currentSlide.titleHighlight}`}
@@ -1970,29 +1965,103 @@ export default function App() {
                 className="absolute inset-0 w-full h-full object-cover object-right sm:object-center transition-all duration-700"
               />
 
-              {/* Cobalt twilight left-side scrim preserving sky & warm villa illumination on right */}
+              {/* Pure Obsidian Black Left-Side Scrim */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(90deg, rgba(6,13,34,0.90) 0%, rgba(7,16,42,0.78) 32%, rgba(9,22,58,0.42) 56%, rgba(9,22,58,0.08) 82%, rgba(9,22,58,0) 100%)'
+                    'linear-gradient(90deg, #090B0E 0%, rgba(9,11,14,0.97) 35%, rgba(9,11,14,0.82) 52%, rgba(9,11,14,0.22) 72%, rgba(9,11,14,0) 100%)'
                 }}
               />
 
-              {/* Subtle top/bottom framing scrim */}
+              {/* Top & Bottom Obsidian Black Vignette */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(7,12,26,0.38) 0%, rgba(7,12,26,0) 24%, rgba(7,12,26,0) 76%, rgba(11,13,17,0.88) 100%)'
+                    'linear-gradient(180deg, rgba(9,11,14,0.45) 0%, rgba(9,11,14,0) 24%, rgba(9,11,14,0) 76%, #090B0E 100%)'
                 }}
               />
+
+              {/* Subtle Golden Kbach Lattice Pattern on Left Black Backdrop */}
+              <svg
+                className="hidden sm:block pointer-events-none select-none absolute left-0 top-0 bottom-0 w-64 h-full opacity-[0.12]"
+                aria-hidden="true"
+              >
+                <defs>
+                  <pattern id="heroKbachLeft" width="44" height="44" patternUnits="userSpaceOnUse">
+                    <path
+                      d="M22 2 L42 22 L22 42 L2 22 Z M22 10 L34 22 L22 34 L10 22 Z"
+                      fill="none"
+                      stroke="#E8BE68"
+                      strokeWidth="0.9"
+                    />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#heroKbachLeft)" />
+              </svg>
+
+              {/* Soft Warm Gold Aura Behind Angkor Crown */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-16 top-14 w-80 h-64 rounded-full bg-[#E8BE68]/10 blur-3xl"
+              />
+
+              {/* Top-Left Champa Blossom Cluster */}
+              <div className="pointer-events-none select-none hidden sm:block absolute -top-2 -left-2 z-10 opacity-95">
+                <ChampaFlowerClusterSVG
+                  variant="large"
+                  className="w-28 h-26 drop-shadow-[0_6px_18px_rgba(0,0,0,0.8)]"
+                />
+              </div>
+
+              {/* Bottom-Right Large Champa Blossom Cluster */}
+              <div className="pointer-events-none select-none hidden sm:block absolute -bottom-1 right-2 z-20 opacity-95">
+                <ChampaFlowerClusterSVG
+                  variant="large"
+                  className="w-32 h-28 drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]"
+                />
+              </div>
+
+              {/* Bottom Golden Silk Ribbon Wave */}
+              <svg
+                viewBox="0 0 1440 80"
+                preserveAspectRatio="none"
+                fill="none"
+                className="pointer-events-none select-none absolute bottom-0 inset-x-0 w-full h-12 sm:h-16 z-10"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="heroRibbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#D49A1F" stopOpacity="0.85" />
+                    <stop offset="30%" stopColor="#FCE49E" stopOpacity="0.95" />
+                    <stop offset="65%" stopColor="#E8BE68" stopOpacity="0.7" />
+                    <stop offset="100%" stopColor="#B6801C" stopOpacity="0.9" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0 44 C260 68, 520 18, 860 54 C1120 78, 1300 42, 1440 24 L1440 80 L0 80 Z"
+                  fill="#090B0E"
+                  fillOpacity="0.92"
+                />
+                <path
+                  d="M0 32 C280 64, 540 16, 860 50 C1120 74, 1300 36, 1440 18"
+                  stroke="url(#heroRibbonGrad)"
+                  strokeWidth="3.5"
+                />
+                <path
+                  d="M0 42 C300 74, 560 28, 880 58 C1130 80, 1310 46, 1440 30"
+                  stroke="#FCE49E"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.2"
+                />
+              </svg>
 
               <button
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous Slide"
-                className="flex opacity-70 group-hover/hero:opacity-100 absolute left-2 sm:left-4 lg:left-5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090F1E]/60 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-white/20 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
+                className="flex opacity-75 group-hover/hero:opacity-100 absolute left-2 sm:left-4 lg:left-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090B0E]/80 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/40 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -2001,12 +2070,12 @@ export default function App() {
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next Slide"
-                className="flex opacity-70 group-hover/hero:opacity-100 absolute right-2 sm:right-4 lg:right-5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090F1E]/60 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-white/20 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
+                className="flex opacity-75 group-hover/hero:opacity-100 absolute right-2 sm:right-4 lg:right-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090B0E]/80 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/40 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
-              <div className="relative z-10 max-w-[1400px] mx-auto px-10 sm:px-14 lg:px-16 w-full py-10 sm:py-14">
+              <div className="relative z-20 max-w-[1400px] mx-auto px-10 sm:px-14 lg:px-16 w-full py-10 sm:py-14">
                 {/* Mobile Floating Script */}
                 <div className="text-right mb-3 sm:hidden select-none pointer-events-none transform -rotate-3 pr-1">
                   <div className="font-script text-xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
@@ -2043,103 +2112,66 @@ export default function App() {
                   </svg>
                 </div>
 
-                <div className="max-w-xl relative">
-                  {/* Eyebrow with Flanking Tapered Lines */}
-                  <div className="inline-flex items-center gap-2.5 sm:gap-3.5 mb-2.5 max-w-full">
-                    <span className="h-[1px] w-7 sm:w-12 bg-gradient-to-r from-transparent to-white/80 shrink-0" />
-                    <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-white/95 uppercase truncate">
+                <div className="max-w-xl relative text-left sm:text-center lg:text-left">
+                  {/* Eyebrow with Flanking Gold Lines */}
+                  <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-2 max-w-full">
+                    <span className="h-[1px] w-6 sm:w-10 bg-gradient-to-r from-transparent to-[#E8BE68] shrink-0" />
+                    <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-[#FCE49E] uppercase truncate">
                       {lang === 'km' ? currentSlide.khEyebrow : currentSlide.eyebrow}
                     </span>
-                    <span className="h-[1px] w-7 sm:w-12 bg-gradient-to-l from-transparent to-white/80 shrink-0" />
+                    <span className="h-[1px] w-6 sm:w-10 bg-gradient-to-l from-transparent to-[#E8BE68] shrink-0" />
                   </div>
 
-                  {/* Display Headline */}
-                  <h1 className="text-[32px] sm:text-5xl lg:text-[62px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.03] drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)]">
+                  {/* Editorial Serif Display Headline */}
+                  <h1 className="font-serif text-[32px] sm:text-5xl lg:text-[58px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.04] drop-shadow-[0_4px_18px_rgba(0,0,0,0.75)]">
                     <span className="block text-white">
                       {lang === 'km' ? currentSlide.khTitleMain : currentSlide.titleMain}
                     </span>
-                    <span className="block bg-gradient-to-r from-[#FCE6A6] via-[#E8BE68] to-[#D49D3A] bg-clip-text text-transparent mt-0.5 pb-1">
+                    <span className="block bg-gradient-to-r from-[#FFF0A8] via-[#E8BE68] to-[#C88B22] bg-clip-text text-transparent mt-0.5 pb-1">
                       {lang === 'km' ? currentSlide.khTitleHighlight : currentSlide.titleHighlight}
                     </span>
                   </h1>
 
-                  {/* Khmer Subtitle */}
-                  <p className="mt-2 sm:mt-2.5 text-sm sm:text-[22px] font-bold text-white tracking-wide leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-                    {currentSlide.khmerSub}
-                  </p>
-
-                  {/* 3 Trust Badges with Circular Gold Outline Icons & Dividers */}
-                  <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-3">
-                    {(currentSlide.features || []).map((feat, fIdx) => {
-                      const FeatIcon =
-                        feat.icon === 'wallet'
-                          ? Wallet
-                          : feat.icon === 'headset'
-                          ? Headphones
-                          : ShieldCheck;
-                      return (
-                        <React.Fragment key={fIdx}>
-                          {fIdx > 0 && (
-                            <span
-                              aria-hidden="true"
-                              className="hidden sm:inline-block h-9 w-[1px] bg-gradient-to-b from-transparent via-[#E8BE68]/50 to-transparent"
-                            />
-                          )}
-                          <div className="flex items-center gap-2.5">
-                            <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#091229]/70 border border-[#E8BE68]/75 shadow-[0_0_16px_rgba(232,190,104,0.22)] flex items-center justify-center shrink-0">
-                              <FeatIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#F6D992]" />
-                            </span>
-                            <div className="leading-tight text-left">
-                              <div className="text-[11px] sm:text-xs font-bold text-white whitespace-nowrap">
-                                {lang === 'km' ? feat.khLine1 : feat.line1}
-                              </div>
-                              <div className="text-[11px] sm:text-xs font-medium text-gray-200 whitespace-nowrap">
-                                {lang === 'km' ? feat.khLine2 : feat.line2}
-                              </div>
-                            </div>
-                          </div>
-                        </React.Fragment>
-                      );
-                    })}
+                  {/* Khmer Subtitle with Flanking Gold Hairlines */}
+                  <div className="mt-2 sm:mt-2.5 flex items-center gap-3">
+                    <span className="hidden sm:inline-block h-[1px] w-8 bg-[#E8BE68]/70 shrink-0" />
+                    <p className="text-sm sm:text-[22px] font-bold text-white tracking-wide leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+                      {currentSlide.khmerSub}
+                    </p>
+                    <span className="hidden sm:inline-block h-[1px] w-8 bg-[#E8BE68]/70 shrink-0" />
                   </div>
 
-                  {/* Primary & Secondary Pill CTAs */}
-                  <div className="mt-6 sm:mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
+                  {/* Concise Tagline */}
+                  <p className="mt-2 text-[11px] sm:text-sm text-gray-200 tracking-wide">
+                    {lang === 'km' ? currentSlide.khTagline : currentSlide.tagline}
+                  </p>
+
+                  {/* Ornate Gold-Trimmed CTA Buttons */}
+                  <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#CE9535] text-[#0B0D11] font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-[0_8px_28px_rgba(232,190,104,0.45)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
+                      className="group relative overflow-hidden px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 ring-1 ring-[#FFF3C4]/80 shadow-[0_8px_28px_rgba(232,190,104,0.45)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
                     >
                       <Home className="w-4 h-4 shrink-0" />
                       <span>{t.exploreProjects}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setVideoModalOpen(true)}
-                      className="group px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-[#090E1C]/85 hover:bg-[#131C33] border border-[#E8BE68]/70 hover:border-[#FCE49E] text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2.5 shadow-[0_6px_22px_rgba(0,0,0,0.5)] transition cursor-pointer whitespace-nowrap"
-                    >
-                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#FCE49E] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
-                        <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
-                      </span>
-                      <span>{t.watchVideo}</span>
-                    </button>
                   </div>
                 </div>
               </div>
 
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
                 {heroSlides.map((s, idx) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setHeroSlideIdx(idx)}
                     aria-label={`Slide ${idx + 1}`}
-                    className={`rounded-full transition-all duration-200 cursor-pointer ${
+                    className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
                       heroSlideIdx === idx
-                        ? 'w-3 h-3 bg-[#E8BE68] shadow-[0_0_12px_rgba(232,190,104,0.85)]'
-                        : 'w-2.5 h-2.5 bg-white/80 hover:bg-white'
+                        ? 'w-7 bg-[#E8BE68] shadow-[0_0_12px_rgba(232,190,104,0.85)]'
+                        : 'w-2 bg-white/80 hover:bg-white'
                     }`}
                   />
                 ))}
@@ -2147,9 +2179,13 @@ export default function App() {
             </section>
 
             {/* ==============================================================
-                3. STATS STRIP (CONTINUOUS MARQUEE)
+                3. STATS STRIP (BLACK & GOLD KBACH CORNERS + MARQUEE)
                ============================================================== */}
-            <section className="w-full bg-[#11141C] border-b border-[#E8BE68]/35 overflow-hidden py-3.5 sm:py-4 relative">
+            <section className="w-full bg-[#090B0E] border-b border-[#E8BE68]/45 overflow-hidden py-3.5 sm:py-4 relative">
+              <KhmerCornerFiligreeSVG position="tl" />
+              <KhmerCornerFiligreeSVG position="tr" />
+              <KhmerCornerFiligreeSVG position="bl" />
+              <KhmerCornerFiligreeSVG position="br" />
               <style>{`
                 @keyframes statsMarquee {
                   0% { transform: translate3d(0, 0, 0); }
@@ -2177,13 +2213,13 @@ export default function App() {
                       return (
                         <div
                           key={`${loopIndex}-${i}`}
-                          className="flex items-center gap-3 sm:gap-3.5 border-l border-white/15 pl-6 sm:pl-12 shrink-0"
+                          className="flex items-center gap-3 sm:gap-3.5 border-l border-[#E8BE68]/25 pl-6 sm:pl-12 shrink-0"
                         >
-                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#E8BE68]/12 border border-[#E8BE68]/35 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#E8BE68]/12 border border-[#E8BE68]/40 flex items-center justify-center shrink-0">
                             <StIcon className="w-4 h-4 sm:w-5 sm:h-5 text-[#E8BE68]" />
                           </div>
                           <div className="whitespace-nowrap">
-                            <div className="text-base sm:text-xl font-extrabold text-white leading-tight">
+                            <div className="text-base sm:text-xl font-extrabold text-white leading-tight tabular-nums">
                               {st.value}
                             </div>
                             <div className="text-[11px] text-gray-400">{st.label}</div>
@@ -2290,38 +2326,41 @@ export default function App() {
                       <div
                         key={project.id}
                         onClick={() => openProjectModal(project, 'interior')}
-                        className="group cursor-pointer rounded-2xl overflow-hidden bg-[#12151C] border border-[#E8BE68]/30 hover:border-[#E8BE68] transition-all duration-300 flex flex-col justify-between shadow-lg"
+                        className="relative group cursor-pointer rounded-2xl overflow-hidden bg-gradient-to-br from-[#13161D] via-[#0C0E13] to-[#08090C] border border-[#E8BE68]/45 hover:border-[#FCE49E] shadow-[0_10px_28px_rgba(0,0,0,0.6),0_0_18px_rgba(232,190,104,0.06)] hover:shadow-[0_12px_32px_rgba(232,190,104,0.18)] transition-all duration-300 flex flex-col justify-between"
                       >
+                        <KhmerCornerFiligreeSVG position="bl" />
+                        <KhmerCornerFiligreeSVG position="br" />
                         <div className="relative h-32 sm:h-40 overflow-hidden">
                           <img
                             src={project.image}
                             alt={project.title}
+                            referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#12151C] via-transparent to-black/20" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#0C0E13] via-transparent to-black/25" />
 
-                          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#F3D184] to-[#D4A349] text-black text-[9px] sm:text-[10px] font-bold shadow">
+                          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] text-[9px] sm:text-[10px] font-bold shadow">
                             {lang === 'km' ? project.khTag : project.tag}
                           </span>
-                          <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-semibold text-gray-200">
+                          <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-[#090B0E]/85 backdrop-blur-md border border-white/15 text-[9px] font-semibold text-gray-200 tabular-nums">
                             {project.width} × {project.length}
                           </span>
                         </div>
 
-                        <div className="p-2.5 sm:p-3.5 pt-1.5 sm:pt-2 flex items-end justify-between gap-1.5">
+                        <div className="relative p-2.5 sm:p-3.5 pt-1.5 sm:pt-2 flex items-end justify-between gap-1.5 z-10">
                           <div className="min-w-0">
-                            <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-[#E8BE68] transition truncate">
+                            <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FCE49E] transition truncate">
                               {lang === 'km' ? project.khTitle : project.title}
                             </h3>
                             <div className="text-[10px] text-gray-400 mt-0.5">
                               {t.widthLabel} {project.width} × {t.lengthLabel} {project.length}
                             </div>
-                            <div className="text-sm sm:text-base font-extrabold text-[#E8BE68] mt-0.5">
+                            <div className="text-sm sm:text-base font-extrabold text-[#F6D992] mt-0.5 tabular-nums">
                               {project.priceFormatted}
                             </div>
                           </div>
 
-                          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 group-hover:scale-105 transition-transform shadow">
+                          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 group-hover:scale-105 transition-transform shadow-[0_2px_10px_rgba(232,190,104,0.4)]">
                             <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                           </span>
                         </div>
@@ -2484,113 +2523,266 @@ export default function App() {
             MULTI-PAGE VIEWS
            ================================================================== */}
         {activeRoute === 'projects' && (
-          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
-              <div>
-                <div className="text-xs font-bold tracking-[0.2em] text-[#E5B95C] uppercase">
-                  {lang === 'km'
-                    ? 'ស្នាដៃស្ថាបត្យកម្ម • គម្រោងសាងសង់ពិតប្រាកដ'
-                    : 'ARCHITECTURAL PORTFOLIO • MYSQL LIVE CATALOG'}
-                </div>
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
-                  {lang === 'km'
-                    ? 'គម្រោងវីឡាទំនើប និងគេហដ្ឋានដែលបានសាងសង់'
-                    : 'COMPLETED AND TURNKEY VILLA PROJECTS'}
-                </h1>
-              </div>
+          <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#07080B] via-[#0B0D11] to-[#08090C] border-b border-[#E8BE68]/25">
+            {/* Subtle Left & Right Khmer Kbach Diamond Filigree Edge Patterns */}
+            <svg
+              className="hidden xl:block pointer-events-none select-none absolute left-0 top-24 bottom-12 w-14 h-[calc(100%-8rem)] opacity-35"
+              aria-hidden="true"
+            >
+              <defs>
+                <pattern id="kbachEdgeL" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M24 2 L46 24 L24 46 L2 24 Z M24 10 L38 24 L24 38 L10 24 Z"
+                    fill="none"
+                    stroke="#D4A738"
+                    strokeWidth="1.1"
+                  />
+                  <circle cx="24" cy="24" r="3" fill="#E8BE68" fillOpacity="0.6" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#kbachEdgeL)" />
+            </svg>
 
-              <div className="flex flex-wrap gap-2">
-                {['All', 'Luxury Villa', 'Family House', 'Modern House', 'Executive Villa'].map(
-                  (cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setProjectFilter(cat)}
-                      className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
-                        projectFilter === cat
-                          ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black font-bold shadow'
-                          : 'bg-[#131824] text-gray-300 border border-white/10 hover:border-[#E5B95C]/50'
-                      }`}
-                    >
-                      {categoryLabels[cat] || cat}
-                    </button>
-                  )
-                )}
-              </div>
+            <svg
+              className="hidden xl:block pointer-events-none select-none absolute right-0 top-24 bottom-12 w-14 h-[calc(100%-8rem)] opacity-35"
+              aria-hidden="true"
+            >
+              <defs>
+                <pattern id="kbachEdgeR" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M24 2 L46 24 L24 46 L2 24 Z M24 10 L38 24 L24 38 L10 24 Z"
+                    fill="none"
+                    stroke="#D4A738"
+                    strokeWidth="1.1"
+                  />
+                  <circle cx="24" cy="24" r="3" fill="#E8BE68" fillOpacity="0.6" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#kbachEdgeR)" />
+            </svg>
+
+            {/* Top-Right Golden Silk Ribbon + Champa Blossoms */}
+            <svg
+              viewBox="0 0 420 120"
+              fill="none"
+              className="pointer-events-none select-none hidden md:block absolute top-0 right-0 w-[340px] lg:w-[420px] opacity-80"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="topGoldRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#FCE49E" stopOpacity="0" />
+                  <stop offset="45%" stopColor="#E8BE68" stopOpacity="0.65" />
+                  <stop offset="100%" stopColor="#B6801C" stopOpacity="0.85" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M10 18 C135 10, 260 28, 420 112 L420 82 C290 14, 155 4, 10 18 Z"
+                fill="url(#topGoldRibbon)"
+              />
+            </svg>
+            <div className="pointer-events-none select-none hidden sm:block absolute -top-2 right-2 z-10 opacity-95">
+              <ChampaFlowerClusterSVG variant="large" className="w-24 h-24 drop-shadow-[0_6px_16px_rgba(0,0,0,0.75)]" />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-              {projects
-                .filter((p) => projectFilter === 'All' || p.tag === projectFilter)
-                .map((project) => (
-                  <div
-                    key={project.id}
-                    className="rounded-2xl overflow-hidden bg-[#121722] border border-white/10 hover:border-[#E5B95C]/60 transition flex flex-col justify-between shadow-xl"
-                  >
-                    <div
-                      onClick={() => openProjectModal(project, 'interior')}
-                      className="relative h-52 sm:h-56 overflow-hidden cursor-pointer"
-                    >
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        className="w-full h-full object-cover hover:scale-105 transition duration-500"
-                      />
-                      <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md text-xs font-semibold text-[#E5B95C] border border-[#E5B95C]/30">
-                        {lang === 'km' ? project.khTag : project.tag}
-                      </span>
-                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-black/80 text-xs text-gray-200">
-                        {project.width} × {project.length} ({project.area}) • {project.floors}{' '}
-                        {t.floorsLabel}
-                      </span>
+            {/* Bottom-Left Golden Silk Ribbon + Champa Blossoms */}
+            <svg
+              viewBox="0 0 360 100"
+              fill="none"
+              className="pointer-events-none select-none hidden md:block absolute bottom-0 left-0 w-72 opacity-80"
+              aria-hidden="true"
+            >
+              <path
+                d="M0 16 C110 68, 220 88, 360 96 L0 100 Z"
+                fill="#E8BE68"
+                fillOpacity="0.28"
+              />
+              <path
+                d="M0 32 C100 72, 210 88, 340 94"
+                stroke="#FCE49E"
+                strokeOpacity="0.6"
+                strokeWidth="2"
+              />
+            </svg>
+            <div className="pointer-events-none select-none hidden sm:block absolute -bottom-2 left-1 z-10 opacity-95">
+              <ChampaFlowerClusterSVG variant="large" className="w-24 h-22 drop-shadow-[0_6px_16px_rgba(0,0,0,0.75)]" />
+            </div>
+
+            <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
+              {/* Ornate Khmer Royal Portfolio Header Bar */}
+              <div className="relative rounded-2xl bg-gradient-to-r from-[#13161D]/95 via-[#0C0E13]/95 to-[#090B0E]/95 border border-[#E8BE68]/45 px-4 sm:px-6 py-5 mb-7 sm:mb-9 shadow-[0_10px_36px_rgba(0,0,0,0.65)] overflow-hidden">
+                <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
+                    {/* Left Crest: SKYWORLD HOUSE */}
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="flex flex-col items-center justify-center">
+                        <svg viewBox="0 0 48 40" className="w-10 h-9 text-[#F6D992] drop-shadow-[0_0_10px_rgba(232,190,104,0.4)]" fill="none">
+                          <path d="M4 20L24 4L44 20" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M10 18V35H38V18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M16 14L24 8L32 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                          <path d="M20 35V24C20 22.34 21.34 21 23 21H25C26.66 21 28 22.34 28 24V35" stroke="currentColor" strokeWidth="2" />
+                        </svg>
+                        <div className="text-[11px] font-extrabold tracking-[0.14em] text-[#FCE49E] leading-none mt-1">
+                          SKYWORLD
+                        </div>
+                        <div className="text-[9px] font-bold tracking-[0.26em] text-gray-300 leading-none mt-0.5">
+                          HOUSE
+                        </div>
+                      </div>
+                      <span className="hidden sm:inline-block w-[1px] h-14 bg-gradient-to-b from-transparent via-[#E8BE68]/70 to-transparent ml-1" />
                     </div>
 
-                    <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-lg sm:text-xl font-bold text-white">
-                            {lang === 'km' ? project.khTitle : project.title}
-                          </h3>
-                          <span className="text-lg sm:text-xl font-extrabold text-[#E5B95C]">
-                            {project.priceFormatted}
-                          </span>
-                        </div>
-                        <div className="text-xs text-[#E5B95C]/90 mt-0.5">
-                          {lang === 'km' ? project.title : project.khTitle} • {t.widthLabel}{' '}
-                          {project.width} × {t.lengthLabel} {project.length}
-                        </div>
-                        <p className="text-xs text-gray-400 mt-3 leading-relaxed">
-                          {project.description}
-                        </p>
+                    <div className="min-w-0">
+                      <div className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-[#F6CC54] uppercase">
+                        {lang === 'km'
+                          ? 'ស្នាដៃស្ថាបត្យកម្ម • គម្រោងសាងសង់ពិតប្រាកដ'
+                          : 'ARCHITECTURAL PORTFOLIO • LIVE CATALOG'}
                       </div>
-
-                      <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openProjectModal(project, 'interior')}
-                          className="px-3.5 sm:px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white transition flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-[#E5B95C]" />
-                          <span>{t.interiorAnd3d}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setQuoteForm({
-                              ...quoteForm,
-                              project_type: project.title,
-                              budget_usd: String(project.price)
-                            });
-                            setQuoteModalOpen(true);
-                          }}
-                          className="px-4 py-2 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-black text-xs font-bold transition shadow cursor-pointer"
-                        >
-                          {t.orderBuild}
-                        </button>
-                      </div>
+                      <h1 className="text-xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight text-white mt-1 leading-tight">
+                        {lang === 'km' ? (
+                          'គម្រោងវីឡាទំនើប និងគេហដ្ឋានដែលបានសាងសង់'
+                        ) : (
+                          <>
+                            COMPLETED AND TURNKEY{' '}
+                            <span className="bg-gradient-to-r from-[#FCE6A6] via-[#E8BE68] to-[#D49A1F] bg-clip-text text-transparent">
+                              VILLA PROJECTS
+                            </span>
+                          </>
+                        )}
+                      </h1>
                     </div>
                   </div>
-                ))}
+
+                  {/* Category Filter Pills */}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {['All', 'Luxury Villa', 'Family House', 'Modern House', 'Executive Villa'].map(
+                      (cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setProjectFilter(cat)}
+                          className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                            projectFilter === cat
+                              ? 'bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-bold shadow-[0_4px_16px_rgba(232,190,104,0.4)]'
+                              : 'bg-[#12151B]/95 text-gray-200 border border-[#E8BE68]/35 hover:border-[#FCE49E] hover:text-[#FCE49E]'
+                          }`}
+                        >
+                          {categoryLabels[cat] || cat}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* 3-Column Ornate Project Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+                {projects
+                  .filter((p) => projectFilter === 'All' || p.tag === projectFilter)
+                  .map((project) => (
+                    <div
+                      key={project.id}
+                      className="group relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#13161D] via-[#0C0E13] to-[#08090C] border border-[#E8BE68]/45 hover:border-[#FCE49E] shadow-[0_12px_34px_rgba(0,0,0,0.65),0_0_24px_rgba(232,190,104,0.08)] hover:shadow-[0_14px_42px_rgba(232,190,104,0.2)] transition-all duration-300 flex flex-col justify-between"
+                    >
+                      {/* Ornate Khmer Corners */}
+                      <KhmerCornerFiligreeSVG position="bl" />
+                      <KhmerCornerFiligreeSVG position="br" />
+                      <div className="pointer-events-none select-none absolute -bottom-2 -left-2 z-20 opacity-95">
+                        <ChampaFlowerClusterSVG className="w-12 h-11 drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]" />
+                      </div>
+
+                      <div
+                        onClick={() => openProjectModal(project, 'interior')}
+                        className="relative h-52 sm:h-56 overflow-hidden cursor-pointer border-b border-[#E8BE68]/25"
+                      >
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0C0E13]/85 via-transparent to-black/25" />
+
+                        <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#090B0E]/85 backdrop-blur-md text-xs font-bold text-[#FCE49E] border border-[#E8BE68]/50 shadow">
+                          {lang === 'km' ? project.khTag : project.tag}
+                        </span>
+                        <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#090B0E]/90 backdrop-blur-md border border-[#E8BE68]/35 text-[11px] font-semibold text-gray-100 inline-flex items-center gap-1.5 tabular-nums">
+                          <Home className="w-3 h-3 text-[#E8BE68] shrink-0" />
+                          <span>
+                            {project.width} × {project.length} ({project.area}) • {project.floors || 2}{' '}
+                            {t.floorsLabel}
+                          </span>
+                        </span>
+                      </div>
+
+                      <div className="relative z-10 p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-lg sm:text-xl font-extrabold text-white group-hover:text-[#FCE49E] transition truncate">
+                              {lang === 'km' ? project.khTitle : project.title}
+                            </h3>
+                            <span className="text-lg sm:text-xl font-extrabold text-[#F6D992] tabular-nums shrink-0">
+                              {project.priceFormatted}
+                            </span>
+                          </div>
+
+                          {/* Specs Row with Icons */}
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-medium text-[#E8BE68]/95 mt-1.5 tabular-nums">
+                            <span className="inline-flex items-center gap-1">
+                              <BedDouble className="w-3.5 h-3.5 text-[#E8BE68]" />
+                              <span>
+                                {project.bedrooms || 3} {lang === 'km' ? 'បន្ទប់គេង' : 'Bedrooms'}
+                              </span>
+                            </span>
+                            <span className="text-[#E8BE68]/40" aria-hidden="true">|</span>
+                            <span className="inline-flex items-center gap-1">
+                              <Ruler className="w-3.5 h-3.5 text-[#E8BE68]" />
+                              <span>
+                                {project.width} × {project.length}
+                              </span>
+                            </span>
+                            <span className="text-[#E8BE68]/40" aria-hidden="true">|</span>
+                            <span className="inline-flex items-center gap-1">
+                              <Layers className="w-3.5 h-3.5 text-[#E8BE68]" />
+                              <span>
+                                {project.floors || 2} {lang === 'km' ? 'ជាន់' : 'Levels'}
+                              </span>
+                            </span>
+                          </div>
+
+                          <p className="text-xs text-gray-300/90 mt-3 leading-relaxed line-clamp-3">
+                            {project.description}
+                          </p>
+                        </div>
+
+                        <div className="mt-5 pt-4 border-t border-[#E8BE68]/20 flex items-center justify-between gap-2 pl-6">
+                          <button
+                            type="button"
+                            onClick={() => openProjectModal(project, 'interior')}
+                            className="px-3.5 sm:px-4 py-2 rounded-full bg-[#10192E]/95 hover:bg-[#192645] border border-[#E8BE68]/40 hover:border-[#FCE49E] text-xs font-semibold text-white transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-[#E8BE68]" />
+                            <span>{t.interiorAnd3d}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQuoteForm({
+                                ...quoteForm,
+                                project_type: project.title,
+                                budget_usd: String(project.price)
+                              });
+                              setQuoteModalOpen(true);
+                            }}
+                            className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#091022] text-xs font-bold inline-flex items-center gap-1.5 shadow-[0_4px_16px_rgba(232,190,104,0.35)] hover:brightness-110 transition whitespace-nowrap cursor-pointer"
+                          >
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            <span>{t.orderBuild}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+              </div>
             </div>
           </section>
         )}
