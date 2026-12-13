@@ -1770,14 +1770,12 @@ export default function App() {
   };
 
   const statsList = [
+    { icon: Trophy, value: siteSettings.statYears, label: t.yearsExperience },
+    { icon: MapPin, value: lang === 'km' ? 'ភ្នំពេញ' : siteSettings.statLocation, label: t.phnomPenhSub },
     { icon: Home, value: siteSettings.statProjects, label: t.completedProjects },
     { icon: Users, value: siteSettings.statClients, label: t.happyClients },
     { icon: Trophy, value: siteSettings.statYears, label: t.yearsExperience },
-    {
-      icon: MapPin,
-      value: lang === 'km' ? 'ភ្នំពេញ' : siteSettings.statLocation,
-      label: t.phnomPenhSub
-    }
+    { icon: MapPin, value: lang === 'km' ? 'ភ្នំពេញ' : siteSettings.statLocation, label: t.phnomPenhSub }
   ];
 
   if (isAdminRoute) {
@@ -1798,7 +1796,7 @@ export default function App() {
           1. TOP HEADER / NAVBAR (BLACK & ROYAL GOLD)
          ==================================================================== */}
       <header className="sticky top-0 z-40 w-full bg-[#031B0F]/95 backdrop-blur-md border-b border-[#E8BE68]/45 shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-12 sm:h-[52px] flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => navigateTo('home')}
@@ -1956,7 +1954,7 @@ export default function App() {
             {/* ==============================================================
                 2. FULL-BLEED HERO BANNER (BLACK & KHMER ROYAL GOLD)
                ============================================================== */}
-            <section className="group/hero relative w-full min-h-[500px] sm:min-h-[560px] lg:min-h-[615px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#031B0F]">
+            <section className="group/hero relative w-full min-h-[330px] sm:min-h-[355px] lg:min-h-[375px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#031B0F]">
               <img
                 src={currentSlide.image}
                 alt={`${currentSlide.titleMain} ${currentSlide.titleHighlight}`}
@@ -2087,7 +2085,7 @@ export default function App() {
                 </div>
 
                 {/* Desktop Floating Script Top-Right */}
-                <div className="hidden sm:block absolute top-8 right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
+                <div className="hidden sm:block absolute top-7 left-40 lg:left-48 text-left select-none pointer-events-none transform -rotate-6">
                   <div
                     className={`${
                       lang === 'km' ? 'font-sans font-bold text-xl lg:text-2xl' : 'font-script text-3xl lg:text-[40px] leading-none'
@@ -2157,6 +2155,14 @@ export default function App() {
                       <span>{t.exploreProjects}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setVideoModalOpen(true)}
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#E8BE68]/80 bg-[#031B0F]/75 px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-lg transition hover:bg-[#0A3520] hover:border-[#FCE49E] whitespace-nowrap"
+                    >
+                      <Play className="w-4 h-4 fill-current" />
+                      <span>{t.watchVideo}</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -2181,7 +2187,7 @@ export default function App() {
             {/* ==============================================================
                 3. STATS STRIP (BLACK & GOLD KBACH CORNERS + MARQUEE)
                ============================================================== */}
-            <section className="w-full bg-[#031B0F] border-b border-[#E8BE68]/45 overflow-hidden py-3.5 sm:py-4 relative">
+            <section className="w-full bg-[#031B0F] border-b border-[#E8BE68]/45 overflow-hidden py-2 sm:py-2.5 relative">
               <KhmerCornerFiligreeSVG position="tl" />
               <KhmerCornerFiligreeSVG position="tr" />
               <KhmerCornerFiligreeSVG position="bl" />
@@ -2321,8 +2327,8 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5 flex-1">
-                    {projects.slice(0, 4).map((project) => (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-3 gap-2.5 sm:gap-3.5 flex-1">
+                    {projects.slice(0, 3).map((project) => (
                       <div
                         key={project.id}
                         onClick={() => openProjectModal(project, 'interior')}
