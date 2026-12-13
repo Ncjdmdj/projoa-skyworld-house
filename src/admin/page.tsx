@@ -86,8 +86,6 @@ import {
   NotificationsView
 } from './ManagementViews';
 import {
-  AngkorCrownSVG,
-  AngkorBottomPalaceSVG,
   ChampaFlowerClusterSVG,
   KhmerOrnateCard,
   KhmerTitlePlaque
@@ -649,7 +647,15 @@ export default function AdminPanel() {
       <div className="min-h-screen bg-[#040814] text-white flex items-center justify-center p-4">
         <KhmerOrnateCard showFlower className="w-full max-w-md p-8">
           <div className="flex flex-col items-center mb-5">
-            <AngkorCrownSVG className="w-36 h-16 mb-2" />
+            <div className="w-full h-28 rounded-xl overflow-hidden border border-[#D4A738]/75 shadow-[0_6px_20px_rgba(212,167,56,0.22)] mb-3 relative bg-[#081024]">
+              <img
+                src="/assets/aistudio/image_15f6c25e.png"
+                alt="Angkor Wat Cambodia"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#040814]/65 via-transparent to-transparent" />
+            </div>
             <h1 className="text-2xl font-extrabold text-center text-[#F9D66B] tracking-tight">
               SKYWORLD PRO
             </h1>
@@ -826,7 +832,15 @@ export default function AdminPanel() {
           </button>
 
           <div className="flex flex-col items-center text-center pb-3 mb-3 border-b border-[#D4A738]/30">
-            <AngkorCrownSVG className="w-36 h-14 -mt-1 drop-shadow-[0_2px_10px_rgba(245,196,67,0.3)]" />
+            <div className="w-full h-24 rounded-xl overflow-hidden border border-[#D4A738]/75 shadow-[0_4px_16px_rgba(212,167,56,0.22)] mb-2.5 relative bg-[#081024]">
+              <img
+                src="/assets/aistudio/image_15f6c25e.png"
+                alt="Angkor Wat Cambodia"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#081024]/70 via-transparent to-transparent" />
+            </div>
             <div className="text-base font-extrabold tracking-wide text-[#F9D66B] leading-tight mt-0.5">
               SKYWORLD PRO
             </div>
@@ -872,14 +886,18 @@ export default function AdminPanel() {
           </nav>
         </div>
 
-        {/* Bottom Angkor Palace Artwork + Storage & Quick Website / Logout */}
-        <div className="relative pt-2 border-t border-[#D4A738]/25">
-          <div className="relative pointer-events-none select-none px-2 -mb-2">
-            <AngkorBottomPalaceSVG className="w-full h-28 opacity-90" />
-            <ChampaFlowerClusterSVG
-              variant="large"
-              className="w-20 h-16 absolute -bottom-1 -left-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]"
-            />
+        {/* Bottom Lotus Pond Artwork + Storage & Quick Website / Logout */}
+        <div className="relative pt-3 border-t border-[#D4A738]/25">
+          <div className="px-3.5 pb-2.5">
+            <div className="relative w-full h-28 rounded-xl overflow-hidden border border-[#D4A738]/65 shadow-[0_4px_16px_rgba(0,0,0,0.45)] bg-[#081024]">
+              <img
+                src="/assets/aistudio/image_97fda11a.png"
+                alt="Khmer Lotus Pond Nature"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#040814]/65 via-transparent to-transparent" />
+            </div>
           </div>
 
           <div className="relative z-10 px-3.5 pb-3.5 space-y-2.5 bg-gradient-to-t from-[#040814] via-[#040814]/90 to-transparent">
