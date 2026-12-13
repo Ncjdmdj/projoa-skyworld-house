@@ -1770,14 +1770,12 @@ export default function App() {
   };
 
   const statsList = [
+    { icon: Trophy, value: siteSettings.statYears, label: t.yearsExperience },
+    { icon: MapPin, value: lang === 'km' ? 'ភ្នំពេញ' : siteSettings.statLocation, label: t.phnomPenhSub },
     { icon: Home, value: siteSettings.statProjects, label: t.completedProjects },
     { icon: Users, value: siteSettings.statClients, label: t.happyClients },
     { icon: Trophy, value: siteSettings.statYears, label: t.yearsExperience },
-    {
-      icon: MapPin,
-      value: lang === 'km' ? 'ភ្នំពេញ' : siteSettings.statLocation,
-      label: t.phnomPenhSub
-    }
+    { icon: MapPin, value: lang === 'km' ? 'ភ្នំពេញ' : siteSettings.statLocation, label: t.phnomPenhSub }
   ];
 
   if (isAdminRoute) {
@@ -1787,7 +1785,7 @@ export default function App() {
   const comparedProjects = projects.filter((p) => compareIds.includes(p.id));
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#090B0E] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black pb-16 xl:pb-0">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#031B0F] text-white font-sans antialiased selection:bg-[#E8BE68] selection:text-black pb-16 xl:pb-0">
       {toastMessage && (
         <div className="fixed top-20 right-4 z-50 px-4 py-3 rounded-xl bg-red-950/95 border border-red-500/50 text-xs font-semibold text-white shadow-2xl">
           {toastMessage}
@@ -1797,8 +1795,8 @@ export default function App() {
       {/* ====================================================================
           1. TOP HEADER / NAVBAR (BLACK & ROYAL GOLD)
          ==================================================================== */}
-      <header className="sticky top-0 z-40 w-full bg-[#090B0E]/95 backdrop-blur-md border-b border-[#E8BE68]/45 shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-3">
+      <header className="sticky top-0 z-40 w-full bg-[#031B0F]/95 backdrop-blur-md border-b border-[#E8BE68]/45 shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-12 sm:h-[52px] flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => navigateTo('home')}
@@ -1822,11 +1820,11 @@ export default function App() {
                   onClick={() => navigateTo(item.id)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-bold shadow-[0_2px_16px_rgba(232,190,104,0.45)]'
+                      ? 'bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#031B0F] font-bold shadow-[0_2px_16px_rgba(232,190,104,0.45)]'
                       : 'text-gray-200 hover:text-[#FCE49E] hover:bg-white/[0.05]'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#090B0E]' : 'text-[#E8BE68]'}`} />
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#031B0F]' : 'text-[#E8BE68]'}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -1872,7 +1870,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setQuoteModalOpen(true)}
-              className="group relative overflow-hidden px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 shadow-[0_4px_20px_rgba(232,190,104,0.45)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#FCE49E] cursor-pointer"
+              className="group relative overflow-hidden px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#031B0F] font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 shadow-[0_4px_20px_rgba(232,190,104,0.45)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#FCE49E] cursor-pointer"
             >
               <span className="relative">{t.getQuote}</span>
               <ArrowRight className="relative w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -1890,7 +1888,7 @@ export default function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="xl:hidden bg-[#0B0D11]/98 backdrop-blur-md border-t border-[#E8BE68]/25 px-4 py-4 space-y-1.5 shadow-2xl">
+          <div className="xl:hidden bg-[#041A0F]/98 backdrop-blur-md border-t border-[#E8BE68]/25 px-4 py-4 space-y-1.5 shadow-2xl">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeRoute === item.id;
@@ -1956,7 +1954,7 @@ export default function App() {
             {/* ==============================================================
                 2. FULL-BLEED HERO BANNER (BLACK & KHMER ROYAL GOLD)
                ============================================================== */}
-            <section className="group/hero relative w-full min-h-[500px] sm:min-h-[560px] lg:min-h-[615px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#090B0E]">
+            <section className="group/hero relative w-full min-h-[330px] sm:min-h-[355px] lg:min-h-[375px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#031B0F]">
               <img
                 src={currentSlide.image}
                 alt={`${currentSlide.titleMain} ${currentSlide.titleHighlight}`}
@@ -1970,7 +1968,7 @@ export default function App() {
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(90deg, #090B0E 0%, rgba(9,11,14,0.97) 35%, rgba(9,11,14,0.82) 52%, rgba(9,11,14,0.22) 72%, rgba(9,11,14,0) 100%)'
+                    'linear-gradient(90deg, #031B0F 0%, rgba(3,27,15,0.97) 35%, rgba(3,27,15,0.82) 52%, rgba(3,27,15,0.22) 72%, rgba(3,27,15,0) 100%)'
                 }}
               />
 
@@ -1979,7 +1977,7 @@ export default function App() {
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(9,11,14,0.45) 0%, rgba(9,11,14,0) 24%, rgba(9,11,14,0) 76%, #090B0E 100%)'
+                    'linear-gradient(180deg, rgba(3,27,15,0.45) 0%, rgba(3,27,15,0) 24%, rgba(3,27,15,0) 76%, #031B0F 100%)'
                 }}
               />
 
@@ -2041,7 +2039,7 @@ export default function App() {
                 </defs>
                 <path
                   d="M0 44 C260 68, 520 18, 860 54 C1120 78, 1300 42, 1440 24 L1440 80 L0 80 Z"
-                  fill="#090B0E"
+                  fill="#031B0F"
                   fillOpacity="0.92"
                 />
                 <path
@@ -2061,7 +2059,7 @@ export default function App() {
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous Slide"
-                className="flex opacity-75 group-hover/hero:opacity-100 absolute left-2 sm:left-4 lg:left-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090B0E]/80 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/40 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
+                className="flex opacity-75 group-hover/hero:opacity-100 absolute left-2 sm:left-4 lg:left-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#031B0F]/80 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/40 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -2070,7 +2068,7 @@ export default function App() {
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next Slide"
-                className="flex opacity-75 group-hover/hero:opacity-100 absolute right-2 sm:right-4 lg:right-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090B0E]/80 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/40 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
+                className="flex opacity-75 group-hover/hero:opacity-100 absolute right-2 sm:right-4 lg:right-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#031B0F]/80 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/40 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -2087,7 +2085,7 @@ export default function App() {
                 </div>
 
                 {/* Desktop Floating Script Top-Right */}
-                <div className="hidden sm:block absolute top-8 right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
+                <div className="hidden sm:block absolute top-7 left-40 lg:left-48 text-left select-none pointer-events-none transform -rotate-6">
                   <div
                     className={`${
                       lang === 'km' ? 'font-sans font-bold text-xl lg:text-2xl' : 'font-script text-3xl lg:text-[40px] leading-none'
@@ -2123,7 +2121,7 @@ export default function App() {
                   </div>
 
                   {/* Editorial Serif Display Headline */}
-                  <h1 className="font-serif text-[32px] sm:text-5xl lg:text-[58px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.04] drop-shadow-[0_4px_18px_rgba(0,0,0,0.75)]">
+                  <h1 className="font-serif text-[32px] sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.04] drop-shadow-[0_4px_18px_rgba(0,0,0,0.75)]">
                     <span className="block text-white">
                       {lang === 'km' ? currentSlide.khTitleMain : currentSlide.titleMain}
                     </span>
@@ -2151,11 +2149,19 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 ring-1 ring-[#FFF3C4]/80 shadow-[0_8px_28px_rgba(232,190,104,0.45)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
+                      className="group relative overflow-hidden px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#031B0F] font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 ring-1 ring-[#FFF3C4]/80 shadow-[0_8px_28px_rgba(232,190,104,0.45)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
                     >
                       <Home className="w-4 h-4 shrink-0" />
                       <span>{t.exploreProjects}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVideoModalOpen(true)}
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#E8BE68]/80 bg-[#031B0F]/75 px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-lg transition hover:bg-[#0A3520] hover:border-[#FCE49E] whitespace-nowrap"
+                    >
+                      <Play className="w-4 h-4 fill-current" />
+                      <span>{t.watchVideo}</span>
                     </button>
                   </div>
                 </div>
@@ -2181,7 +2187,7 @@ export default function App() {
             {/* ==============================================================
                 3. STATS STRIP (BLACK & GOLD KBACH CORNERS + MARQUEE)
                ============================================================== */}
-            <section className="w-full bg-[#090B0E] border-b border-[#E8BE68]/45 overflow-hidden py-3.5 sm:py-4 relative">
+            <section className="w-full bg-[#031B0F] border-b border-[#E8BE68]/45 overflow-hidden py-2 sm:py-2.5 relative">
               <KhmerCornerFiligreeSVG position="tl" />
               <KhmerCornerFiligreeSVG position="tr" />
               <KhmerCornerFiligreeSVG position="bl" />
@@ -2237,7 +2243,7 @@ export default function App() {
                ============================================================== */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-5 rounded-2xl bg-[#12151C] border border-[#E8BE68]/30 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center shadow-xl">
+                <div className="lg:col-span-5 rounded-2xl bg-[#062718] border border-[#E8BE68]/30 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center shadow-xl">
                   <div className="sm:col-span-6 flex flex-col justify-between h-full">
                     <div>
                       <div className="flex items-start gap-2.5">
@@ -2270,7 +2276,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => navigateTo('services')}
-                        className="group relative overflow-hidden w-full sm:w-auto justify-center px-4 py-2.5 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-bold text-xs inline-flex items-center gap-1.5 shadow-[0_4px_18px_rgba(232,190,104,0.32)] hover:shadow-[0_6px_24px_rgba(232,190,104,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#F6D992] cursor-pointer"
+                        className="group relative overflow-hidden w-full sm:w-auto justify-center px-4 py-2.5 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#041A0F] font-bold text-xs inline-flex items-center gap-1.5 shadow-[0_4px_18px_rgba(232,190,104,0.32)] hover:shadow-[0_6px_24px_rgba(232,190,104,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#F6D992] cursor-pointer"
                       >
                         <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12" />
                         <span className="relative">{t.viewAllServices}</span>
@@ -2292,7 +2298,7 @@ export default function App() {
                     <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition" />
 
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/85 group-hover:bg-gradient-to-br group-hover:from-[#F6D992] group-hover:to-[#C89436] border-2 border-white text-[#0B0D11] flex items-center justify-center shadow-[0_0_28px_rgba(0,0,0,0.65)] transition-all duration-300 group-hover:scale-110">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/85 group-hover:bg-gradient-to-br group-hover:from-[#F6D992] group-hover:to-[#C89436] border-2 border-white text-[#041A0F] flex items-center justify-center shadow-[0_0_28px_rgba(0,0,0,0.65)] transition-all duration-300 group-hover:scale-110">
                         <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5" />
                       </div>
                     </div>
@@ -2315,14 +2321,14 @@ export default function App() {
                       className="group text-xs font-semibold text-gray-200 hover:text-[#E8BE68] flex items-center gap-1.5 shrink-0 transition cursor-pointer"
                     >
                       <span>{t.viewAllProjects}</span>
-                      <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center group-hover:translate-x-0.5 transition-transform shadow">
+                      <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#041A0F] flex items-center justify-center group-hover:translate-x-0.5 transition-transform shadow">
                         <ArrowRight className="w-2.5 h-2.5 stroke-[3]" />
                       </span>
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5 flex-1">
-                    {projects.slice(0, 4).map((project) => (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-3 gap-2.5 sm:gap-3.5 flex-1">
+                    {projects.slice(0, 3).map((project) => (
                       <div
                         key={project.id}
                         onClick={() => openProjectModal(project, 'interior')}
@@ -2339,10 +2345,10 @@ export default function App() {
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#0C0E13] via-transparent to-black/25" />
 
-                          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] text-[9px] sm:text-[10px] font-bold shadow">
+                          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#031B0F] text-[9px] sm:text-[10px] font-bold shadow">
                             {lang === 'km' ? project.khTag : project.tag}
                           </span>
-                          <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-[#090B0E]/85 backdrop-blur-md border border-white/15 text-[9px] font-semibold text-gray-200 tabular-nums">
+                          <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-[#031B0F]/85 backdrop-blur-md border border-white/15 text-[9px] font-semibold text-gray-200 tabular-nums">
                             {project.width} × {project.length}
                           </span>
                         </div>
@@ -2360,7 +2366,7 @@ export default function App() {
                             </div>
                           </div>
 
-                          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 group-hover:scale-105 transition-transform shadow-[0_2px_10px_rgba(232,190,104,0.4)]">
+                          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#031B0F] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 group-hover:scale-105 transition-transform shadow-[0_2px_10px_rgba(232,190,104,0.4)]">
                             <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                           </span>
                         </div>
@@ -2376,7 +2382,7 @@ export default function App() {
                ============================================================== */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-7">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-5 rounded-2xl bg-[#12151C] border border-[#E8BE68]/30 p-4 sm:p-5 flex flex-col justify-between shadow-xl">
+                <div className="lg:col-span-5 rounded-2xl bg-[#062718] border border-[#E8BE68]/30 p-4 sm:p-5 flex flex-col justify-between shadow-xl">
                   <div className="flex items-start gap-2.5">
                     <span className="w-1 h-9 rounded-full bg-[#E8BE68] mt-0.5 shrink-0" />
                     <div>
@@ -2406,7 +2412,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 rounded-2xl bg-gradient-to-r from-[#12151C] via-[#171B24] to-[#231D14] border border-[#E8BE68]/45 p-4 sm:p-5 relative overflow-hidden flex flex-col justify-between shadow-xl">
+                <div className="lg:col-span-7 rounded-2xl bg-gradient-to-r from-[#062718] via-[#171B24] to-[#231D14] border border-[#E8BE68]/45 p-4 sm:p-5 relative overflow-hidden flex flex-col justify-between shadow-xl">
                   <div className="relative z-10 max-w-2xl">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-[#E8BE68]/15 border border-[#E8BE68]/45 flex items-center justify-center shrink-0">
@@ -2426,7 +2432,7 @@ export default function App() {
                         <select
                           value={quickHouseType}
                           onChange={(e) => setQuickHouseType(e.target.value)}
-                          className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-lg bg-[#F4F5F7] text-[#0B0D11] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#E8BE68] cursor-pointer shadow-sm"
+                          className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-lg bg-[#F4F5F7] text-[#041A0F] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#E8BE68] cursor-pointer shadow-sm"
                         >
                           <option value="">{t.selectHouseType}</option>
                           <option value="Modern Villa">{houseTypeLabels['Modern Villa']}</option>
@@ -2442,7 +2448,7 @@ export default function App() {
                         <select
                           value={quickSize}
                           onChange={(e) => setQuickSize(e.target.value)}
-                          className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-lg bg-[#F4F5F7] text-[#0B0D11] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#E8BE68] cursor-pointer shadow-sm"
+                          className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-lg bg-[#F4F5F7] text-[#041A0F] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#E8BE68] cursor-pointer shadow-sm"
                         >
                           <option value="">{t.selectSize}</option>
                           <option value="120 m²">{lang === 'km' ? '១២០ ម៉ែត្រការ៉េ (120 m²)' : '120 sqm'}</option>
@@ -2458,7 +2464,7 @@ export default function App() {
                         <select
                           value={quickLocation}
                           onChange={(e) => setQuickLocation(e.target.value)}
-                          className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-lg bg-[#F4F5F7] text-[#0B0D11] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#E8BE68] cursor-pointer shadow-sm"
+                          className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-lg bg-[#F4F5F7] text-[#041A0F] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#E8BE68] cursor-pointer shadow-sm"
                         >
                           <option value="Phnom Penh">{locationLabels['Phnom Penh']}</option>
                           <option value="Siem Reap">{locationLabels['Siem Reap']}</option>
@@ -2494,7 +2500,7 @@ export default function App() {
                             });
                             setQuoteModalOpen(true);
                           }}
-                          className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#0B0D11] font-bold text-[11px] hover:brightness-110 transition shadow cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#041A0F] font-bold text-[11px] hover:brightness-110 transition shadow cursor-pointer"
                         >
                           {t.lockQuoteBtn}
                         </button>
@@ -2523,7 +2529,7 @@ export default function App() {
             MULTI-PAGE VIEWS
            ================================================================== */}
         {activeRoute === 'projects' && (
-          <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#07080B] via-[#0B0D11] to-[#08090C] border-b border-[#E8BE68]/25">
+          <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#07080B] via-[#041A0F] to-[#08090C] border-b border-[#E8BE68]/25">
             {/* Subtle Left & Right Khmer Kbach Diamond Filigree Edge Patterns */}
             <svg
               className="hidden xl:block pointer-events-none select-none absolute left-0 top-24 bottom-12 w-14 h-[calc(100%-8rem)] opacity-35"
@@ -2609,7 +2615,7 @@ export default function App() {
 
             <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
               {/* Ornate Khmer Royal Portfolio Header Bar */}
-              <div className="relative rounded-2xl bg-gradient-to-r from-[#13161D]/95 via-[#0C0E13]/95 to-[#090B0E]/95 border border-[#E8BE68]/45 px-4 sm:px-6 py-5 mb-7 sm:mb-9 shadow-[0_10px_36px_rgba(0,0,0,0.65)] overflow-hidden">
+              <div className="relative rounded-2xl bg-gradient-to-r from-[#13161D]/95 via-[#0C0E13]/95 to-[#031B0F]/95 border border-[#E8BE68]/45 px-4 sm:px-6 py-5 mb-7 sm:mb-9 shadow-[0_10px_36px_rgba(0,0,0,0.65)] overflow-hidden">
                 <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
                     {/* Left Crest: SKYWORLD HOUSE */}
@@ -2662,7 +2668,7 @@ export default function App() {
                           onClick={() => setProjectFilter(cat)}
                           className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                             projectFilter === cat
-                              ? 'bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-bold shadow-[0_4px_16px_rgba(232,190,104,0.4)]'
+                              ? 'bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#031B0F] font-bold shadow-[0_4px_16px_rgba(232,190,104,0.4)]'
                               : 'bg-[#12151B]/95 text-gray-200 border border-[#E8BE68]/35 hover:border-[#FCE49E] hover:text-[#FCE49E]'
                           }`}
                         >
@@ -2702,10 +2708,10 @@ export default function App() {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0C0E13]/85 via-transparent to-black/25" />
 
-                        <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#090B0E]/85 backdrop-blur-md text-xs font-bold text-[#FCE49E] border border-[#E8BE68]/50 shadow">
+                        <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#031B0F]/85 backdrop-blur-md text-xs font-bold text-[#FCE49E] border border-[#E8BE68]/50 shadow">
                           {lang === 'km' ? project.khTag : project.tag}
                         </span>
-                        <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#090B0E]/90 backdrop-blur-md border border-[#E8BE68]/35 text-[11px] font-semibold text-gray-100 inline-flex items-center gap-1.5 tabular-nums">
+                        <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#031B0F]/90 backdrop-blur-md border border-[#E8BE68]/35 text-[11px] font-semibold text-gray-100 inline-flex items-center gap-1.5 tabular-nums">
                           <Home className="w-3 h-3 text-[#E8BE68] shrink-0" />
                           <span>
                             {project.width} × {project.length} ({project.area}) • {project.floors || 2}{' '}
@@ -2821,7 +2827,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#0B0D11] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow hover:brightness-110 transition cursor-pointer"
+                      className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#041A0F] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow hover:brightness-110 transition cursor-pointer"
                     >
                       <span>{t.exploreProjects}</span>
                       <ArrowRight className="w-4 h-4" />
@@ -3130,7 +3136,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setQuoteModalOpen(true)}
-                  className="px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#0B0D11] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
+                  className="px-6 py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#041A0F] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
                 >
                   <span>{t.getQuote}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -3195,9 +3201,9 @@ export default function App() {
                         decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D11] via-[#0B0D11]/65 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#041A0F] via-[#041A0F]/65 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 p-4 flex items-start gap-3">
-                        <div className="w-6 h-6 rounded-full border border-[#E5B95C] bg-[#0B0D11]/80 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-6 h-6 rounded-full border border-[#E5B95C] bg-[#041A0F]/80 flex items-center justify-center shrink-0 mt-0.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#E5B95C]" />
                         </div>
                         <div>
@@ -3240,9 +3246,9 @@ export default function App() {
                         decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D11] via-[#0B0D11]/65 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#041A0F] via-[#041A0F]/65 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 p-4 flex items-start gap-2.5">
-                        <div className="w-6 h-6 rounded-full border border-[#E5B95C] bg-[#0B0D11]/80 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-6 h-6 rounded-full border border-[#E5B95C] bg-[#041A0F]/80 flex items-center justify-center shrink-0 mt-0.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#E5B95C]" />
                         </div>
                         <div>
@@ -3772,7 +3778,7 @@ export default function App() {
       {/* ====================================================================
           6. FOOTER
          ==================================================================== */}
-      <footer className="w-full bg-[#0B0D11] border-t border-[#E8BE68]/40">
+      <footer className="w-full bg-[#041A0F] border-t border-[#E8BE68]/40">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-4 flex flex-col lg:flex-row items-center justify-between gap-4 text-center lg:text-left">
           <BrandLogo
             size="sm"
@@ -3829,7 +3835,7 @@ export default function App() {
                   key={idx}
                   type="button"
                   onClick={() => setQuoteModalOpen(true)}
-                  className="w-6 h-6 rounded-full bg-white hover:bg-[#E8BE68] text-[#0B0D11] font-bold text-[11px] flex items-center justify-center transition cursor-pointer"
+                  className="w-6 h-6 rounded-full bg-white hover:bg-[#E8BE68] text-[#041A0F] font-bold text-[11px] flex items-center justify-center transition cursor-pointer"
                 >
                   {glyph}
                 </button>
