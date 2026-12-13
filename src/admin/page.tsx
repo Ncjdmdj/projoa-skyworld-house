@@ -39,10 +39,13 @@ import {
   ChevronDown,
   ClipboardList,
   ArrowRight,
-  Shield
+  Shield,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import {
   api,
+  ApiError,
   login,
   logout,
   push,
@@ -179,7 +182,9 @@ const EMPTY_BLOG_FORM = {
 function readStorage<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as T | null;
+    return parsed ?? fallback;
   } catch {
     return fallback;
   }
@@ -256,6 +261,7 @@ export default function AdminPanel() {
   const [loginRoleTab, setLoginRoleTab] = useState<'admin' | 'manager' | 'staff'>('admin');
   const [loginUsername, setLoginUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [users, setUsers] = useState<SystemUser[]>([]);
@@ -394,10 +400,13 @@ export default function AdminPanel() {
       setPassword('');
       setActiveTab('dashboard');
     } catch (err) {
+      const isAuthFail = err instanceof ApiError && err.status === 401;
       setLoginError(
-        loginRoleTab === 'admin'
-          ? 'លេខសម្ងាត់មិនត្រឹមត្រូវទេ!'
-          : (err as Error).message || 'ឈ្មោះគណនី ឬលេខសម្ងាត់មិនត្រឹមត្រូវទេ!'
+        isAuthFail
+          ? loginRoleTab === 'admin'
+            ? 'លេខសម្ងាត់មិនត្រឹមត្រូវទេ!'
+            : 'ឈ្មោះគណនី ឬលេខសម្ងាត់មិនត្រឹមត្រូវទេ!'
+          : (err as Error).message || 'មានបញ្ហាក្នុងការតភ្ជាប់ទៅម៉ាស៊ីនមេ!'
       );
     } finally {
       setLoginLoading(false);
@@ -812,14 +821,24 @@ export default function AdminPanel() {
                   ? 'លេខសម្ងាត់អ្នកគ្រប់គ្រង (Manager Password)'
                   : 'លេខសម្ងាត់បុគ្គលិក (Staff Password)'}
               </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="វាយបញ្ចូលលេខសម្ងាត់..."
-                className="w-full px-4 py-3 rounded-xl bg-[#040814]/90 border border-[#D4A738]/55 text-sm text-white placeholder-slate-500 focus:border-[#F6D365] focus:outline-none"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="វាយបញ្ចូលលេខសម្ងាត់..."
+                  className="w-full px-4 py-3 pr-11 rounded-xl bg-[#040814]/90 border border-[#D4A738]/55 text-sm text-white placeholder-slate-500 focus:border-[#F6D365] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#F6CC54] p-1 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {loginError && (

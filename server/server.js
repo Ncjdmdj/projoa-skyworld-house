@@ -32,6 +32,11 @@ const save = () => {
 };
 
 const hash = (p, salt) => crypto.scryptSync(p, salt, 32).toString('hex');
+const safeEqual = (a, b) => {
+  const bufA = Buffer.from(String(a));
+  const bufB = Buffer.from(String(b));
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+};
 const setPassword = (p) => {
   const salt = crypto.randomBytes(16).toString('hex');
   db.auth = { salt, hash: hash(p, salt) };
@@ -164,10 +169,11 @@ async function notifyTelegram(q) {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 const small = express.json({ limit: '20kb' });
 const big = express.json({ limit: '15mb' });
 
-app.post('/api/login', limit(15), small, (req, res) => {
+app.post('/api/login', limit(40), small, (req, res) => {
   const usernameInput = String(req.body?.username || '').trim().toLowerCase();
   const passwordInput = String(req.body?.password || '');
   if (!passwordInput) {
@@ -178,16 +184,10 @@ app.post('/api/login', limit(15), small, (req, res) => {
 
   if (!usernameInput || usernameInput === 'admin') {
     const envAdminPass = process.env.ADMIN_PASSWORD;
-    const matchesEnv =
-      Boolean(envAdminPass) &&
-      envAdminPass.length === passwordInput.length &&
-      crypto.timingSafeEqual(Buffer.from(passwordInput), Buffer.from(envAdminPass));
+    const matchesEnv = Boolean(envAdminPass) && safeEqual(passwordInput, envAdminPass);
     const matchesDb =
       Boolean(db.auth?.salt && db.auth?.hash) &&
-      crypto.timingSafeEqual(
-        Buffer.from(hash(passwordInput, db.auth.salt)),
-        Buffer.from(db.auth.hash)
-      );
+      safeEqual(hash(passwordInput, db.auth.salt), db.auth.hash);
 
     if (!matchesEnv && !matchesDb) {
       return res.status(401).json({ error: 'Wrong password' });
@@ -207,7 +207,7 @@ app.post('/api/login', limit(15), small, (req, res) => {
       return res.status(401).json({ error: 'Invalid username or password' });
     }
     const inputHash = hash(passwordInput, found.salt);
-    const ok = crypto.timingSafeEqual(Buffer.from(inputHash), Buffer.from(found.hash));
+    const ok = safeEqual(inputHash, found.hash);
     if (!ok) {
       return res.status(401).json({ error: 'Invalid username or password' });
     }

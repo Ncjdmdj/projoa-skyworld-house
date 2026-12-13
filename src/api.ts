@@ -1,9 +1,52 @@
 import type { AuthUser, SystemUser } from './admin/types';
 
 const QUOTES = 'skyworld_admin_quotes';
+const TOKEN_KEY = 'skyworld_auth_token';
+const USER_KEY = 'skyworld_auth_user';
 
-let memoryToken = '';
-let memoryUser: AuthUser | null = null;
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function readSessionToken(): string {
+  try {
+    return sessionStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function readSessionUser(): AuthUser | null {
+  try {
+    const raw = sessionStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(token: string, user: AuthUser | null) {
+  memoryToken = token;
+  memoryUser = user;
+  try {
+    if (token && user) {
+      sessionStorage.setItem(TOKEN_KEY, token);
+      sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+    } else {
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(USER_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+let memoryToken = readSessionToken();
+let memoryUser: AuthUser | null = readSessionUser();
 let onUnauthorizedCb: (() => void) | null = null;
 
 export function setOnUnauthorized(cb: (() => void) | null) {
@@ -29,18 +72,19 @@ export async function api(path: string, method = 'GET', body?: unknown) {
     body: body !== undefined ? JSON.stringify(body) : undefined
   });
   if (res.status === 401 && path !== '/login') {
-    memoryToken = '';
-    memoryUser = null;
+    saveSession('', null);
     if (onUnauthorizedCb) onUnauthorizedCb();
   }
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new ApiError(errBody.error || res.statusText, res.status);
+  }
   return res.json();
 }
 
 export async function login(password: string, username = ''): Promise<AuthUser> {
   const { token, user } = await api('/login', 'POST', { username, password });
-  memoryToken = token;
-  memoryUser = user;
+  saveSession(token, user);
   return user;
 }
 
@@ -50,8 +94,7 @@ export async function logout() {
   } catch {
     // ignore network errors on logout
   } finally {
-    memoryToken = '';
-    memoryUser = null;
+    saveSession('', null);
   }
 }
 
@@ -60,7 +103,13 @@ export async function hydrate(isAdmin: boolean) {
   for (const [k, v] of Object.entries(data)) localStorage.setItem(k, JSON.stringify(v));
   localStorage.removeItem(QUOTES);
   if (isAdmin && memoryToken) {
-    localStorage.setItem(QUOTES, JSON.stringify(await api('/quotes')));
+    try {
+      const me = await api('/me');
+      if (me?.user) saveSession(memoryToken, me.user);
+      localStorage.setItem(QUOTES, JSON.stringify(await api('/quotes')));
+    } catch {
+      saveSession('', null);
+    }
   }
 }
 
