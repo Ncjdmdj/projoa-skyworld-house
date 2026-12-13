@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Lock,
   LayoutDashboard,
@@ -41,7 +41,9 @@ import {
   ArrowRight,
   Shield,
   Eye,
-  EyeOff
+  EyeOff,
+  Monitor,
+  Maximize2
 } from 'lucide-react';
 import {
   api,
@@ -269,6 +271,13 @@ export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [cmsSubTab, setCmsSubTab] = useState<'hero' | 'services' | 'materials' | 'blog' | 'about' | 'pricing'>('hero');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const DESKTOP_WIDTH = 1160;
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : DESKTOP_WIDTH
+  );
+  const [mobileScaleMode, setMobileScaleMode] = useState<'fit' | 'actual'>('fit');
+  const desktopShellRef = useRef<HTMLDivElement | null>(null);
+  const [shellHeight, setShellHeight] = useState(0);
   const [timeframe, setTimeframe] = useState<'all' | 'month' | 'quarter' | 'year'>('all');
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
@@ -353,6 +362,23 @@ export default function AdminPanel() {
     });
     return () => setOnUnauthorized(null);
   }, []);
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    const el = desktopShellRef.current;
+    if (!el) return;
+    const updateHeight = () => setShellHeight(el.offsetHeight);
+    updateHeight();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isAuthenticated, activeTab, cmsSubTab, mobileScaleMode, viewportWidth]);
 
   useEffect(() => {
     if (authUser && (authUser.role === 'admin' || authUser.role === 'manager')) {
@@ -954,9 +980,22 @@ export default function AdminPanel() {
     : [];
 
   const storagePercent = Math.min(100, Math.max(4, Math.round((storageKb / 5120) * 100)));
+  const isNarrowScreen = viewportWidth < DESKTOP_WIDTH;
+  const scaleFactor =
+    isNarrowScreen && mobileScaleMode === 'fit'
+      ? Math.max(0.25, Math.min(1, viewportWidth / DESKTOP_WIDTH))
+      : 1;
 
   return (
-    <div className="min-h-screen bg-[#040814] bg-[radial-gradient(ellipse_at_top_right,rgba(212,167,56,0.08),transparent_45%),radial-gradient(ellipse_at_bottom_left,rgba(29,78,216,0.12),transparent_50%)] text-slate-100 flex p-0 lg:p-3 gap-3">
+    <div
+      className={`min-h-screen w-full bg-[#040814] text-slate-100 relative ${
+        isNarrowScreen && mobileScaleMode === 'fit'
+          ? 'overflow-x-hidden'
+          : isNarrowScreen
+          ? 'overflow-x-auto'
+          : ''
+      }`}
+    >
       {saveToast && (
         <div className="fixed top-4 right-4 z-50 px-4 py-2.5 rounded-lg bg-emerald-950/95 border border-emerald-500/70 text-xs font-semibold text-emerald-200 flex items-center gap-2 shadow-2xl">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -970,32 +1009,61 @@ export default function AdminPanel() {
         </div>
       )}
 
-      {/* Mobile Sidebar Backdrop */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/70 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
+      {isNarrowScreen && (
+        <div className="fixed bottom-3 right-3 z-50 flex items-center gap-1 p-1 rounded-full bg-[#091228]/95 border border-[#D4A738]/85 shadow-[0_8px_24px_rgba(0,0,0,0.8)] backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => setMobileScaleMode('fit')}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors ${
+              mobileScaleMode === 'fit'
+                ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022]'
+                : 'text-slate-300 hover:text-[#F6CC54]'
+            }`}
+          >
+            <Monitor className="w-3 h-3" />
+            <span>ដូចកុំព្យូទ័រ</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileScaleMode('actual')}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors ${
+              mobileScaleMode === 'actual'
+                ? 'bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022]'
+                : 'text-slate-300 hover:text-[#F6CC54]'
+            }`}
+          >
+            <Maximize2 className="w-3 h-3" />
+            <span>100%</span>
+          </button>
+        </div>
       )}
 
+      <div
+        style={
+          isNarrowScreen && mobileScaleMode === 'fit' && shellHeight > 0
+            ? { height: `${Math.ceil(shellHeight * scaleFactor)}px` }
+            : undefined
+        }
+      >
+        <div
+          ref={desktopShellRef}
+          style={
+            isNarrowScreen
+              ? {
+                  width: `${DESKTOP_WIDTH}px`,
+                  transform: mobileScaleMode === 'fit' ? `scale(${scaleFactor})` : undefined,
+                  transformOrigin: 'top left'
+                }
+              : undefined
+          }
+          className="min-h-screen bg-[#040814] bg-[radial-gradient(ellipse_at_top_right,rgba(212,167,56,0.08),transparent_45%),radial-gradient(ellipse_at_bottom_left,rgba(29,78,216,0.12),transparent_50%)] text-slate-100 flex p-3 gap-3"
+        >
       {/* ====================================================================
           LEFT SIDEBAR NAVIGATION (KHMER ROYAL GOLD & ANGKOR WAT THEME)
          ==================================================================== */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 lg:w-[252px] lg:rounded-2xl bg-gradient-to-b from-[#0B152E] via-[#070E20] to-[#040814] border-r lg:border border-[#D4A738]/75 shadow-[0_12px_36px_rgba(0,0,0,0.65),0_0_24px_rgba(212,167,56,0.10)] flex flex-col justify-between transition-transform duration-200 lg:static lg:translate-x-0 shrink-0 overflow-hidden ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
+      <aside className="static translate-x-0 w-[252px] rounded-2xl bg-gradient-to-b from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/75 shadow-[0_12px_36px_rgba(0,0,0,0.65),0_0_24px_rgba(212,167,56,0.10)] flex flex-col justify-between shrink-0 overflow-hidden">
         {/* Top Golden Angkor Crown + Brand Header */}
         <div className="relative px-4 pt-3 pb-2 flex-1 overflow-y-auto">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            className="lg:hidden absolute top-3 right-3 p-1.5 rounded-lg text-[#F6CC54] hover:bg-[#D4A738]/15 cursor-pointer z-20"
-            aria-label="Close Navigation"
-          >
-            <X className="w-4 h-4" />
-          </button>
 
           <div className="flex flex-col items-center text-center pb-3 mb-3 border-b border-[#D4A738]/30">
             <div className="w-full h-24 rounded-xl overflow-hidden border border-[#D4A738]/75 shadow-[0_4px_16px_rgba(212,167,56,0.22)] mb-2.5 relative bg-[#081024]">
@@ -1110,21 +1178,13 @@ export default function AdminPanel() {
          ==================================================================== */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-30 px-4 sm:px-6 pt-3 pb-2 bg-[#040814]/90 backdrop-blur-md">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(true)}
-                aria-label="Open Navigation"
-                className="lg:hidden p-2.5 rounded-xl bg-[#0A1328] border border-[#D4A738]/70 text-[#F6CC54] hover:bg-[#132142] cursor-pointer"
-              >
-                <Menu className="w-4 h-4" />
-              </button>
               <KhmerTitlePlaque title={activeMeta.label} subtitle={activeMeta.khSub} />
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0 relative">
-              <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#091228] border border-[#D4A738]/75 text-xs text-slate-100 shadow-[0_4px_16px_rgba(0,0,0,0.4)]">
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#091228] border border-[#D4A738]/75 text-xs text-slate-100 shadow-[0_4px_16px_rgba(0,0,0,0.4)]">
                 <Calendar className="w-3.5 h-3.5 text-[#F6CC54]" />
                 <select
                   value={timeframe}
@@ -1171,7 +1231,7 @@ export default function AdminPanel() {
                   >
                     {authUser.name.slice(0, 2).toUpperCase()}
                   </div>
-                  <div className="hidden md:block text-left leading-tight">
+                  <div className="block text-left leading-tight">
                     <div className="text-xs font-bold text-white whitespace-nowrap">{authUser.name}</div>
                     <div className="text-[10px] text-[#F6CC54] whitespace-nowrap">
                       {authUser.role === 'admin'
@@ -1181,12 +1241,12 @@ export default function AdminPanel() {
                         : 'Staff (បុគ្គលិក)'}
                     </div>
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#F6CC54] hidden md:block" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#F6CC54] block" />
                 </button>
                 {/* Champa Flower Cluster Ornament on Top-Right Profile */}
                 <ChampaFlowerClusterSVG
                   variant="large"
-                  className="hidden sm:block w-14 h-12 absolute -top-3 -right-4 pointer-events-none select-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
+                  className="block w-14 h-12 absolute -top-3 -right-4 pointer-events-none select-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
                 />
               </div>
             </div>
@@ -1250,7 +1310,7 @@ export default function AdminPanel() {
           {activeTab === 'dashboard' && (
             <div className="space-y-5">
               {/* 4 Ornate Khmer Gold KPI Cards Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-4 gap-4">
                 <KhmerOrnateCard showFlower className="p-5">
                   <div className="flex items-center justify-between gap-3 h-full">
                     <div className="flex items-start gap-3.5 min-w-0">
@@ -1359,7 +1419,7 @@ export default function AdminPanel() {
               </div>
 
               {/* 3 Analytics Charts Row */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <MonthlyCostBarChart totalBudget={displayedTotalBudget} timeframe={timeframe} />
                 <BudgetDonutChart projects={projects} finance={finance} />
                 <ProjectProgressLineChart projects={projects} />
@@ -1653,7 +1713,7 @@ export default function AdminPanel() {
               {showProjectForm && (
                 <form
                   onSubmit={handleSaveProject}
-                  className="p-5 rounded-xl bg-[#091228] border border-[#D4A738]/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                  className="p-5 rounded-xl bg-[#091228] border border-[#D4A738]/70 grid grid-cols-3 gap-4"
                 >
                   <div>
                     <label className="block text-xs text-slate-400 mb-1">ប្រភេទ (Tag)</label>
@@ -1822,7 +1882,7 @@ export default function AdminPanel() {
                     </div>
                   </div>
 
-                  <div className="sm:col-span-2 lg:col-span-3 space-y-1.5">
+                  <div className="col-span-3 space-y-1.5">
                     <label className="flex items-center gap-1.5 text-xs text-slate-300">
                       <Upload className="w-3.5 h-3.5 text-blue-400" />
                       <span>Upload រូបភាពម៉ូដែលផ្ទះ</span>
@@ -1844,7 +1904,7 @@ export default function AdminPanel() {
                     />
                   </div>
 
-                  <div className="sm:col-span-2 lg:col-span-3 space-y-4 pt-4 border-t border-slate-800">
+                  <div className="col-span-3 space-y-4 pt-4 border-t border-slate-800">
                     <h3 className="text-sm font-bold text-blue-400">
                       ព័ត៌មានលម្អិតរបស់ផ្ទះនេះ (បង្ហាញក្នុងផ្ទាំងលម្អិតរបស់ភ្ញៀវ)
                     </h3>
@@ -2053,7 +2113,7 @@ export default function AdminPanel() {
                     </div>
                   </div>
 
-                  <div className="sm:col-span-2 lg:col-span-3 flex gap-2 pt-2">
+                  <div className="col-span-3 flex gap-2 pt-2">
                     <button
                       type="submit"
                       className="px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
@@ -2076,7 +2136,7 @@ export default function AdminPanel() {
                 </form>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 {projects.map((p, idx) => {
                   const progress = Number(p.progress ?? (85 - idx * 18));
                   return (
@@ -2221,7 +2281,7 @@ export default function AdminPanel() {
 
               <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-5 space-y-3">
                 <h3 className="text-sm font-bold text-white mb-2">ព័ត៌មានទំនាក់ទំនងក្រុមហ៊ុន</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   {Object.entries(siteInfo).map(([key, val]) => (
                     <div key={key}>
                       <label className="block text-[11px] uppercase text-slate-400 mb-1">{key}</label>
@@ -2367,7 +2427,7 @@ export default function AdminPanel() {
                           </button>
                         )}
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 gap-3">
                         <input
                           type="text"
                           value={slide.titleMain || ''}
@@ -2462,7 +2522,7 @@ export default function AdminPanel() {
                 <div className="max-w-3xl space-y-4">
                   <form
                     onSubmit={handleAddService}
-                    className="p-5 rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] grid grid-cols-1 sm:grid-cols-2 gap-3"
+                    className="p-5 rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] grid grid-cols-2 gap-3"
                   >
                     <input
                       type="text"
@@ -2480,7 +2540,7 @@ export default function AdminPanel() {
                       placeholder="ឈ្មោះសេវាកម្ម (ខ្មែរ)"
                       className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
                     />
-                    <div className="sm:col-span-2">
+                    <div className="col-span-2">
                       <button
                         type="submit"
                         className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
@@ -2494,7 +2554,7 @@ export default function AdminPanel() {
                     {services.map((srv, idx) => (
                       <div
                         key={srv.id}
-                        className="p-3 rounded-xl bg-[#091228] border border-[#D4A738]/55 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
+                        className="p-3 rounded-xl bg-[#091228] border border-[#D4A738]/55 grid grid-cols-12 gap-2.5 items-center"
                       >
                         <input
                           type="text"
@@ -2504,7 +2564,7 @@ export default function AdminPanel() {
                             next[idx] = { ...next[idx], en: e.target.value };
                             setServices(next);
                           }}
-                          className="sm:col-span-5 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                          className="col-span-5 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
                         />
                         <input
                           type="text"
@@ -2514,12 +2574,12 @@ export default function AdminPanel() {
                             next[idx] = { ...next[idx], km: e.target.value };
                             setServices(next);
                           }}
-                          className="sm:col-span-5 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-blue-300"
+                          className="col-span-5 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-blue-300"
                         />
                         <button
                           type="button"
                           onClick={() => handleDeleteService(srv.id)}
-                          className="sm:col-span-2 py-2 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
+                          className="col-span-2 py-2 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" /> លុប
                         </button>
@@ -2687,7 +2747,7 @@ export default function AdminPanel() {
                 <div className="space-y-5">
                   <form
                     onSubmit={handleSaveBlog}
-                    className="p-5 rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] grid grid-cols-1 sm:grid-cols-2 gap-4"
+                    className="p-5 rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] grid grid-cols-2 gap-4"
                   >
                     <input
                       type="text"
@@ -2725,9 +2785,9 @@ export default function AdminPanel() {
                       value={blogForm.excerpt}
                       onChange={(e) => setBlogForm({ ...blogForm, excerpt: e.target.value })}
                       placeholder="Excerpt"
-                      className="sm:col-span-2 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      className="col-span-2 px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
                     />
-                    <div className="sm:col-span-2 flex gap-2">
+                    <div className="col-span-2 flex gap-2">
                       <button
                         type="submit"
                         className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
@@ -2749,7 +2809,7 @@ export default function AdminPanel() {
                       )}
                     </div>
                   </form>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-4">
                     {blogPosts.map((b) => (
                       <div
                         key={b.id}
@@ -2825,7 +2885,7 @@ export default function AdminPanel() {
                     onChange={(e) => setAboutData({ ...aboutData, overviewKm: e.target.value })}
                     className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
                   />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <textarea
                       rows={3}
                       value={aboutData.missionKm}
@@ -2882,6 +2942,8 @@ export default function AdminPanel() {
             </div>
           )}
         </main>
+      </div>
+        </div>
       </div>
     </div>
   );

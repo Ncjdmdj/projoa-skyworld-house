@@ -154,7 +154,7 @@ export function CustomersView({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl bg-[#091228] border border-[#D4A738]/70 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          className="rounded-xl bg-[#091228] border border-[#D4A738]/70 p-5 grid grid-cols-3 gap-4"
         >
           <div>
             <label className="block text-xs text-slate-400 mb-1.5">ឈ្មោះអតិថិជន *</label>
@@ -227,7 +227,7 @@ export function CustomersView({
               <option value="Completed">Completed (បញ្ចប់គម្រោង)</option>
             </select>
           </div>
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <label className="block text-xs text-slate-400 mb-1.5">កំណត់ចំណាំ</label>
             <input
               type="text"
@@ -237,7 +237,7 @@ export function CustomersView({
               className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white focus:border-blue-500 focus:outline-none"
             />
           </div>
-          <div className="sm:col-span-2 lg:col-span-3 flex justify-end gap-2 pt-2">
+          <div className="col-span-3 flex justify-end gap-2 pt-2">
             <button
               type="submit"
               className="px-5 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] font-bold shadow-[0_4px_14px_rgba(245,184,46,0.28)] text-xs font-semibold cursor-pointer"
@@ -625,7 +625,7 @@ export function EmployeesView({
       </div>
 
       {/* Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-4">
         <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
           <div className="text-xs text-[#E9C97B] font-semibold">អ្នកគ្រប់គ្រង (Managers)</div>
           <div className="text-2xl font-extrabold text-white font-mono tabular-nums mt-1">
@@ -689,7 +689,7 @@ export function EmployeesView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-4 gap-4">
             <div>
               <label className="block text-xs text-slate-400 mb-1.5">ឈ្មោះពេញ *</label>
               <input
@@ -827,7 +827,7 @@ export function EmployeesView({
               </label>
 
               {createAccount && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div className="grid grid-cols-3 gap-3 pt-1">
                   <div>
                     <label className="block text-[11px] text-slate-400 mb-1">
                       ឈ្មោះគណនី (Username) *
@@ -1131,7 +1131,7 @@ export function EmployeesView({
           {showAccountForm && (
             <form
               onSubmit={handleCreateAccountOnly}
-              className="rounded-xl bg-[#091228] border border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+              className="rounded-xl bg-[#091228] border border-slate-800 p-4 grid grid-cols-5 gap-3 items-end"
             >
               <div>
                 <label className="block text-[11px] text-slate-400 mb-1">ឈ្មោះអ្នកប្រើ *</label>
@@ -1196,7 +1196,7 @@ export function EmployeesView({
               មិនទាន់មានគណនី Manager ឬ Staff បន្ថែមនៅឡើយទេ។ ចុច «បង្កើតគណនីថ្មី» ដើម្បីអនុញ្ញាតឱ្យអ្នកគ្រប់គ្រង និងបុគ្គលិកចូលប្រើប្រព័ន្ធ។
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               {users.map((u) => {
                 const canModify = currentRole === 'admin' || (currentRole === 'manager' && u.role === 'staff');
                 return (
@@ -1428,7 +1428,7 @@ export function FinanceView({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-4">
         <div className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-4">
           <div className="text-xs text-slate-400">ចំណូលបានទូទាត់ (Paid Income)</div>
           <div className="text-2xl font-extrabold text-emerald-400 font-mono tabular-nums mt-1">
@@ -1458,7 +1458,7 @@ export function FinanceView({
       {showForm && (
         <form
           onSubmit={handleAdd}
-          className="rounded-xl bg-[#091228] border border-[#D4A738]/70 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="rounded-xl bg-[#091228] border border-[#D4A738]/70 p-5 grid grid-cols-4 gap-4"
         >
           <div>
             <label className="block text-xs text-slate-400 mb-1.5">លេខយោង (Ref)</label>
@@ -1469,7 +1469,7 @@ export function FinanceView({
               className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white font-mono"
             />
           </div>
-          <div className="lg:col-span-2">
+          <div className="col-span-2">
             <label className="block text-xs text-slate-400 mb-1.5">បរិយាយប្រតិបត្តិការ *</label>
             <input
               type="text"
@@ -1728,7 +1728,7 @@ export function DocumentsView({
 
       <form
         onSubmit={handleUpload}
-        className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
+        className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] p-5 grid grid-cols-4 gap-4 items-end"
       >
         <div>
           <label className="block text-xs text-slate-400 mb-1.5">ឈ្មោះឯកសារ *</label>
@@ -1802,7 +1802,7 @@ export function DocumentsView({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         {filtered.map((doc) => (
           <div
             key={doc.id}

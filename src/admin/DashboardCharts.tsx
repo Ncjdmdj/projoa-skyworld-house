@@ -184,7 +184,7 @@ export function BudgetDonutChart({
           <p className="text-[11px] text-slate-300 mt-0.5">Budget allocation by category</p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-5 my-auto">
+        <div className="flex flex-row items-center gap-5 my-auto">
           <div className="relative w-40 h-40 shrink-0 flex items-center justify-center">
             <svg viewBox="0 0 150 150" className="w-full h-full -rotate-90 drop-shadow-[0_0_12px_rgba(0,0,0,0.45)]">
               {slices.map((slice, idx) => {
