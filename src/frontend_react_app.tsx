@@ -50,7 +50,8 @@ import {
   Edit3,
   LogOut,
   Save,
-  UserCheck
+  UserCheck,
+  Wallet
 } from 'lucide-react';
 import { api } from './api';
 import { DEFAULT_MATERIALS, normalizeMaterialsMap, getMaterialsFor, type MaterialsMap } from './materials';
@@ -61,6 +62,9 @@ import {
   getEmployeeLevel,
   type EmployeeRecord
 } from './admin/types';
+import heroTwilightVillaImg from './assets/images/hero_twilight_villa_1797179274139.jpg';
+import heroModernVillaImg from './assets/images/hero_modern_villa_1797179274107.jpg';
+import heroCourtyardVillaImg from './assets/images/hero_courtyard_villa_1797179274846.jpg';
 
 // ============================================================================
 // [FILE 1: src/data/skyworldData.js] - ទិន្នន័យគម្រោង សេវាកម្ម និងសម្ភារៈសំណង់
@@ -68,17 +72,21 @@ import {
 const INITIAL_HERO_SLIDES = [
   {
     id: 1,
-    eyebrow: 'BUILDING DREAMS TOGETHER',
-    khEyebrow: 'រួមគ្នាសាងសង់ក្តីស្រមៃរបស់អ្នក',
-    titleMain: 'Building Skyworld',
-    khTitleMain: 'សាងសង់ ស្កាយវើល',
-    titleHighlight: 'Cambodia',
-    khTitleHighlight: 'កម្ពុជា',
-    khmerSub: 'សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក',
-    tagline: 'Modern Design • Premium Quality • Trusted Quality',
-    khTagline: 'រចនាបថទំនើប • គុណភាពខ្ពស់ • ទំនុកចិត្ត និងស្តង់ដារ',
-    image:
-      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1920&q=90'
+    eyebrow: 'TRUSTED ACROSS CAMBODIA',
+    khEyebrow: 'ទទួលបានទំនុកចិត្តទូទាំងប្រទេសកម្ពុជា',
+    titleMain: 'Smart Family',
+    khTitleMain: 'គេហដ្ឋានគ្រួសារ',
+    titleHighlight: 'Residences',
+    khTitleHighlight: 'ទាន់សម័យ',
+    khmerSub: 'សាងសង់ដោយវិស្វករជំនាញ និងធានាគុណភាពខ្ពស់',
+    tagline: 'On-Time Delivery • Transparent Budget • 24/7 Support',
+    khTagline: 'ប្រគល់ជូនទាន់ពេលវេលា • តម្លៃច្បាស់លាស់ • គាំទ្រ 24/7',
+    features: [
+      { icon: 'shield', line1: 'On-Time', line2: 'Delivery', khLine1: 'ប្រគល់ជូន', khLine2: 'ទាន់ពេលវេលា' },
+      { icon: 'wallet', line1: 'Transparent', line2: 'Budget', khLine1: 'តម្លៃសាងសង់', khLine2: 'ច្បាស់លាស់' },
+      { icon: 'headset', line1: '24/7', line2: 'Support', khLine1: 'គាំទ្រអតិថិជន', khLine2: '24/7' }
+    ],
+    image: heroTwilightVillaImg
   },
   {
     id: 2,
@@ -91,22 +99,30 @@ const INITIAL_HERO_SLIDES = [
     khmerSub: 'រចនាបថទំនើប សំណង់រឹងមាំ ប្រណីតភាពឥតខ្ចោះ',
     tagline: '3D BIM Visualization • Turnkey Construction • Phnom Penh',
     khTagline: 'បង្ហាញគំរូ 3D • សាងសង់រួចរាល់ ១០០% • រាជធានីភ្នំពេញ',
-    image:
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&q=90'
+    features: [
+      { icon: 'shield', line1: '3D BIM', line2: 'Modeling', khLine1: 'បង្ហាញគំរូ', khLine2: '3D BIM' },
+      { icon: 'wallet', line1: 'Turnkey', line2: 'Construction', khLine1: 'សាងសង់', khLine2: 'រួចរាល់ ១០០%' },
+      { icon: 'headset', line1: 'Phnom Penh', line2: '& Provinces', khLine1: 'ភ្នំពេញ និង', khLine2: 'តាមបណ្តាខេត្ត' }
+    ],
+    image: heroModernVillaImg
   },
   {
     id: 3,
-    eyebrow: 'TRUSTED ACROSS CAMBODIA',
-    khEyebrow: 'ទទួលបានទំនុកចិត្តទូទាំងប្រទេសកម្ពុជា',
-    titleMain: 'Smart Family',
-    khTitleMain: 'គេហដ្ឋានគ្រួសារ',
-    titleHighlight: 'Residences',
-    khTitleHighlight: 'ទាន់សម័យ',
-    khmerSub: 'សាងសង់ដោយវិស្វករជំនាញ និងធានាគុណភាពខ្ពស់',
-    tagline: 'On-Time Delivery • Transparent Budget • 24/7 Support',
-    khTagline: 'ប្រគល់ជូនទាន់ពេលវេលា • តម្លៃច្បាស់លាស់ • គាំទ្រ 24/7',
-    image:
-      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1920&q=90'
+    eyebrow: 'BUILDING DREAMS TOGETHER',
+    khEyebrow: 'រួមគ្នាសាងសង់ក្តីស្រមៃរបស់អ្នក',
+    titleMain: 'Building Skyworld',
+    khTitleMain: 'សាងសង់ ស្កាយវើល',
+    titleHighlight: 'Cambodia',
+    khTitleHighlight: 'កម្ពុជា',
+    khmerSub: 'សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក',
+    tagline: 'Modern Design • Premium Quality • Trusted Quality',
+    khTagline: 'រចនាបថទំនើប • គុណភាពខ្ពស់ • ទំនុកចិត្ត និងស្តង់ដារ',
+    features: [
+      { icon: 'shield', line1: 'Premium', line2: 'Materials', khLine1: 'សម្ភារៈសំណង់', khLine2: 'ស្តង់ដារខ្ពស់' },
+      { icon: 'wallet', line1: 'Clear', line2: 'Pricing', khLine1: 'សម្រង់តម្លៃ', khLine2: 'មានតម្លាភាព' },
+      { icon: 'headset', line1: 'Engineer', line2: 'Supervision', khLine1: 'ត្រួតពិនិត្យ', khLine2: 'ដោយវិស្វករ' }
+    ],
+    image: heroCourtyardVillaImg
   }
 ];
 
@@ -672,38 +688,47 @@ const BrandLogo = ({
   brandHighlight = 'CAMBODIA',
   brandTagline = 'Build Your Dream'
 }) => {
-  const scale = size === 'sm' ? 'h-8' : 'h-8 sm:h-11';
+  const iconSize = size === 'sm' ? 'w-8 h-8' : 'w-9 h-9 sm:w-11 sm:h-11';
   return (
-    <div className="flex items-center gap-1.5 min-[400px]:gap-2 sm:gap-2.5 select-none max-w-full min-w-0">
-      <div
-        className={`${scale} aspect-square rounded-xl bg-gradient-to-br from-[#F3D184] via-[#E8BE68] to-[#B6842B] p-[1.5px] shadow-[0_0_20px_rgba(232,190,104,0.3)] shrink-0`}
+    <div className="flex items-center gap-2 sm:gap-3 select-none max-w-full min-w-0">
+      <svg
+        viewBox="0 0 48 42"
+        className={`${iconSize} text-[#E8BE68] drop-shadow-[0_0_10px_rgba(232,190,104,0.35)] shrink-0`}
+        fill="none"
       >
-        <div className="w-full h-full rounded-[10px] bg-[#0B0D11] flex items-center justify-center">
-          <svg viewBox="0 0 40 40" className="w-5 h-5 sm:w-6 sm:h-6 text-[#E8BE68]" fill="none">
-            <path
-              d="M6 20L20 8L34 20"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M11 18V32H29V18"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <rect x="17" y="23" width="6" height="9" stroke="currentColor" strokeWidth="1.8" />
-          </svg>
-        </div>
-      </div>
+        <path
+          d="M4 21L24 5L44 21"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M11 19V37H37V19"
+          stroke="currentColor"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M21 37V27C21 25.3431 22.3431 24 24 24C25.6569 24 27 25.3431 27 27V37"
+          stroke="currentColor"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+        />
+        <rect x="15" y="21" width="4" height="4" rx="0.5" fill="currentColor" opacity="0.85" />
+        <rect x="29" y="21" width="4" height="4" rx="0.5" fill="currentColor" opacity="0.85" />
+        <path d="M33 8V14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
       <div className="leading-tight min-w-0 flex-1">
-        <div className="text-[10px] min-[400px]:text-xs sm:text-base font-extrabold tracking-tight min-[400px]:tracking-wide text-white truncate">
+        <div className="text-xs min-[400px]:text-sm sm:text-[18px] font-extrabold tracking-tight text-white truncate">
           {brandTitle} <span className="text-[#E8BE68]">{brandHighlight}</span>
         </div>
-        <div className="text-[8px] min-[420px]:text-[9px] sm:text-[10px] font-semibold tracking-wider sm:tracking-widest text-[#E8BE68]/90 uppercase truncate">
-          {brandTagline}
+        <div className="flex items-center gap-2 mt-0.5">
+          <span className="text-[8px] min-[420px]:text-[9px] sm:text-[10.5px] font-semibold tracking-[0.16em] text-gray-300 uppercase whitespace-nowrap">
+            {brandTagline}
+          </span>
+          <span className="hidden sm:inline-block h-[1px] w-10 bg-gradient-to-r from-[#E8BE68]/80 to-transparent shrink-0" />
         </div>
       </div>
     </div>
@@ -1781,8 +1806,8 @@ export default function App() {
       {/* ====================================================================
           1. TOP HEADER / NAVBAR
          ==================================================================== */}
-      <header className="sticky top-0 z-40 w-full bg-[#0B0D11]/95 backdrop-blur-md border-b border-[#E8BE68]/25">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <header className="sticky top-0 z-40 w-full bg-[#090E1C]/88 backdrop-blur-md border-b border-[#E8BE68]/45 shadow-[0_6px_28px_rgba(0,0,0,0.45)]">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
           <button
             type="button"
             onClick={() => navigateTo('home')}
@@ -1795,34 +1820,38 @@ export default function App() {
             />
           </button>
 
-          <nav className="hidden xl:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1.5">
             {navItems.map((item) => {
-              const Icon = item.icon;
               const isActive = activeRoute === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => navigateTo(item.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`relative px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#F6D992] to-[#C89436] text-[#0B0D11] font-bold shadow-[0_2px_14px_rgba(232,190,104,0.3)]'
-                      : 'text-gray-300 hover:text-white hover:bg-white/[0.06]'
+                      ? 'text-[#FCE49E] bg-white/[0.06] border border-[#E8BE68]/65 shadow-[0_0_16px_rgba(232,190,104,0.22)]'
+                      : 'text-gray-200 hover:text-[#FCE49E] border border-transparent hover:bg-white/[0.04]'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{item.label}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-[15px] left-2 right-2 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#FCE49E] to-transparent shadow-[0_0_12px_#E8BE68]"
+                    />
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={toggleLanguage}
               aria-label="Toggle Language"
-              className="px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 whitespace-nowrap text-white bg-white/[0.06] hover:bg-[#E8BE68]/15 border border-[#E8BE68]/40 hover:border-[#E8BE68] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 text-white bg-[#0D1426]/90 hover:bg-[#E8BE68]/15 border border-[#E8BE68]/45 hover:border-[#FCE49E] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <span>{t.langBtn}</span>
             </button>
@@ -1830,33 +1859,25 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo('walkthrough')}
-              className="group hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold items-center gap-1.5 whitespace-nowrap text-[#E8BE68] bg-gradient-to-b from-white/[0.06] to-white/[0.02] hover:to-[#E8BE68]/15 border border-[#E8BE68]/35 hover:border-[#E8BE68] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="group hidden sm:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-white bg-[#0D1426]/90 hover:bg-[#17213B] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.35)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
-              <Box className="w-3.5 h-3.5 group-hover:scale-110 transition-transform shrink-0" />
+              <Box className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
               <span>{t.tour3d}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setDbInspectorOpen(true)}
-              className="group hidden md:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold items-center gap-1.5 whitespace-nowrap text-gray-200 bg-gradient-to-b from-white/[0.06] to-white/[0.02] hover:bg-white/[0.09] border border-white/15 hover:border-[#E8BE68]/50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="group hidden md:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-white bg-[#0D1426]/90 hover:bg-[#17213B] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.35)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <Database className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
               <span>API/DB</span>
             </button>
 
-            <a
-              href={`tel:${siteSettings.phone.replace(/\s+/g, '')}`}
-              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-gray-200 hover:text-[#E8BE68] hover:bg-white/[0.05] transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
-              <span>{siteSettings.phone}</span>
-            </a>
-
             <button
               type="button"
               onClick={() => setQuoteModalOpen(true)}
-              className="group relative overflow-hidden px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shadow-[0_4px_20px_rgba(232,190,104,0.38)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#F6D992] cursor-pointer"
+              className="group relative overflow-hidden px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 shadow-[0_4px_20px_rgba(232,190,104,0.45)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#FCE49E] cursor-pointer"
             >
               <span className="relative">{t.getQuote}</span>
               <ArrowRight className="relative w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -1866,7 +1887,7 @@ export default function App() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle Menu"
-              className="xl:hidden p-1.5 sm:p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-gray-200 hover:text-[#E8BE68] transition-colors cursor-pointer"
+              className="xl:hidden p-1.5 sm:p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-[#E8BE68]/35 text-gray-200 hover:text-[#FCE49E] transition-colors cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -1874,7 +1895,7 @@ export default function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="xl:hidden bg-[#0E1118] border-t border-white/10 px-4 py-4 space-y-1.5 shadow-2xl">
+          <div className="xl:hidden bg-[#0A101E]/95 backdrop-blur-md border-t border-[#E8BE68]/25 px-4 py-4 space-y-1.5 shadow-2xl">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeRoute === item.id;
@@ -1940,27 +1961,30 @@ export default function App() {
             {/* ==============================================================
                 2. FULL-BLEED HERO BANNER
                ============================================================== */}
-            <section className="relative w-full min-h-[420px] sm:min-h-[490px] lg:min-h-[545px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#0B0D11]">
+            <section className="group/hero relative w-full min-h-[480px] sm:min-h-[545px] lg:min-h-[600px] flex items-center overflow-hidden border-b border-[#E8BE68]/40 bg-[#070D1F]">
               <img
                 src={currentSlide.image}
-                alt={currentSlide.titleMain}
+                alt={`${currentSlide.titleMain} ${currentSlide.titleHighlight}`}
+                referrerPolicy="no-referrer"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover object-right sm:object-center transition-all duration-700"
               />
 
+              {/* Cobalt twilight left-side scrim preserving sky & warm villa illumination on right */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(90deg, #0B0D11 0%, rgba(11,13,17,0.97) 34%, rgba(11,13,17,0.72) 58%, rgba(11,13,17,0.18) 82%, rgba(11,13,17,0.05) 100%)'
+                    'linear-gradient(90deg, rgba(6,13,34,0.90) 0%, rgba(7,16,42,0.78) 32%, rgba(9,22,58,0.42) 56%, rgba(9,22,58,0.08) 82%, rgba(9,22,58,0) 100%)'
                 }}
               />
 
+              {/* Subtle top/bottom framing scrim */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(11,13,17,0.35) 0%, rgba(11,13,17,0) 35%, rgba(11,13,17,0) 72%, #0B0D11 100%)'
+                    'linear-gradient(180deg, rgba(7,12,26,0.38) 0%, rgba(7,12,26,0) 24%, rgba(7,12,26,0) 76%, rgba(11,13,17,0.88) 100%)'
                 }}
               />
 
@@ -1968,124 +1992,154 @@ export default function App() {
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous Slide"
-                className="flex absolute left-1.5 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
+                className="flex opacity-70 group-hover/hero:opacity-100 absolute left-2 sm:left-4 lg:left-5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090F1E]/60 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-white/20 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
-                <ChevronLeft className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
               <button
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next Slide"
-                className="flex absolute right-1.5 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-gradient-to-r hover:from-[#F6D992] hover:to-[#C89436] hover:text-black border border-white/25 hover:border-transparent text-white items-center justify-center shadow-lg transition-colors duration-200 cursor-pointer"
+                className="flex opacity-70 group-hover/hero:opacity-100 absolute right-2 sm:right-4 lg:right-5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090F1E]/60 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-white/20 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
-                <ChevronRight className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
+                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
-              <div className="relative z-10 max-w-[1380px] mx-auto px-9 sm:px-14 lg:px-16 w-full py-10 sm:py-12">
+              <div className="relative z-10 max-w-[1400px] mx-auto px-10 sm:px-14 lg:px-16 w-full py-10 sm:py-14">
+                {/* Mobile Floating Script */}
                 <div className="text-right mb-3 sm:hidden select-none pointer-events-none transform -rotate-3 pr-1">
-                  <div className="font-serif italic text-sm text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                  <div className="font-script text-xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                     {t.dreamHomeTop}
                   </div>
-                  <div className="font-serif italic text-xs text-[#E8BE68] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                  <div className="font-script text-lg text-[#F6D992] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                     {t.dreamHomeSub}
                   </div>
                 </div>
 
-                <div className="max-w-[78%] sm:max-w-xl relative">
-                  <div className="flex items-end gap-2 sm:gap-3 mb-1.5 min-w-0">
-                    <span className="text-[10px] sm:text-sm font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#E8BE68] uppercase shrink-0">
+                {/* Desktop Floating Script Top-Right */}
+                <div className="hidden sm:block absolute top-8 right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
+                  <div
+                    className={`${
+                      lang === 'km' ? 'font-sans font-bold text-xl lg:text-2xl' : 'font-script text-3xl lg:text-[40px] leading-none'
+                    } text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
+                  >
+                    {t.dreamHomeTop}
+                  </div>
+                  <div
+                    className={`${
+                      lang === 'km' ? 'font-sans font-bold text-lg lg:text-xl mt-1' : 'font-script text-2xl lg:text-[34px] leading-none mt-0.5'
+                    } text-[#F6D992] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
+                  >
+                    {t.dreamHomeSub}
+                  </div>
+                  <svg viewBox="0 0 180 18" className="w-36 lg:w-44 mx-auto mt-1 text-[#E8BE68]" fill="none">
+                    <path
+                      d="M8 13C56 4 122 3 172 10"
+                      stroke="currentColor"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+
+                <div className="max-w-xl relative">
+                  {/* Eyebrow with Flanking Tapered Lines */}
+                  <div className="inline-flex items-center gap-2.5 sm:gap-3.5 mb-2.5 max-w-full">
+                    <span className="h-[1px] w-7 sm:w-12 bg-gradient-to-r from-transparent to-white/80 shrink-0" />
+                    <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-white/95 uppercase truncate">
                       {lang === 'km' ? currentSlide.khEyebrow : currentSlide.eyebrow}
                     </span>
-                    <svg
-                      viewBox="0 0 220 46"
-                      className="hidden sm:block w-28 sm:w-52 h-auto text-[#E8BE68] opacity-95 pointer-events-none -mb-0.5 sm:-mb-1 shrink"
-                      fill="none"
-                    >
-                      <path
-                        d="M0 36 H92 L146 6 L202 36 H218"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <rect
-                        x="140"
-                        y="20"
-                        width="11"
-                        height="11"
-                        stroke="currentColor"
-                        strokeWidth="1.4"
-                      />
-                      <path
-                        d="M145.5 20V31M140 25.5H151"
-                        stroke="currentColor"
-                        strokeWidth="1.1"
-                      />
-                    </svg>
+                    <span className="h-[1px] w-7 sm:w-12 bg-gradient-to-l from-transparent to-white/80 shrink-0" />
                   </div>
 
-                  <h1 className="text-[28px] sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.12] sm:leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
-                    {lang === 'km' ? currentSlide.khTitleMain : currentSlide.titleMain}
-                    <span className="block text-[#E8BE68] mt-0.5">
+                  {/* Display Headline */}
+                  <h1 className="text-[32px] sm:text-5xl lg:text-[62px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.03] drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)]">
+                    <span className="block text-white">
+                      {lang === 'km' ? currentSlide.khTitleMain : currentSlide.titleMain}
+                    </span>
+                    <span className="block bg-gradient-to-r from-[#FCE6A6] via-[#E8BE68] to-[#D49D3A] bg-clip-text text-transparent mt-0.5 pb-1">
                       {lang === 'km' ? currentSlide.khTitleHighlight : currentSlide.titleHighlight}
                     </span>
                   </h1>
 
-                  <p className="mt-2.5 sm:mt-3 text-sm sm:text-2xl font-bold text-white tracking-wide leading-relaxed">
+                  {/* Khmer Subtitle */}
+                  <p className="mt-2 sm:mt-2.5 text-sm sm:text-[22px] font-bold text-white tracking-wide leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
                     {currentSlide.khmerSub}
                   </p>
 
-                  <p className="mt-1.5 text-[11px] sm:text-sm text-gray-200 tracking-wide">
-                    {lang === 'km' ? currentSlide.khTagline : currentSlide.tagline}
-                  </p>
+                  {/* 3 Trust Badges with Circular Gold Outline Icons & Dividers */}
+                  <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-3">
+                    {(currentSlide.features || []).map((feat, fIdx) => {
+                      const FeatIcon =
+                        feat.icon === 'wallet'
+                          ? Wallet
+                          : feat.icon === 'headset'
+                          ? Headphones
+                          : ShieldCheck;
+                      return (
+                        <React.Fragment key={fIdx}>
+                          {fIdx > 0 && (
+                            <span
+                              aria-hidden="true"
+                              className="hidden sm:inline-block h-9 w-[1px] bg-gradient-to-b from-transparent via-[#E8BE68]/50 to-transparent"
+                            />
+                          )}
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#091229]/70 border border-[#E8BE68]/75 shadow-[0_0_16px_rgba(232,190,104,0.22)] flex items-center justify-center shrink-0">
+                              <FeatIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#F6D992]" />
+                            </span>
+                            <div className="leading-tight text-left">
+                              <div className="text-[11px] sm:text-xs font-bold text-white whitespace-nowrap">
+                                {lang === 'km' ? feat.khLine1 : feat.line1}
+                              </div>
+                              <div className="text-[11px] sm:text-xs font-medium text-gray-200 whitespace-nowrap">
+                                {lang === 'km' ? feat.khLine2 : feat.line2}
+                              </div>
+                            </div>
+                          </div>
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
 
-                  <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+                  {/* Primary & Secondary Pill CTAs */}
+                  <div className="mt-6 sm:mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
                     <button
                       type="button"
                       onClick={() => navigateTo('projects')}
-                      className="group relative overflow-hidden px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#F6D992] via-[#E8BE68] to-[#C89436] text-[#0B0D11] font-extrabold text-[11px] sm:text-sm inline-flex items-center justify-center gap-1.5 sm:gap-2 shadow-[0_6px_22px_rgba(232,190,104,0.35)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
+                      className="group relative overflow-hidden px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#CE9535] text-[#0B0D11] font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-[0_8px_28px_rgba(232,190,104,0.45)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
                     >
-                      <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                      <Home className="w-4 h-4 shrink-0" />
                       <span>{t.exploreProjects}</span>
-                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform shrink-0" />
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setVideoModalOpen(true)}
-                      className="group px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#12151C]/90 hover:bg-[#1B202C] border border-[#E8BE68]/65 hover:border-[#F6D992] text-white font-semibold text-[11px] sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg transition cursor-pointer whitespace-nowrap"
+                      className="group px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-[#090E1C]/85 hover:bg-[#131C33] border border-[#E8BE68]/70 hover:border-[#FCE49E] text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2.5 shadow-[0_6px_22px_rgba(0,0,0,0.5)] transition cursor-pointer whitespace-nowrap"
                     >
-                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#F6D992] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-[#FCE49E] to-[#C89436] text-[#0B0D11] flex items-center justify-center shrink-0">
                         <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                       </span>
                       <span>{t.watchVideo}</span>
                     </button>
                   </div>
                 </div>
-
-                <div className="hidden sm:block absolute top-8 right-12 lg:right-16 text-center select-none pointer-events-none transform -rotate-6">
-                  <div className="font-serif italic text-2xl lg:text-3xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-                    {t.dreamHomeTop}
-                  </div>
-                  <div className="font-serif italic text-xl lg:text-2xl text-[#E8BE68] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-                    {t.dreamHomeSub}
-                  </div>
-                  <div className="mt-1 mx-auto w-28 h-[1.5px] bg-gradient-to-r from-transparent via-[#E8BE68] to-transparent" />
-                </div>
               </div>
 
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
                 {heroSlides.map((s, idx) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setHeroSlideIdx(idx)}
                     aria-label={`Slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
+                    className={`rounded-full transition-all duration-200 cursor-pointer ${
                       heroSlideIdx === idx
-                        ? 'w-7 bg-[#E8BE68]'
-                        : 'w-2 bg-white/45 hover:bg-white/80'
+                        ? 'w-3 h-3 bg-[#E8BE68] shadow-[0_0_12px_rgba(232,190,104,0.85)]'
+                        : 'w-2.5 h-2.5 bg-white/80 hover:bg-white'
                     }`}
                   />
                 ))}
