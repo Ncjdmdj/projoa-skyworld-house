@@ -53,7 +53,8 @@ import {
   UserCheck,
   Wallet,
   BedDouble,
-  ShoppingCart
+  ShoppingCart,
+  User
 } from 'lucide-react';
 import { api } from './api';
 import { DEFAULT_MATERIALS, normalizeMaterialsMap, getMaterialsFor, type MaterialsMap } from './materials';
@@ -2055,16 +2056,6 @@ export default function App() {
                 }}
               />
 
-              {/* Bottom-Right Champa Flower Accent (for slides without baked-in corner flowers) */}
-              {!String(currentSlide.image || '').includes('ChatGPT_Image_Dec_14') && (
-                <img
-                  src="/assets/aistudio/269cd62e-1a5f-4975-a5fc-7c00f0a5cb6d_96cc71d1.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none select-none absolute -bottom-2 -right-1 sm:bottom-0 sm:right-1 z-20 w-24 sm:w-36 lg:w-44 h-auto object-contain drop-shadow-[0_8px_22px_rgba(0,0,0,0.75)]"
-                />
-              )}
-
               <button
                 type="button"
                 onClick={prevSlide}
@@ -2618,6 +2609,25 @@ export default function App() {
             <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
               {/* Ornate Khmer Royal Portfolio Header Bar */}
               <div className="relative rounded-2xl bg-gradient-to-r from-[#13161D]/95 via-[#0C0E13]/95 to-[#090B0E]/95 border border-[#E8BE68]/45 px-4 sm:px-6 py-5 mb-7 sm:mb-9 shadow-[0_10px_36px_rgba(0,0,0,0.65)] overflow-hidden">
+                {/* Right-Side Ancient Khmer Temple Backdrop Behind Filter Buttons */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute inset-y-0 right-0 w-full xl:w-[58%] overflow-hidden"
+                >
+                  <img
+                    src="/assets/aistudio/image_8571ecce.png"
+                    alt=""
+                    className="w-full h-full object-cover object-[50%_36%] opacity-85"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(108deg, #0D1016 0%, #0D1016 14%, rgba(13,16,22,0.88) 30%, rgba(13,16,22,0.34) 58%, rgba(13,16,22,0.28) 100%)'
+                    }}
+                  />
+                </div>
+
                 <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
                     {/* Left Crest: SKYWORLD HOUSE */}
@@ -2670,8 +2680,8 @@ export default function App() {
                           onClick={() => setProjectFilter(cat)}
                           className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                             projectFilter === cat
-                              ? 'bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-bold shadow-[0_4px_16px_rgba(232,190,104,0.4)]'
-                              : 'bg-[#12151B]/95 text-gray-200 border border-[#E8BE68]/35 hover:border-[#FCE49E] hover:text-[#FCE49E]'
+                              ? 'bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-bold shadow-[0_4px_16px_rgba(232,190,104,0.45)]'
+                              : 'bg-[#0B0E14]/75 backdrop-blur-sm text-white border border-[#E8BE68]/50 hover:border-[#FCE49E] hover:text-[#FCE49E] shadow-md'
                           }`}
                         >
                           {categoryLabels[cat] || cat}
@@ -4460,121 +4470,265 @@ export default function App() {
          ==================================================================== */}
       {quoteModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-[#121722] border border-[#E5B95C]/40 rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl">
-            <div className="flex items-center justify-between gap-2 mb-4">
-              <div>
-                <div className="text-[11px] sm:text-xs font-bold text-[#E5B95C] uppercase tracking-wider">
-                  {lang === 'km'
-                    ? 'ប្រឹក្សាយោបល់ផ្នែកស្ថាបត្យកម្មដោយឥតគិតថ្លៃ'
-                    : 'FREE ARCHITECTURAL CONSULTATION'}
-                </div>
-                <h3 className="text-lg sm:text-xl font-extrabold text-white">
-                  {lang === 'km' ? 'ស្នើសុំសម្រង់តម្លៃសាងសង់' : 'Request a Construction Quote'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setQuoteModalOpen(false)}
-                className="p-2 rounded-lg bg-white/[0.06] text-gray-300 hover:text-white shrink-0 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+          <div className="relative rounded-2xl max-w-xl w-full max-h-[92dvh] overflow-y-auto bg-gradient-to-br from-[#FBF4DC] via-[#F6E9C5] to-[#EFDAA4] border-2 border-[#C89428] shadow-[0_24px_70px_rgba(0,0,0,0.82),inset_0_0_0_2px_rgba(255,248,214,0.85)] overflow-x-hidden">
+            {/* Subtle Parchment Khmer Diamond Watermark */}
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0 w-full h-full opacity-[0.09]"
+            >
+              <defs>
+                <pattern id="quoteParchmentKbach" width="56" height="56" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M28 4 L52 28 L28 52 L4 28 Z M28 14 L42 28 L28 42 L14 28 Z"
+                    fill="none"
+                    stroke="#A67617"
+                    strokeWidth="1.1"
+                  />
+                  <circle cx="28" cy="28" r="2.2" fill="#A67617" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#quoteParchmentKbach)" />
+            </svg>
+
+            {/* Top-Left Ornate Emerald & Gold Kbach Corner */}
+            <svg
+              viewBox="0 0 180 120"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute top-0 left-0 w-32 sm:w-40 h-auto z-10"
+            >
+              <path
+                d="M0 0 H155 C115 24, 92 52, 62 78 C36 98, 16 108, 0 116 Z"
+                fill="url(#quoteCornerEmeraldTL)"
+              />
+              <path
+                d="M155 0 C115 24, 92 52, 62 78 C36 98, 16 108, 0 116"
+                stroke="#E4B343"
+                strokeWidth="3"
+              />
+              <path
+                d="M18 14 C34 10, 48 22, 42 36 C36 50, 18 48, 16 34 C14 24, 24 20, 30 24"
+                stroke="#F9DC7E"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M44 10 C56 26, 70 30, 84 20 M14 54 C28 56, 38 68, 30 82"
+                stroke="#F4C752"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <defs>
+                <linearGradient id="quoteCornerEmeraldTL" x1="0" y1="0" x2="140" y2="110" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#093B1E" />
+                  <stop offset="65%" stopColor="#1C6833" />
+                  <stop offset="100%" stopColor="#4A8E3D" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+            {/* Top-Right Ornate Emerald & Gold Border Accent */}
+            <svg
+              viewBox="0 0 160 90"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute top-0 right-0 w-28 sm:w-36 h-auto z-10"
+            >
+              <path
+                d="M20 0 H160 V76 C132 58, 102 36, 20 0 Z"
+                fill="#0B4221"
+                fillOpacity="0.92"
+              />
+              <path d="M20 0 C102 36, 132 58, 160 76" stroke="#E4B343" strokeWidth="2.8" />
+            </svg>
+
+            {/* Bottom Ornate Emerald & Gold Kbach Border Wave */}
+            <svg
+              viewBox="0 0 600 58"
+              preserveAspectRatio="none"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute bottom-0 inset-x-0 w-full h-11 sm:h-12 z-10"
+            >
+              <path
+                d="M0 14 C110 38, 210 42, 300 28 C390 42, 490 38, 600 14 L600 58 L0 58 Z"
+                fill="url(#quoteBottomEmerald)"
+              />
+              <path
+                d="M0 14 C110 38, 210 42, 300 28 C390 42, 490 38, 600 14"
+                stroke="#E4B343"
+                strokeWidth="3"
+              />
+              <path
+                d="M300 14 L310 28 L300 42 L290 28 Z"
+                fill="#FCE6A6"
+                stroke="#B88218"
+                strokeWidth="1.2"
+              />
+              <defs>
+                <linearGradient id="quoteBottomEmerald" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#07351B" />
+                  <stop offset="50%" stopColor="#0E5329" />
+                  <stop offset="100%" stopColor="#07351B" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+            {/* Bottom Corner Champa Blossoms */}
+            <div className="pointer-events-none select-none absolute -bottom-2 -left-2 z-20 opacity-95">
+              <ChampaFlowerClusterSVG className="w-16 h-15 drop-shadow-[0_3px_10px_rgba(0,0,0,0.45)]" />
+            </div>
+            <div className="pointer-events-none select-none absolute -bottom-2 -right-2 z-20 opacity-95 transform scale-x-[-1]">
+              <ChampaFlowerClusterSVG className="w-16 h-15 drop-shadow-[0_3px_10px_rgba(0,0,0,0.45)]" />
             </div>
 
-            {quoteSubmitted ? (
-              <div className="py-10 text-center space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-[#E5B95C] mx-auto" />
-                <h4 className="text-lg font-bold text-white">
-                  {lang === 'km' ? 'បានរក្សាទុកសំណើរបស់អ្នកដោយជោគជ័យ!' : 'Quote Request Saved!'}
-                </h4>
-                <p className="text-xs text-gray-400">
-                  {lang === 'km'
-                    ? 'ក្រុមវិស្វកររបស់យើងនៅរាជធានីភ្នំពេញ នឹងទាក់ទងទៅអ្នកវិញក្នុងពេលឆាប់ៗនេះ។'
-                    : 'Your inquiry has been stored in our MySQL database. Our Phnom Penh engineering team will contact you shortly.'}
-                </p>
+            {/* Ornate Close Button Top-Right */}
+            <button
+              type="button"
+              onClick={() => setQuoteModalOpen(false)}
+              aria-label="Close Quote Modal"
+              className="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-gradient-to-br from-[#0E4A26] to-[#052311] border-2 border-[#E8BE5A] text-[#FCE6A6] hover:brightness-115 flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.45)] cursor-pointer transition"
+            >
+              <X className="w-4 h-4 stroke-[2.5]" />
+            </button>
+
+            <div className="relative z-20 px-5 sm:px-8 pt-6 sm:pt-7 pb-12 sm:pb-14">
+              {/* Ornate Emerald & Gold Header Plaque */}
+              <div className="flex flex-col items-center text-center mb-5">
+                <div className="px-6 sm:px-9 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-b from-[#0C4724] via-[#072E16] to-[#041D0E] border-2 border-[#E6B84C] shadow-[0_8px_22px_rgba(6,38,18,0.35),inset_0_1px_0_rgba(255,244,195,0.4)] max-w-[92%]">
+                  <div className="text-[10px] sm:text-xs font-bold text-[#F9E195] uppercase tracking-[0.18em]">
+                    {lang === 'km'
+                      ? 'ប្រឹក្សាយោបល់ផ្នែកស្ថាបត្យកម្មដោយឥតគិតថ្លៃ'
+                      : 'FREE ARCHITECTURAL CONSULTATION'}
+                  </div>
+                  <h3 className="font-serif text-lg sm:text-2xl font-extrabold bg-gradient-to-b from-[#FFF6C8] via-[#F2C652] to-[#CA8F1D] bg-clip-text text-transparent mt-0.5 leading-snug">
+                    {lang === 'km' ? 'ស្នើសុំសម្រង់តម្លៃសាងសង់' : 'Request a Construction Quote'}
+                  </h3>
+                </div>
+                <div className="flex items-center justify-center gap-2 mt-2.5 w-48">
+                  <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#C89428]" />
+                  <span className="w-2.5 h-2.5 rotate-45 bg-gradient-to-br from-[#FCE6A6] to-[#B88218] border border-[#8D610B]" />
+                  <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#C89428]" />
+                </div>
               </div>
-            ) : (
-              <form onSubmit={handleQuoteSubmit} className="space-y-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1">
-                    {lang === 'km' ? 'ឈ្មោះអតិថិជន *' : 'Full Name / ឈ្មោះអតិថិជន *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={quoteForm.client_name}
-                    onChange={(e) => setQuoteForm({ ...quoteForm, client_name: e.target.value })}
-                    placeholder={lang === 'km' ? 'បញ្ចូលឈ្មោះពេញរបស់អ្នក' : 'Enter your full name'}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
-                  />
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      {lang === 'km' ? 'លេខទូរស័ព្ទ / Telegram *' : 'Phone / Telegram *'}
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={quoteForm.phone}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, phone: e.target.value })}
-                      placeholder={siteSettings.phone}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
-                    />
+              {quoteSubmitted ? (
+                <div className="py-8 text-center space-y-3">
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#0C4724] to-[#052311] border-2 border-[#E6B84C] flex items-center justify-center mx-auto shadow-lg">
+                    <CheckCircle2 className="w-8 h-8 text-[#FCE6A6]" />
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      {lang === 'km' ? 'ម៉ូដែលផ្ទះដែលចង់បាន' : 'House Design Model'}
-                    </label>
-                    <select
-                      value={quoteForm.project_type}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, project_type: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
-                    >
-                      {projects.map((p) => (
-                        <option key={p.id} value={p.title}>
-                          {lang === 'km' ? p.khTitle : p.title} ({p.priceFormatted})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <h4 className="text-lg font-extrabold text-[#0B351C]">
+                    {lang === 'km' ? 'បានរក្សាទុកសំណើរបស់អ្នកដោយជោគជ័យ!' : 'Quote Request Saved!'}
+                  </h4>
+                  <p className="text-xs text-[#3C4B38] max-w-sm mx-auto leading-relaxed">
+                    {lang === 'km'
+                      ? 'ក្រុមវិស្វកររបស់យើងនៅរាជធានីភ្នំពេញ នឹងទាក់ទងទៅអ្នកវិញក្នុងពេលឆាប់ៗនេះ។'
+                      : 'Your inquiry has been stored in our database. Our Phnom Penh engineering team will contact you shortly.'}
+                  </p>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ) : (
+                <form onSubmit={handleQuoteSubmit} className="space-y-3.5">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      {lang === 'km' ? 'ថវិកាប៉ាន់ស្មាន (USD)' : 'Target Budget (USD)'}
-                    </label>
-                    <input
-                      type="number"
-                      value={quoteForm.budget_usd}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, budget_usd: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">
-                      {lang === 'km' ? 'ទីតាំងសាងសង់' : 'Project Location'}
+                    <label className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#133820] mb-1.5">
+                      <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#0E4A26] to-[#062713] border border-[#D4A12A] flex items-center justify-center shrink-0">
+                        <User className="w-3 h-3 text-[#FCE6A6]" />
+                      </span>
+                      <span>{lang === 'km' ? 'ឈ្មោះអតិថិជន' : 'Full Name / ឈ្មោះអតិថិជន'}</span>
+                      <span className="text-red-700">*</span>
                     </label>
                     <input
                       type="text"
-                      value={quoteForm.location}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, location: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E17] border border-white/15 text-sm text-white focus:border-[#E5B95C] focus:outline-none"
+                      required
+                      value={quoteForm.client_name}
+                      onChange={(e) => setQuoteForm({ ...quoteForm, client_name: e.target.value })}
+                      placeholder={lang === 'km' ? 'បញ្ចូលឈ្មោះពេញរបស់អ្នក' : 'Enter your full name'}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF5E8] border border-[#5B684F]/65 text-sm font-medium text-[#152A1B] placeholder:text-[#6E6A58] focus:border-[#0B4622] focus:ring-2 focus:ring-[#D4A12A]/40 focus:outline-none shadow-inner"
                     />
                   </div>
-                </div>
 
-                <button
-                  type="submit"
-                  className="w-full py-3 rounded-full bg-gradient-to-r from-[#F6D992] to-[#C89436] hover:brightness-110 text-black font-bold text-sm flex items-center justify-center gap-2 mt-2 shadow cursor-pointer"
-                >
-                  <span>{lang === 'km' ? 'បញ្ជូនសំណើសុំសម្រង់តម្លៃ' : 'Submit Quote Request'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-            )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#133820] mb-1.5">
+                        <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#0E4A26] to-[#062713] border border-[#D4A12A] flex items-center justify-center shrink-0">
+                          <Phone className="w-3 h-3 text-[#FCE6A6]" />
+                        </span>
+                        <span>{lang === 'km' ? 'លេខទូរស័ព្ទ / Telegram' : 'Phone / Telegram'}</span>
+                        <span className="text-red-700">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        value={quoteForm.phone}
+                        onChange={(e) => setQuoteForm({ ...quoteForm, phone: e.target.value })}
+                        placeholder={siteSettings.phone}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF5E8] border border-[#5B684F]/65 text-sm font-medium text-[#152A1B] placeholder:text-[#6E6A58] focus:border-[#0B4622] focus:ring-2 focus:ring-[#D4A12A]/40 focus:outline-none shadow-inner"
+                      />
+                    </div>
+                    <div>
+                      <label className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#133820] mb-1.5">
+                        <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#0E4A26] to-[#062713] border border-[#D4A12A] flex items-center justify-center shrink-0">
+                          <Home className="w-3 h-3 text-[#FCE6A6]" />
+                        </span>
+                        <span>{lang === 'km' ? 'ម៉ូដែលផ្ទះដែលចង់បាន' : 'House Design Model'}</span>
+                      </label>
+                      <select
+                        value={quoteForm.project_type}
+                        onChange={(e) => setQuoteForm({ ...quoteForm, project_type: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF5E8] border border-[#5B684F]/65 text-sm font-semibold text-[#152A1B] focus:border-[#0B4622] focus:ring-2 focus:ring-[#D4A12A]/40 focus:outline-none shadow-inner"
+                      >
+                        {projects.map((p) => (
+                          <option key={p.id} value={p.title}>
+                            {lang === 'km' ? p.khTitle : p.title} ({p.priceFormatted})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#133820] mb-1.5">
+                        <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#0E4A26] to-[#062713] border border-[#D4A12A] flex items-center justify-center shrink-0">
+                          <DollarSign className="w-3 h-3 text-[#FCE6A6]" />
+                        </span>
+                        <span>{lang === 'km' ? 'ថវិកាប៉ាន់ស្មាន (USD)' : 'Target Budget (USD)'}</span>
+                      </label>
+                      <input
+                        type="number"
+                        value={quoteForm.budget_usd}
+                        onChange={(e) => setQuoteForm({ ...quoteForm, budget_usd: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF5E8] border border-[#5B684F]/65 text-sm font-semibold text-[#152A1B] focus:border-[#0B4622] focus:ring-2 focus:ring-[#D4A12A]/40 focus:outline-none shadow-inner"
+                      />
+                    </div>
+                    <div>
+                      <label className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#133820] mb-1.5">
+                        <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#0E4A26] to-[#062713] border border-[#D4A12A] flex items-center justify-center shrink-0">
+                          <MapPin className="w-3 h-3 text-[#FCE6A6]" />
+                        </span>
+                        <span>{lang === 'km' ? 'ទីតាំងសាងសង់' : 'Project Location'}</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={quoteForm.location}
+                        onChange={(e) => setQuoteForm({ ...quoteForm, location: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF5E8] border border-[#5B684F]/65 text-sm font-semibold text-[#152A1B] focus:border-[#0B4622] focus:ring-2 focus:ring-[#D4A12A]/40 focus:outline-none shadow-inner"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex justify-center">
+                    <button
+                      type="submit"
+                      className="px-8 py-3 rounded-full bg-gradient-to-b from-[#0E4E28] via-[#073318] to-[#04210F] border-2 border-[#E6B84C] hover:brightness-110 text-[#FCE6A6] font-extrabold text-sm flex items-center justify-center gap-2.5 shadow-[0_8px_22px_rgba(7,51,24,0.42),inset_0_1px_0_rgba(255,244,195,0.45)] cursor-pointer transition"
+                    >
+                      <Send className="w-4 h-4 text-[#F6CC54]" />
+                      <span>{lang === 'km' ? 'បញ្ជូនសំណើសុំសម្រង់តម្លៃ' : 'Submit Quote Request'}</span>
+                      <ArrowRight className="w-4 h-4 text-[#F6CC54]" />
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       )}
