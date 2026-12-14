@@ -520,7 +520,7 @@ export const DEFAULT_HERO_SLIDES = [
     khmerSub: 'សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក',
     tagline: 'Modern Design • Premium Quality • Trusted Quality',
     khTagline: 'រចនាបថទំនើប • គុណភាពខ្ពស់ • ទំនុកចិត្ត និងស្តង់ដារ',
-    image: heroLuxuryPoolVillaImg
+    image: '/assets/aistudio/ChatGPT_Image_Dec_14__2026__09_12_26_PM_b4f3675b.png'
   },
   {
     id: 2,

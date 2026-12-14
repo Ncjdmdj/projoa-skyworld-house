@@ -87,7 +87,7 @@ const INITIAL_HERO_SLIDES = [
     khmerSub: 'សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក',
     tagline: 'Modern Design • Premium Quality • Trusted Quality',
     khTagline: 'រចនាបថទំនើប • គុណភាពខ្ពស់ • ទំនុកចិត្ត និងស្តង់ដារ',
-    image: heroLuxuryPoolVillaImg
+    image: '/assets/aistudio/ChatGPT_Image_Dec_14__2026__09_12_26_PM_b4f3675b.png'
   },
   {
     id: 2,
@@ -2014,7 +2014,7 @@ export default function App() {
             {/* ==============================================================
                 2. FULL-BLEED HERO BANNER (BLACK & KHMER ROYAL GOLD)
                ============================================================== */}
-            <section className="group/hero relative w-full min-h-[500px] sm:min-h-[560px] lg:min-h-[615px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#090B0E]">
+            <section className="group/hero relative w-full min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center overflow-hidden border-b border-[#E8BE68]/55 bg-[#090B0E]">
               <img
                 src={currentSlide.image || INITIAL_HERO_SLIDES[0].image}
                 alt={`${currentSlide.titleMain || 'Skyworld'} ${currentSlide.titleHighlight || 'Cambodia'}`}
@@ -2025,106 +2025,41 @@ export default function App() {
                     e.currentTarget.src = INITIAL_HERO_SLIDES[0].image;
                   }
                 }}
-                className="absolute inset-0 w-full h-full object-cover object-right sm:object-center transition-all duration-700"
+                className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700"
               />
 
-              {/* Pure Obsidian Black Left-Side Scrim */}
+              {/* Subtle Translucent Scrim so Angkor Wat, Sunset & Villa Shine Clearly */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(90deg, #090B0E 0%, rgba(9,11,14,0.97) 35%, rgba(9,11,14,0.82) 52%, rgba(9,11,14,0.22) 72%, rgba(9,11,14,0) 100%)'
+                    'linear-gradient(90deg, rgba(6,10,18,0.52) 0%, rgba(6,10,18,0.34) 36%, rgba(6,10,18,0.10) 58%, rgba(6,10,18,0) 76%)'
                 }}
               />
 
-              {/* Top & Bottom Obsidian Black Vignette */}
+              {/* Localized Soft Text-Readability Vignette Behind Headline */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(9,11,14,0.45) 0%, rgba(9,11,14,0) 24%, rgba(9,11,14,0) 76%, #090B0E 100%)'
+                    'radial-gradient(ellipse 46% 62% at 22% 52%, rgba(6,10,18,0.50) 0%, rgba(6,10,18,0.20) 55%, rgba(6,10,18,0) 85%)'
                 }}
               />
 
-              {/* Subtle Golden Kbach Lattice Pattern on Left Black Backdrop */}
-              <svg
-                className="hidden sm:block pointer-events-none select-none absolute left-0 top-0 bottom-0 w-64 h-full opacity-[0.12]"
-                aria-hidden="true"
-              >
-                <defs>
-                  <pattern id="heroKbachLeft" width="44" height="44" patternUnits="userSpaceOnUse">
-                    <path
-                      d="M22 2 L42 22 L22 42 L2 22 Z M22 10 L34 22 L22 34 L10 22 Z"
-                      fill="none"
-                      stroke="#E8BE68"
-                      strokeWidth="0.9"
-                    />
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#heroKbachLeft)" />
-              </svg>
-
-              {/* Soft Warm Gold Aura Behind Angkor Crown */}
+              {/* Gentle Top & Bottom Edge Blend */}
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute left-16 top-14 w-80 h-64 rounded-full bg-[#E8BE68]/10 blur-3xl"
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(6,10,18,0.22) 0%, rgba(6,10,18,0) 18%, rgba(6,10,18,0) 84%, rgba(9,11,14,0.55) 100%)'
+                }}
               />
-
-              {/* Top-Left Champa Blossom Cluster */}
-              <div className="pointer-events-none select-none hidden sm:block absolute -top-2 -left-2 z-10 opacity-95">
-                <ChampaFlowerClusterSVG
-                  variant="large"
-                  className="w-28 h-26 drop-shadow-[0_6px_18px_rgba(0,0,0,0.8)]"
-                />
-              </div>
-
-              {/* Bottom-Right Large Champa Blossom Cluster */}
-              <div className="pointer-events-none select-none hidden sm:block absolute -bottom-1 right-2 z-20 opacity-95">
-                <ChampaFlowerClusterSVG
-                  variant="large"
-                  className="w-32 h-28 drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]"
-                />
-              </div>
-
-              {/* Bottom Golden Silk Ribbon Wave */}
-              <svg
-                viewBox="0 0 1440 80"
-                preserveAspectRatio="none"
-                fill="none"
-                className="pointer-events-none select-none absolute bottom-0 inset-x-0 w-full h-12 sm:h-16 z-10"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="heroRibbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#D49A1F" stopOpacity="0.85" />
-                    <stop offset="30%" stopColor="#FCE49E" stopOpacity="0.95" />
-                    <stop offset="65%" stopColor="#E8BE68" stopOpacity="0.7" />
-                    <stop offset="100%" stopColor="#B6801C" stopOpacity="0.9" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0 44 C260 68, 520 18, 860 54 C1120 78, 1300 42, 1440 24 L1440 80 L0 80 Z"
-                  fill="#090B0E"
-                  fillOpacity="0.92"
-                />
-                <path
-                  d="M0 32 C280 64, 540 16, 860 50 C1120 74, 1300 36, 1440 18"
-                  stroke="url(#heroRibbonGrad)"
-                  strokeWidth="3.5"
-                />
-                <path
-                  d="M0 42 C300 74, 560 28, 880 58 C1130 80, 1310 46, 1440 30"
-                  stroke="#FCE49E"
-                  strokeOpacity="0.45"
-                  strokeWidth="1.2"
-                />
-              </svg>
 
               <button
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous Slide"
-                className="flex opacity-75 group-hover/hero:opacity-100 absolute left-2 sm:left-4 lg:left-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090B0E]/80 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/40 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
+                className="flex opacity-75 group-hover/hero:opacity-100 absolute left-2 sm:left-4 lg:left-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090B0E]/75 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/50 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -2133,7 +2068,7 @@ export default function App() {
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next Slide"
-                className="flex opacity-75 group-hover/hero:opacity-100 absolute right-2 sm:right-4 lg:right-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090B0E]/80 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/40 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
+                className="flex opacity-75 group-hover/hero:opacity-100 absolute right-2 sm:right-4 lg:right-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#090B0E]/75 hover:bg-gradient-to-r hover:from-[#FCE49E] hover:to-[#C89436] hover:text-black border border-[#E8BE68]/50 hover:border-transparent text-white items-center justify-center shadow-lg transition-all duration-200 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -2141,10 +2076,10 @@ export default function App() {
               <div className="relative z-20 max-w-[1400px] mx-auto px-10 sm:px-14 lg:px-16 w-full py-10 sm:py-14">
                 {/* Mobile Floating Script */}
                 <div className="text-right mb-3 sm:hidden select-none pointer-events-none transform -rotate-3 pr-1">
-                  <div className="font-script text-xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  <div className="font-script text-xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
                     {t.dreamHomeTop}
                   </div>
-                  <div className="font-script text-lg text-[#F6D992] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  <div className="font-script text-lg text-[#F6D992] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
                     {t.dreamHomeSub}
                   </div>
                 </div>
@@ -2154,18 +2089,18 @@ export default function App() {
                   <div
                     className={`${
                       lang === 'km' ? 'font-sans font-bold text-xl lg:text-2xl' : 'font-script text-3xl lg:text-[40px] leading-none'
-                    } text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
+                    } text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)]`}
                   >
                     {t.dreamHomeTop}
                   </div>
                   <div
                     className={`${
                       lang === 'km' ? 'font-sans font-bold text-lg lg:text-xl mt-1' : 'font-script text-2xl lg:text-[34px] leading-none mt-0.5'
-                    } text-[#F6D992] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
+                    } text-[#F6D992] drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)]`}
                   >
                     {t.dreamHomeSub}
                   </div>
-                  <svg viewBox="0 0 180 18" className="w-36 lg:w-44 mx-auto mt-1 text-[#E8BE68]" fill="none">
+                  <svg viewBox="0 0 180 18" className="w-36 lg:w-44 mx-auto mt-1 text-[#E8BE68] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" fill="none">
                     <path
                       d="M8 13C56 4 122 3 172 10"
                       stroke="currentColor"
@@ -2178,15 +2113,15 @@ export default function App() {
                 <div className="max-w-xl relative text-left sm:text-center lg:text-left">
                   {/* Eyebrow with Flanking Gold Lines */}
                   <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-2 max-w-full">
-                    <span className="h-[1px] w-6 sm:w-10 bg-gradient-to-r from-transparent to-[#E8BE68] shrink-0" />
-                    <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-[#FCE49E] uppercase truncate">
+                    <span className="h-[1px] w-6 sm:w-10 bg-gradient-to-r from-transparent to-[#FCE49E] shrink-0" />
+                    <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-[#FCE49E] uppercase truncate drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
                       {lang === 'km' ? currentSlide.khEyebrow : currentSlide.eyebrow}
                     </span>
-                    <span className="h-[1px] w-6 sm:w-10 bg-gradient-to-l from-transparent to-[#E8BE68] shrink-0" />
+                    <span className="h-[1px] w-6 sm:w-10 bg-gradient-to-l from-transparent to-[#FCE49E] shrink-0" />
                   </div>
 
                   {/* Editorial Serif Display Headline */}
-                  <h1 className="font-serif text-[32px] sm:text-5xl lg:text-[58px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.04] drop-shadow-[0_4px_18px_rgba(0,0,0,0.75)]">
+                  <h1 className="font-serif text-[32px] sm:text-5xl lg:text-[58px] font-extrabold tracking-tight leading-[1.08] sm:leading-[1.04] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
                     <span className="block text-white">
                       {lang === 'km' ? currentSlide.khTitleMain : currentSlide.titleMain}
                     </span>
@@ -2197,15 +2132,15 @@ export default function App() {
 
                   {/* Khmer Subtitle with Flanking Gold Hairlines */}
                   <div className="mt-2 sm:mt-2.5 flex items-center gap-3">
-                    <span className="hidden sm:inline-block h-[1px] w-8 bg-[#E8BE68]/70 shrink-0" />
-                    <p className="text-sm sm:text-[22px] font-bold text-white tracking-wide leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+                    <span className="hidden sm:inline-block h-[1px] w-8 bg-[#FCE49E]/80 shrink-0" />
+                    <p className="text-sm sm:text-[22px] font-bold text-white tracking-wide leading-relaxed drop-shadow-[0_3px_14px_rgba(0,0,0,0.98)]">
                       {currentSlide.khmerSub}
                     </p>
-                    <span className="hidden sm:inline-block h-[1px] w-8 bg-[#E8BE68]/70 shrink-0" />
+                    <span className="hidden sm:inline-block h-[1px] w-8 bg-[#FCE49E]/80 shrink-0" />
                   </div>
 
                   {/* Concise Tagline */}
-                  <p className="mt-2 text-[11px] sm:text-sm text-gray-200 tracking-wide">
+                  <p className="mt-2 text-[11px] sm:text-sm text-gray-100 font-medium tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
                     {lang === 'km' ? currentSlide.khTagline : currentSlide.tagline}
                   </p>
 
