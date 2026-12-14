@@ -2055,6 +2055,16 @@ export default function App() {
                 }}
               />
 
+              {/* Bottom-Right Champa Flower Accent (for slides without baked-in corner flowers) */}
+              {!String(currentSlide.image || '').includes('ChatGPT_Image_Dec_14') && (
+                <img
+                  src="/assets/aistudio/269cd62e-1a5f-4975-a5fc-7c00f0a5cb6d_96cc71d1.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute -bottom-2 -right-1 sm:bottom-0 sm:right-1 z-20 w-24 sm:w-36 lg:w-44 h-auto object-contain drop-shadow-[0_8px_22px_rgba(0,0,0,0.75)]"
+                />
+              )}
+
               <button
                 type="button"
                 onClick={prevSlide}
