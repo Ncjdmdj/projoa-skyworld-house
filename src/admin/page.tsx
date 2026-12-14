@@ -195,7 +195,7 @@ function readStorage<T>(key: string, fallback: T): T {
 function writeStorage<T>(key: string, value: T, onErrorMsg?: (msg: string) => void): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-    push(key, value);
+    push(key, value, onErrorMsg);
     window.dispatchEvent(new Event('skyworld_data_updated'));
     return true;
   } catch (err) {
@@ -219,6 +219,9 @@ function handleImageFileUpload(
   }
 
   const reader = new FileReader();
+  reader.onerror = () => {
+    if (onError) onError('មិនអាចអានឯកសាររូបភាពនេះបានទេ។');
+  };
   reader.onload = () => {
     const img = new Image();
     img.onload = () => {
@@ -233,6 +236,13 @@ function handleImageFileUpload(
         onSuccess(canvas.toDataURL('image/jpeg', 0.78));
       } else if (typeof reader.result === 'string') {
         onSuccess(reader.result);
+      }
+    };
+    img.onerror = () => {
+      if (typeof reader.result === 'string') {
+        onSuccess(reader.result);
+      } else if (onError) {
+        onError('ទម្រង់រូបភាពមិនត្រូវបានគាំទ្រទេ។');
       }
     };
     if (typeof reader.result === 'string') {
@@ -422,6 +432,13 @@ export default function AdminPanel() {
       setFinance(readStorage(STORAGE_KEYS.finance, DEFAULT_FINANCE));
       setDocuments(readStorage(STORAGE_KEYS.documents, DEFAULT_DOCUMENTS));
       setNotifications(readStorage(STORAGE_KEYS.notifications, DEFAULT_NOTIFICATIONS));
+      setRates(readStorage(STORAGE_KEYS.rates, DEFAULT_RATES));
+      setHeroSlides(readStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES));
+      setServices(readStorage(STORAGE_KEYS.services, DEFAULT_SERVICES));
+      setMaterialsMap(normalizeMaterialsMap(readStorage(STORAGE_KEYS.materials, null)));
+      setBlogPosts(readStorage(STORAGE_KEYS.blog, DEFAULT_BLOG_POSTS));
+      setAboutData(readStorage(STORAGE_KEYS.about, DEFAULT_ABOUT_DATA));
+      setSiteInfo(readStorage(STORAGE_KEYS.site, DEFAULT_SITE_INFO));
       setAuthUser(user);
       setPassword('');
       setActiveTab('dashboard');
@@ -2427,7 +2444,40 @@ export default function AdminPanel() {
                           </button>
                         )}
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+
+                      {slide.image && (
+                        <div className="relative h-36 w-full rounded-lg overflow-hidden border border-slate-700/80 bg-[#040814]">
+                          <img
+                            src={slide.image}
+                            alt={slide.titleMain || `Slide ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          value={slide.eyebrow || ''}
+                          placeholder="Eyebrow (EN)"
+                          onChange={(e) => {
+                            const next = [...heroSlides];
+                            next[idx] = { ...next[idx], eyebrow: e.target.value };
+                            setHeroSlides(next);
+                          }}
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={slide.khEyebrow || ''}
+                          placeholder="Eyebrow (KH)"
+                          onChange={(e) => {
+                            const next = [...heroSlides];
+                            next[idx] = { ...next[idx], khEyebrow: e.target.value };
+                            setHeroSlides(next);
+                          }}
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
                         <input
                           type="text"
                           value={slide.titleMain || ''}
@@ -2452,7 +2502,7 @@ export default function AdminPanel() {
                         />
                         <input
                           type="text"
-                          value={slide.khTitleMain}
+                          value={slide.khTitleMain || ''}
                           placeholder="Title (KH)"
                           onChange={(e) => {
                             const next = [...heroSlides];
@@ -2463,7 +2513,7 @@ export default function AdminPanel() {
                         />
                         <input
                           type="text"
-                          value={slide.khTitleHighlight}
+                          value={slide.khTitleHighlight || ''}
                           placeholder="Highlight (KH)"
                           onChange={(e) => {
                             const next = [...heroSlides];
@@ -2475,10 +2525,46 @@ export default function AdminPanel() {
                       </div>
                       <input
                         type="text"
-                        value={slide.khmerSub}
+                        value={slide.khmerSub || ''}
+                        placeholder="Subtitle (KH)"
                         onChange={(e) => {
                           const next = [...heroSlides];
                           next[idx] = { ...next[idx], khmerSub: e.target.value };
+                          setHeroSlides(next);
+                        }}
+                        className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                      />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          value={slide.tagline || ''}
+                          placeholder="Tagline (EN)"
+                          onChange={(e) => {
+                            const next = [...heroSlides];
+                            next[idx] = { ...next[idx], tagline: e.target.value };
+                            setHeroSlides(next);
+                          }}
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={slide.khTagline || ''}
+                          placeholder="Tagline (KH)"
+                          onChange={(e) => {
+                            const next = [...heroSlides];
+                            next[idx] = { ...next[idx], khTagline: e.target.value };
+                            setHeroSlides(next);
+                          }}
+                          className="px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={slide.image || ''}
+                        placeholder="Image URL (e.g. /service-1.jpg or https://...)"
+                        onChange={(e) => {
+                          const next = [...heroSlides];
+                          next[idx] = { ...next[idx], image: e.target.value };
                           setHeroSlides(next);
                         }}
                         className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white"
@@ -2496,9 +2582,11 @@ export default function AdminPanel() {
                                 next[idx] = { ...next[idx], image: dataUrl };
                                 setHeroSlides(next);
                               },
-                              showError
+                              showError,
+                              1280
                             );
                           }
+                          e.currentTarget.value = '';
                         }}
                         className="w-full px-3 py-2 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white cursor-pointer"
                       />

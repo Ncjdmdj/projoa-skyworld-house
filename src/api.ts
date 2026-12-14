@@ -109,7 +109,12 @@ export async function logout() {
   }
 }
 
+const pendingPushes = new Set<Promise<unknown>>();
+
 export async function hydrate(isAdmin: boolean, throwOnAuthError = false) {
+  if (pendingPushes.size > 0) {
+    await Promise.allSettled(Array.from(pendingPushes));
+  }
   const data = await api('/data');
   for (const [k, v] of Object.entries(data)) {
     try {
@@ -134,9 +139,15 @@ export async function hydrate(isAdmin: boolean, throwOnAuthError = false) {
   }
 }
 
-export function push(key: string, value: unknown) {
+export function push(key: string, value: unknown, onError?: (msg: string) => void) {
   const path = key === QUOTES ? '/quotes' : '/data/' + key;
-  api(path, 'PUT', { value }).catch((e) => console.warn('Server save failed:', e.message));
+  const req = api(path, 'PUT', { value }).catch((e) => {
+    console.warn('Server save failed:', e.message);
+    if (onError) onError('មិនអាចរក្សាទុកទៅម៉ាស៊ីនមេបានទេ៖ ' + e.message);
+  });
+  pendingPushes.add(req);
+  req.finally(() => pendingPushes.delete(req));
+  return req;
 }
 
 export async function fetchUsers(): Promise<SystemUser[]> {

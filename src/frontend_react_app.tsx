@@ -1270,53 +1270,104 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try {
-      const savedProjects = localStorage.getItem('skyworld_admin_projects');
-      const savedRates = localStorage.getItem('skyworld_admin_rates');
-      const savedSite = localStorage.getItem('skyworld_admin_site');
-      const savedMaterials = localStorage.getItem('skyworld_admin_materials');
-      if (savedMaterials) setMaterialsMap(normalizeMaterialsMap(JSON.parse(savedMaterials)));
-
-      if (savedProjects) {
-        const parsed = JSON.parse(savedProjects);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setProjects((prev) =>
-            parsed.map((item, idx) => ({
-              ...prev[idx % prev.length],
-              ...item,
-              description: item.description || prev[idx % prev.length].description,
-              specs: item.specs?.length ? item.specs : prev[idx % prev.length].specs,
-              interiorGallery: item.interiorGallery?.length ? item.interiorGallery : prev[idx % prev.length].interiorGallery,
-              exteriorViews: item.exteriorViews?.length ? item.exteriorViews : prev[idx % prev.length].exteriorViews,
-              roomSpecs: item.roomSpecs?.length ? item.roomSpecs : prev[idx % prev.length].roomSpecs,
-              priceFormatted: `$${Number(item.price).toLocaleString()}`
-            }))
-          );
+    const syncFromStorage = () => {
+      try {
+        const savedHero = localStorage.getItem(STORAGE_KEYS.hero);
+        if (savedHero) {
+          const parsedHero = JSON.parse(savedHero);
+          if (Array.isArray(parsedHero) && parsedHero.length > 0) {
+            setHeroSlides(
+              parsedHero.map((slide, idx) => ({
+                ...INITIAL_HERO_SLIDES[idx % INITIAL_HERO_SLIDES.length],
+                ...slide,
+                image: slide?.image || INITIAL_HERO_SLIDES[idx % INITIAL_HERO_SLIDES.length].image
+              }))
+            );
+          }
+        } else {
+          setHeroSlides(INITIAL_HERO_SLIDES);
         }
+
+        const savedServices = localStorage.getItem(STORAGE_KEYS.services);
+        if (savedServices) {
+          const parsedServices = JSON.parse(savedServices);
+          if (Array.isArray(parsedServices) && parsedServices.length > 0) {
+            setServicesList(parsedServices);
+          }
+        }
+
+        const savedBlog = localStorage.getItem(STORAGE_KEYS.blog);
+        if (savedBlog) {
+          const parsedBlog = JSON.parse(savedBlog);
+          if (Array.isArray(parsedBlog) && parsedBlog.length > 0) {
+            setBlogPosts(parsedBlog);
+          }
+        }
+
+        const savedProjects = localStorage.getItem('skyworld_admin_projects');
+        const savedRates = localStorage.getItem('skyworld_admin_rates');
+        const savedSite = localStorage.getItem('skyworld_admin_site');
+        const savedMaterials = localStorage.getItem('skyworld_admin_materials');
+        if (savedMaterials) setMaterialsMap(normalizeMaterialsMap(JSON.parse(savedMaterials)));
+
+        if (savedProjects) {
+          const parsed = JSON.parse(savedProjects);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setProjects(
+              parsed.map((item, idx) => ({
+                ...INITIAL_PROJECTS[idx % INITIAL_PROJECTS.length],
+                ...item,
+                description: item.description || INITIAL_PROJECTS[idx % INITIAL_PROJECTS.length].description,
+                specs: item.specs?.length ? item.specs : INITIAL_PROJECTS[idx % INITIAL_PROJECTS.length].specs,
+                interiorGallery: item.interiorGallery?.length
+                  ? item.interiorGallery
+                  : INITIAL_PROJECTS[idx % INITIAL_PROJECTS.length].interiorGallery,
+                exteriorViews: item.exteriorViews?.length
+                  ? item.exteriorViews
+                  : INITIAL_PROJECTS[idx % INITIAL_PROJECTS.length].exteriorViews,
+                roomSpecs: item.roomSpecs?.length
+                  ? item.roomSpecs
+                  : INITIAL_PROJECTS[idx % INITIAL_PROJECTS.length].roomSpecs,
+                priceFormatted: `$${Number(item.price).toLocaleString()}`
+              }))
+            );
+          }
+        }
+        if (savedRates) {
+          const r = JSON.parse(savedRates);
+          setTierRates({
+            economy: { rate: Number(r.economy) || 280, kh: 'ស្តង់ដារសន្សំសំចៃ' },
+            standard: { rate: Number(r.standard) || 375, kh: 'ស្តង់ដារទំនើបគុណភាពខ្ពស់' },
+            luxury: { rate: Number(r.luxury) || 520, kh: 'ប្រណីតភាពកម្រិតកំពូល' }
+          });
+          if (r.pool) setPoolPrice(Number(r.pool));
+        }
+        if (savedSite) {
+          const s = JSON.parse(savedSite);
+          setSiteSettings((prev) => ({
+            ...prev,
+            brandTitle: s.brandTitle || prev.brandTitle,
+            brandHighlight: s.brandHighlight || prev.brandHighlight,
+            brandTagline: s.brandTagline || prev.brandTagline,
+            phone: s.phone || prev.phone,
+            email: s.email || prev.email,
+            address: s.address || prev.address,
+            statProjects: s.completedProjects || prev.statProjects,
+            statClients: s.happyClients || prev.statClients
+          }));
+        }
+      } catch (e) {
+        // Ignore storage parsing issues
       }
-      if (savedRates) {
-        const r = JSON.parse(savedRates);
-        setTierRates({
-          economy: { rate: Number(r.economy) || 280, kh: 'ស្តង់ដារសន្សំសំចៃ' },
-          standard: { rate: Number(r.standard) || 375, kh: 'ស្តង់ដារទំនើបគុណភាពខ្ពស់' },
-          luxury: { rate: Number(r.luxury) || 520, kh: 'ប្រណីតភាពកម្រិតកំពូល' }
-        });
-        if (r.pool) setPoolPrice(Number(r.pool));
-      }
-      if (savedSite) {
-        const s = JSON.parse(savedSite);
-        setSiteSettings((prev) => ({
-          ...prev,
-          phone: s.phone || prev.phone,
-          email: s.email || prev.email,
-          address: s.address || prev.address,
-          statProjects: s.completedProjects || prev.statProjects,
-          statClients: s.happyClients || prev.statClients
-        }));
-      }
-    } catch (e) {
-      // Ignore storage parsing issues
-    }
+    };
+
+    syncFromStorage();
+    window.addEventListener('skyworld_data_updated', syncFromStorage);
+    window.addEventListener('storage', syncFromStorage);
+    return () => {
+      window.removeEventListener('skyworld_data_updated', syncFromStorage);
+      window.removeEventListener('storage', syncFromStorage);
+    };
   }, []);
 
   const [projectFilter, setProjectFilter] = useState('All');
@@ -1525,13 +1576,20 @@ export default function App() {
   };
 
   useEffect(() => {
+    if (heroSlideIdx >= heroSlides.length) {
+      setHeroSlideIdx(0);
+    }
+  }, [heroSlides.length, heroSlideIdx]);
+
+  useEffect(() => {
+    if (heroSlides.length <= 1) return;
     const timer = setInterval(() => {
-      setHeroSlideIdx((prev) => (prev === heroSlides.length - 1 ? 0 : prev + 1));
+      setHeroSlideIdx((prev) => (prev >= heroSlides.length - 1 ? 0 : prev + 1));
     }, 5500);
     return () => clearInterval(timer);
   }, [heroSlides.length]);
 
-  const currentSlide = heroSlides[heroSlideIdx] || heroSlides[0];
+  const currentSlide = heroSlides[heroSlideIdx] || heroSlides[0] || INITIAL_HERO_SLIDES[0];
 
   const navItems = [
     { id: 'home', label: t.home, icon: Home },
@@ -1958,10 +2016,15 @@ export default function App() {
                ============================================================== */}
             <section className="group/hero relative w-full min-h-[500px] sm:min-h-[560px] lg:min-h-[615px] flex items-center overflow-hidden border-b border-[#E8BE68]/45 bg-[#090B0E]">
               <img
-                src={currentSlide.image}
-                alt={`${currentSlide.titleMain} ${currentSlide.titleHighlight}`}
+                src={currentSlide.image || INITIAL_HERO_SLIDES[0].image}
+                alt={`${currentSlide.titleMain || 'Skyworld'} ${currentSlide.titleHighlight || 'Cambodia'}`}
                 referrerPolicy="no-referrer"
                 decoding="async"
+                onError={(e) => {
+                  if (e.currentTarget.src !== INITIAL_HERO_SLIDES[0].image) {
+                    e.currentTarget.src = INITIAL_HERO_SLIDES[0].image;
+                  }
+                }}
                 className="absolute inset-0 w-full h-full object-cover object-right sm:object-center transition-all duration-700"
               />
 

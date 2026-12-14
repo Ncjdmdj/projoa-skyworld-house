@@ -1,5 +1,9 @@
 import type { Gal, Ext, Room } from '../projectDetails';
 
+import heroLuxuryPoolVillaImg from '../assets/images/hero_luxury_pool_villa_1797182397724.jpg';
+import heroTwilightVillaImg from '../assets/images/hero_twilight_villa_1797179274139.jpg';
+import heroCourtyardVillaImg from '../assets/images/hero_courtyard_villa_1797179274846.jpg';
+
 export const STORAGE_KEYS = {
   projects: 'skyworld_admin_projects',
   quotes: 'skyworld_admin_quotes',
@@ -516,7 +520,33 @@ export const DEFAULT_HERO_SLIDES = [
     khmerSub: 'សាងសង់ផ្ទះក្នុងក្តីស្រមៃរបស់អ្នក',
     tagline: 'Modern Design • Premium Quality • Trusted Quality',
     khTagline: 'រចនាបថទំនើប • គុណភាពខ្ពស់ • ទំនុកចិត្ត និងស្តង់ដារ',
-    image: '/service-1.jpg'
+    image: heroLuxuryPoolVillaImg
+  },
+  {
+    id: 2,
+    eyebrow: 'TRUSTED ACROSS CAMBODIA',
+    khEyebrow: 'ទទួលបានទំនុកចិត្តទូទាំងប្រទេសកម្ពុជា',
+    titleMain: 'Smart Family',
+    khTitleMain: 'គេហដ្ឋានគ្រួសារ',
+    titleHighlight: 'Residences',
+    khTitleHighlight: 'ទាន់សម័យ',
+    khmerSub: 'សាងសង់ដោយវិស្វករជំនាញ និងធានាគុណភាពខ្ពស់',
+    tagline: 'On-Time Delivery • Transparent Budget • 24/7 Support',
+    khTagline: 'ប្រគល់ជូនទាន់ពេលវេលា • តម្លៃច្បាស់លាស់ • គាំទ្រ 24/7',
+    image: heroTwilightVillaImg
+  },
+  {
+    id: 3,
+    eyebrow: 'ARCHITECTURAL EXCELLENCE',
+    khEyebrow: 'ឧត្តមភាពនៃស្ថាបត្យកម្មទំនើប',
+    titleMain: 'Luxury Modern',
+    khTitleMain: 'វីឡាទំនើប',
+    titleHighlight: 'Villas',
+    khTitleHighlight: 'ប្រណីតឥតខ្ចោះ',
+    khmerSub: 'រចនាបថទំនើប សំណង់រឹងមាំ ប្រណីតភាពឥតខ្ចោះ',
+    tagline: '3D BIM Visualization • Turnkey Construction • Phnom Penh',
+    khTagline: 'បង្ហាញគំរូ 3D • សាងសង់រួចរាល់ ១០០% • រាជធានីភ្នំពេញ',
+    image: heroCourtyardVillaImg
   }
 ];
 
