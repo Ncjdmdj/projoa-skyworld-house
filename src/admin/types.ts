@@ -19,7 +19,9 @@ export const STORAGE_KEYS = {
   employees: 'skyworld_admin_employees',
   finance: 'skyworld_admin_finance',
   documents: 'skyworld_admin_documents',
-  notifications: 'skyworld_admin_notifications'
+  notifications: 'skyworld_admin_notifications',
+  projectLedgers: 'skyworld_admin_project_ledgers',
+  materialInventory: 'skyworld_admin_material_inventory'
 };
 
 export interface ProjectItem {
@@ -151,6 +153,69 @@ export interface NotificationItem {
   category: 'Requests' | 'Finance' | 'Projects' | 'System';
   timeLabel: string;
   read: boolean;
+}
+
+export interface ProjectPaymentItem {
+  id: number;
+  receiptNo: string;
+  paymentType: 'Deposit' | 'Installment' | 'Final Payment';
+  label: string;
+  amountUsd: number;
+  date: string;
+  method: 'Cash' | 'ABA Bank' | 'ACLEDA' | 'Wing' | 'Bank Transfer';
+  receivedBy: string;
+  notes?: string;
+}
+
+export type ProjectExpenseCategory = 'Labor' | 'Transport' | 'Machinery' | 'Other';
+
+export interface ProjectExpenseItem {
+  id: number;
+  category: ProjectExpenseCategory;
+  title: string;
+  amountUsd: number;
+  date: string;
+  notes?: string;
+}
+
+export interface ProjectFinancialLedger {
+  id: number;
+  projectCode: string;
+  projectName: string;
+  customerName: string;
+  customerPhone: string;
+  location: string;
+  contractPriceUsd: number;
+  startDate: string;
+  payments: ProjectPaymentItem[];
+  expenses: ProjectExpenseItem[];
+}
+
+export interface MaterialStockMovement {
+  id: number;
+  type: 'In' | 'Out';
+  qty: number;
+  unitPriceUsd?: number;
+  totalCostUsd?: number;
+  supplierName?: string;
+  date: string;
+  notes?: string;
+}
+
+export interface MaterialInventoryItem {
+  id: number;
+  projectId: number;
+  name: string;
+  unit: string;
+  purchasedQty: number;
+  usedQty: number;
+  minAlertQty: number;
+  unitPriceUsd: number;
+  totalCostUsd: number;
+  supplierName: string;
+  supplierPhone?: string;
+  lastPurchaseDate: string;
+  movements?: MaterialStockMovement[];
 }
 
 export const DEFAULT_PROJECTS: ProjectItem[] = [
@@ -623,3 +688,474 @@ export const DEFAULT_SITE_INFO = {
   completedProjects: '500+',
   happyClients: '1,000+'
 };
+
+export const DEFAULT_PROJECT_LEDGERS: ProjectFinancialLedger[] = [
+  {
+    id: 1,
+    projectCode: 'Construction Project #001',
+    projectName: 'សាងសង់ផ្ទះគម្រោង #001 (Modern Villa)',
+    customerName: 'លោក ហេង សុភា (Heng Sophea)',
+    customerPhone: '+855 96 247 7484',
+    location: 'Chroy Changvar, Phnom Penh',
+    contractPriceUsd: 80000,
+    startDate: '2026-10-15',
+    payments: [
+      {
+        id: 1001,
+        receiptNo: 'RCP-001-01',
+        paymentType: 'Deposit',
+        label: 'ប្រាក់កក់ (Deposit)',
+        amountUsd: 10000,
+        date: '2026-10-15',
+        method: 'ABA Bank',
+        receivedBy: 'Skyworld Admin',
+        notes: 'ប្រាក់កក់ចុះកិច្ចសន្យាសាងសង់ផ្ទះ'
+      },
+      {
+        id: 1002,
+        receiptNo: 'RCP-001-02',
+        paymentType: 'Installment',
+        label: 'បង់លើកទី 2',
+        amountUsd: 20000,
+        date: '2026-11-22',
+        method: 'Bank Transfer',
+        receivedBy: 'Maly Sok',
+        notes: 'ទូទាត់ដំណាក់កាលគ្រឹះ និងគ្រោងបេតុង'
+      }
+    ],
+    expenses: [
+      {
+        id: 2001,
+        category: 'Labor',
+        title: 'ប្រាក់ខែកម្មករ និងជាងសំណង់ (គ្រឹះ & គ្រោងអគារ)',
+        amountUsd: 12500,
+        date: '2026-11-30',
+        notes: 'ក្រុមជាង ១៤ នាក់'
+      },
+      {
+        id: 2002,
+        category: 'Transport',
+        title: 'ថ្លៃដឹកជញ្ជូនសម្ភារៈ និងដីបំពេញ',
+        amountUsd: 1800,
+        date: '2026-11-18',
+        notes: 'ដឹកជញ្ជូនចំនួន ៣៥ ជើង'
+      },
+      {
+        id: 2003,
+        category: 'Machinery',
+        title: 'ថ្លៃជួលម៉ាស៊ីនបូមបេតុង និងអេស្កាវ៉ាទ័រ',
+        amountUsd: 3200,
+        date: '2026-11-05',
+        notes: 'ជីកគ្រឹះ និងចាក់ប្លង់សេ'
+      },
+      {
+        id: 2004,
+        category: 'Other',
+        title: 'ចំណាយផ្សេងៗ (ភ្លើង ទឹក និងសុវត្ថិភាពការដ្ឋាន)',
+        amountUsd: 1100,
+        date: '2026-12-01',
+        notes: 'សម្ភារៈសុវត្ថិភាព និងរដ្ឋបាលការដ្ឋាន'
+      }
+    ]
+  },
+  {
+    id: 2,
+    projectCode: 'Construction Project #002',
+    projectName: 'សាងសង់ផ្ទះគ្រួសារ #002 (Family House)',
+    customerName: 'អ្នកស្រី លឹម ដាលីន (Lim Dalin)',
+    customerPhone: '+855 12 654 321',
+    location: 'Sen Sok, Phnom Penh',
+    contractPriceUsd: 85000,
+    startDate: '2026-09-20',
+    payments: [
+      {
+        id: 1003,
+        receiptNo: 'RCP-002-01',
+        paymentType: 'Deposit',
+        label: 'ប្រាក់កក់ (Deposit)',
+        amountUsd: 15000,
+        date: '2026-09-20',
+        method: 'ACLEDA',
+        receivedBy: 'Skyworld Admin',
+        notes: 'ប្រាក់កក់ចាប់ផ្តើមគម្រោង'
+      },
+      {
+        id: 1004,
+        receiptNo: 'RCP-002-02',
+        paymentType: 'Installment',
+        label: 'បង់លើកទី 2',
+        amountUsd: 30000,
+        date: '2026-11-10',
+        method: 'ABA Bank',
+        receivedBy: 'Maly Sok',
+        notes: 'បញ្ចប់ជាន់ទី ១ និងទី ២'
+      }
+    ],
+    expenses: [
+      {
+        id: 2005,
+        category: 'Labor',
+        title: 'ប្រាក់ខែកម្មករ និងប្រព័ន្ធទឹកភ្លើង MEP',
+        amountUsd: 14200,
+        date: '2026-11-28'
+      },
+      {
+        id: 2006,
+        category: 'Transport',
+        title: 'ថ្លៃដឹកជញ្ជូនសម្ភារៈសំណង់',
+        amountUsd: 1550,
+        date: '2026-11-14'
+      },
+      {
+        id: 2007,
+        category: 'Machinery',
+        title: 'ថ្លៃម៉ាស៊ីនកាត់ និងម៉ាស៊ីនលាយបេតុង',
+        amountUsd: 2100,
+        date: '2026-10-25'
+      },
+      {
+        id: 2008,
+        category: 'Other',
+        title: 'ចំណាយផ្សេងៗការដ្ឋាន',
+        amountUsd: 950,
+        date: '2026-11-30'
+      }
+    ]
+  }
+];
+
+export const DEFAULT_MATERIAL_INVENTORY: MaterialInventoryItem[] = [
+  {
+    id: 3001,
+    projectId: 1,
+    name: 'ស៊ីម៉ង់ត៍ (Cement)',
+    unit: 'បាវ',
+    purchasedQty: 500,
+    usedQty: 430,
+    minAlertQty: 80,
+    unitPriceUsd: 7,
+    totalCostUsd: 3500,
+    supplierName: 'SCG Cambodia Supply',
+    supplierPhone: '+855 23 881 222',
+    lastPurchaseDate: '2026-11-25',
+    movements: [
+      {
+        id: 4001,
+        type: 'In',
+        qty: 500,
+        unitPriceUsd: 7,
+        totalCostUsd: 3500,
+        supplierName: 'SCG Cambodia Supply',
+        date: '2026-11-10',
+        notes: 'ទិញចូលឃ្លាំងការដ្ឋាន #001'
+      },
+      {
+        id: 4002,
+        type: 'Out',
+        qty: 430,
+        date: '2026-12-02',
+        notes: 'ប្រើប្រាស់ចាក់គ្រឹះ សសរ និងរៀបឥដ្ឋ'
+      }
+    ]
+  },
+  {
+    id: 3002,
+    projectId: 1,
+    name: 'ដែក (Steel Rebar)',
+    unit: 'តោន',
+    purchasedQty: 5,
+    usedQty: 2.5,
+    minAlertQty: 1,
+    unitPriceUsd: 800,
+    totalCostUsd: 4000,
+    supplierName: 'Vattanac Steel Co., Ltd',
+    supplierPhone: '+855 12 778 900',
+    lastPurchaseDate: '2026-11-12',
+    movements: [
+      {
+        id: 4003,
+        type: 'In',
+        qty: 5,
+        unitPriceUsd: 800,
+        totalCostUsd: 4000,
+        supplierName: 'Vattanac Steel Co., Ltd',
+        date: '2026-11-12',
+        notes: 'ដែកសរសៃ V-Steel 12mm-16mm'
+      },
+      {
+        id: 4004,
+        type: 'Out',
+        qty: 2.5,
+        date: '2026-11-29',
+        notes: 'ចងដែកគ្រឹះ និងសសរជាន់ផ្ទាល់ដី'
+      }
+    ]
+  },
+  {
+    id: 3003,
+    projectId: 1,
+    name: 'ឥដ្ឋ (Bricks)',
+    unit: 'ដុំ',
+    purchasedQty: 10000,
+    usedQty: 4500,
+    minAlertQty: 1500,
+    unitPriceUsd: 0.15,
+    totalCostUsd: 1500,
+    supplierName: 'Kandal Brick Kiln',
+    supplierPhone: '+855 77 450 118',
+    lastPurchaseDate: '2026-11-15',
+    movements: [
+      {
+        id: 4005,
+        type: 'In',
+        qty: 10000,
+        unitPriceUsd: 0.15,
+        totalCostUsd: 1500,
+        supplierName: 'Kandal Brick Kiln',
+        date: '2026-11-15',
+        notes: 'ឥដ្ឋប្រហោងគុណភាពលេខ ១'
+      },
+      {
+        id: 4006,
+        type: 'Out',
+        qty: 4500,
+        date: '2026-12-03',
+        notes: 'រៀបជញ្ជាំងជាន់ផ្ទាល់ដី'
+      }
+    ]
+  },
+  {
+    id: 3004,
+    projectId: 1,
+    name: 'ខ្សាច់ (Sand)',
+    unit: 'ឡាន',
+    purchasedQty: 20,
+    usedQty: 17,
+    minAlertQty: 4,
+    unitPriceUsd: 40,
+    totalCostUsd: 800,
+    supplierName: 'Mekong Sand & Gravel',
+    supplierPhone: '+855 89 312 667',
+    lastPurchaseDate: '2026-11-20',
+    movements: [
+      {
+        id: 4007,
+        type: 'In',
+        qty: 20,
+        unitPriceUsd: 40,
+        totalCostUsd: 800,
+        supplierName: 'Mekong Sand & Gravel',
+        date: '2026-11-20',
+        notes: 'ខ្សាច់បូក និងខ្សាច់ចាក់បេតុង'
+      },
+      {
+        id: 4008,
+        type: 'Out',
+        qty: 17,
+        date: '2026-12-04',
+        notes: 'ប្រើសម្រាប់លាយបេតុង និងបូកជញ្ជាំង'
+      }
+    ]
+  },
+  {
+    id: 3005,
+    projectId: 1,
+    name: 'ក្រួស (Gravel)',
+    unit: 'ឡាន',
+    purchasedQty: 15,
+    usedQty: 7,
+    minAlertQty: 3,
+    unitPriceUsd: 40,
+    totalCostUsd: 600,
+    supplierName: 'Kampot Quarry Supply',
+    supplierPhone: '+855 96 551 904',
+    lastPurchaseDate: '2026-11-14',
+    movements: [
+      {
+        id: 4009,
+        type: 'In',
+        qty: 15,
+        unitPriceUsd: 40,
+        totalCostUsd: 600,
+        supplierName: 'Kampot Quarry Supply',
+        date: '2026-11-14',
+        notes: 'ថ្ម 1x2 សម្រាប់ចាក់បេតុង'
+      },
+      {
+        id: 4010,
+        type: 'Out',
+        qty: 7,
+        date: '2026-11-28',
+        notes: 'ចាក់គ្រឹះ និងធ្នឹម'
+      }
+    ]
+  },
+  {
+    id: 3006,
+    projectId: 2,
+    name: 'ស៊ីម៉ង់ត៍ (Cement)',
+    unit: 'បាវ',
+    purchasedQty: 420,
+    usedQty: 260,
+    minAlertQty: 60,
+    unitPriceUsd: 7,
+    totalCostUsd: 2940,
+    supplierName: 'SCG Cambodia Supply',
+    supplierPhone: '+855 23 881 222',
+    lastPurchaseDate: '2026-11-18'
+  },
+  {
+    id: 3007,
+    projectId: 2,
+    name: 'ដែក (Steel Rebar)',
+    unit: 'តោន',
+    purchasedQty: 4,
+    usedQty: 2.2,
+    minAlertQty: 1,
+    unitPriceUsd: 800,
+    totalCostUsd: 3200,
+    supplierName: 'Vattanac Steel Co., Ltd',
+    supplierPhone: '+855 12 778 900',
+    lastPurchaseDate: '2026-11-12'
+  }
+];
+
+DEFAULT_PROJECT_LEDGERS.push({
+  id: 3,
+  projectCode: 'Construction Project #003',
+  projectName: 'ផ្ទះម៉ូតទំនើប ស៊ីវិល័យ #003 (Modern House)',
+  customerName: 'លោក រតនា វិបុល (Rathana Vibol)',
+  customerPhone: '+855 77 332 910',
+  location: 'Chbar Ampov, Phnom Penh',
+  contractPriceUsd: 65000,
+  startDate: '2026-11-12',
+  payments: [
+    {
+      id: 1005,
+      receiptNo: 'RCP-003-01',
+      paymentType: 'Deposit',
+      label: 'ប្រាក់កក់ (Deposit)',
+      amountUsd: 10000,
+      date: '2026-11-12',
+      method: 'ABA Bank',
+      receivedBy: 'Skyworld Admin',
+      notes: 'ប្រាក់កក់ចុះកិច្ចសន្យាផ្ទះម៉ូតទំនើប'
+    }
+  ],
+  expenses: [
+    {
+      id: 2009,
+      category: 'Labor',
+      title: 'ប្រាក់ខែកម្មករ និងការងារគ្រឹះ',
+      amountUsd: 7800,
+      date: '2026-11-28'
+    },
+    {
+      id: 2010,
+      category: 'Transport',
+      title: 'ថ្លៃដឹកជញ្ជូនសម្ភារៈ',
+      amountUsd: 950,
+      date: '2026-11-20'
+    },
+    {
+      id: 2011,
+      category: 'Machinery',
+      title: 'ថ្លៃជួលម៉ាស៊ីន',
+      amountUsd: 1400,
+      date: '2026-11-16'
+    },
+    {
+      id: 2012,
+      category: 'Other',
+      title: 'ចំណាយផ្សេងៗ',
+      amountUsd: 650,
+      date: '2026-11-29'
+    }
+  ]
+});
+
+DEFAULT_MATERIAL_INVENTORY.push(
+  {
+    id: 3008,
+    projectId: 3,
+    name: 'ស៊ីម៉ង់ត៍ (Cement)',
+    unit: 'បាវ',
+    purchasedQty: 320,
+    usedQty: 140,
+    minAlertQty: 50,
+    unitPriceUsd: 7,
+    totalCostUsd: 2240,
+    supplierName: 'SCG Cambodia Supply',
+    supplierPhone: '+855 23 881 222',
+    lastPurchaseDate: '2026-11-18'
+  },
+  {
+    id: 3009,
+    projectId: 3,
+    name: 'ដែក (Steel Rebar)',
+    unit: 'តោន',
+    purchasedQty: 3.5,
+    usedQty: 1.5,
+    minAlertQty: 1,
+    unitPriceUsd: 800,
+    totalCostUsd: 2800,
+    supplierName: 'Vattanac Steel Co., Ltd',
+    supplierPhone: '+855 12 778 900',
+    lastPurchaseDate: '2026-11-16'
+  },
+  {
+    id: 3010,
+    projectId: 3,
+    name: 'ឥដ្ឋ (Bricks)',
+    unit: 'ដុំ',
+    purchasedQty: 7000,
+    usedQty: 2500,
+    minAlertQty: 1200,
+    unitPriceUsd: 0.15,
+    totalCostUsd: 1050,
+    supplierName: 'Kandal Brick Kiln',
+    supplierPhone: '+855 77 450 118',
+    lastPurchaseDate: '2026-11-20'
+  }
+);
+
+export function buildDefaultLedgerForProject(
+  p: ProjectItem,
+  index = 0
+): ProjectFinancialLedger {
+  const num = String(index + 1).padStart(3, '0');
+  return {
+    id: p.id,
+    projectCode: `House #${num}`,
+    projectName: p.khTitle ? `${p.title} (${p.khTitle})` : p.title,
+    customerName: p.manager ? `ម្ចាស់ផ្ទះ · ${p.title}` : `អតិថិជន ${p.title}`,
+    customerPhone: '+855 12 000 000',
+    location: p.location || 'Phnom Penh',
+    contractPriceUsd: Number(p.price) || 80000,
+    startDate: new Date().toISOString().slice(0, 10),
+    payments: [],
+    expenses: []
+  };
+}
+
+export function mergeLedgersWithProjects(
+  projects: ProjectItem[],
+  ledgers: ProjectFinancialLedger[]
+): ProjectFinancialLedger[] {
+  const byId = new Map<number, ProjectFinancialLedger>(ledgers.map((l) => [l.id, l]));
+  const result: ProjectFinancialLedger[] = [];
+  projects.forEach((p, idx) => {
+    const existing = byId.get(p.id);
+    if (existing) {
+      result.push(existing);
+      byId.delete(p.id);
+    } else {
+      result.push(buildDefaultLedgerForProject(p, idx));
+    }
+  });
+  for (const extra of byId.values()) {
+    result.push(extra);
+  }
+  return result;
+}
+

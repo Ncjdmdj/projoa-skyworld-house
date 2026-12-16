@@ -43,7 +43,10 @@ import {
   Eye,
   EyeOff,
   Monitor,
-  Maximize2
+  Maximize2,
+  Calculator,
+  Package,
+  AlertTriangle
 } from 'lucide-react';
 import {
   api,
@@ -82,7 +85,11 @@ import {
   DEFAULT_FINANCE,
   DEFAULT_DOCUMENTS,
   DEFAULT_NOTIFICATIONS,
+  DEFAULT_PROJECT_LEDGERS,
+  DEFAULT_MATERIAL_INVENTORY,
   getEmployeeLevel,
+  buildDefaultLedgerForProject,
+  mergeLedgersWithProjects,
   type ProjectItem,
   type QuoteItem,
   type CustomerRecord,
@@ -90,6 +97,8 @@ import {
   type FinanceRecord,
   type DocumentRecord,
   type NotificationItem,
+  type ProjectFinancialLedger,
+  type MaterialInventoryItem,
   type AuthUser,
   type SystemUser
 } from './types';
@@ -106,6 +115,7 @@ import {
   DocumentsView,
   NotificationsView
 } from './ManagementViews';
+import { ProjectFinanceView } from './ProjectFinanceView';
 import {
   ChampaFlowerClusterSVG,
   KhmerOrnateCard,
@@ -315,6 +325,12 @@ export default function AdminPanel() {
   const [notifications, setNotifications] = useState<NotificationItem[]>(() =>
     readStorage(STORAGE_KEYS.notifications, DEFAULT_NOTIFICATIONS)
   );
+  const [projectLedgers, setProjectLedgers] = useState<ProjectFinancialLedger[]>(() =>
+    readStorage(STORAGE_KEYS.projectLedgers, DEFAULT_PROJECT_LEDGERS)
+  );
+  const [materialInventory, setMaterialInventory] = useState<MaterialInventoryItem[]>(() =>
+    readStorage(STORAGE_KEYS.materialInventory, DEFAULT_MATERIAL_INVENTORY)
+  );
 
   const [rates, setRates] = useState(() => readStorage(STORAGE_KEYS.rates, DEFAULT_RATES));
   const [heroSlides, setHeroSlides] = useState(() => readStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES));
@@ -338,6 +354,8 @@ export default function AdminPanel() {
   const [showProjectForm, setShowProjectForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [projectForm, setProjectForm] = useState<ProjectFormState>(EMPTY_PROJECT_FORM);
+  const [selectedHouseLedgerId, setSelectedHouseLedgerId] = useState<number | null>(null);
+  const [selectedHouseSubTab, setSelectedHouseSubTab] = useState<'overview' | 'payments' | 'materials'>('overview');
 
   // Quotes filter
   const [quoteSearch, setQuoteSearch] = useState('');
@@ -432,6 +450,8 @@ export default function AdminPanel() {
       setFinance(readStorage(STORAGE_KEYS.finance, DEFAULT_FINANCE));
       setDocuments(readStorage(STORAGE_KEYS.documents, DEFAULT_DOCUMENTS));
       setNotifications(readStorage(STORAGE_KEYS.notifications, DEFAULT_NOTIFICATIONS));
+      setProjectLedgers(readStorage(STORAGE_KEYS.projectLedgers, DEFAULT_PROJECT_LEDGERS));
+      setMaterialInventory(readStorage(STORAGE_KEYS.materialInventory, DEFAULT_MATERIAL_INVENTORY));
       setRates(readStorage(STORAGE_KEYS.rates, DEFAULT_RATES));
       setHeroSlides(readStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES));
       setServices(readStorage(STORAGE_KEYS.services, DEFAULT_SERVICES));
@@ -545,6 +565,13 @@ export default function AdminPanel() {
       updatedList = [newProj, ...projects];
       if (writeStorage(STORAGE_KEYS.projects, updatedList, showError)) {
         setProjects(updatedList);
+        const merged = mergeLedgersWithProjects(updatedList, [
+          buildDefaultLedgerForProject(newProj, updatedList.length - 1),
+          ...projectLedgers
+        ]);
+        if (writeStorage(STORAGE_KEYS.projectLedgers, merged, showError)) {
+          setProjectLedgers(merged);
+        }
         setShowProjectForm(false);
         setProjectForm(EMPTY_PROJECT_FORM);
         showToast('បានបន្ថែមគម្រោងសាងសង់ថ្មី!');
@@ -604,6 +631,9 @@ export default function AdminPanel() {
     const updated = projects.filter((p) => p.id !== id);
     if (writeStorage(STORAGE_KEYS.projects, updated, showError)) {
       setProjects(updated);
+      if (selectedHouseLedgerId === id) {
+        setSelectedHouseLedgerId(null);
+      }
       showToast('បានលុបគម្រោងផ្ទះរួចរាល់!');
     }
   };
@@ -774,6 +804,8 @@ export default function AdminPanel() {
     setFinance(DEFAULT_FINANCE);
     setDocuments(DEFAULT_DOCUMENTS);
     setNotifications(DEFAULT_NOTIFICATIONS);
+    setProjectLedgers(DEFAULT_PROJECT_LEDGERS);
+    setMaterialInventory(DEFAULT_MATERIAL_INVENTORY);
     setRates(DEFAULT_RATES);
     setHeroSlides(DEFAULT_HERO_SLIDES);
     setServices(DEFAULT_SERVICES);
@@ -917,6 +949,9 @@ export default function AdminPanel() {
   // Computed KPI Metrics
   const pendingQuotesCount = quotes.filter((q) => q.status === 'Pending').length;
   const unreadNotificationsCount = notifications.filter((n) => !n.read).length;
+  const lowStockMaterialsCount = materialInventory.filter(
+    (m) => Number(m.purchasedQty) - Number(m.usedQty) <= Number(m.minAlertQty)
+  ).length;
   const pendingInvoicesCount = finance.filter((f) => f.status === 'Pending' || f.status === 'Overdue').length;
   const totalProjectsBudget = projects.reduce((sum, p) => sum + Number(p.price || 0), 0);
   const avgCompletion =
@@ -927,6 +962,30 @@ export default function AdminPanel() {
       : 0;
   const timeframeFactor = timeframe === 'month' ? 0.35 : timeframe === 'quarter' ? 0.68 : 1;
   const displayedTotalBudget = Math.round(totalProjectsBudget * timeframeFactor);
+
+  const primaryLedger = projectLedgers[0];
+  const primaryLedgerPaid = primaryLedger
+    ? primaryLedger.payments.reduce((s, p) => s + Number(p.amountUsd || 0), 0)
+    : 0;
+  const primaryLedgerRemaining = primaryLedger
+    ? Math.max(0, Number(primaryLedger.contractPriceUsd || 0) - primaryLedgerPaid)
+    : 0;
+  const primaryLedgerMaterialCost = primaryLedger
+    ? materialInventory
+        .filter((m) => m.projectId === primaryLedger.id)
+        .reduce((s, m) => s + Number(m.totalCostUsd ?? Number(m.purchasedQty) * Number(m.unitPriceUsd)), 0)
+    : 0;
+  const primaryLedgerOtherCosts = primaryLedger
+    ? primaryLedger.expenses.reduce((s, ex) => s + Number(ex.amountUsd || 0), 0)
+    : 0;
+  const primaryLedgerTotalCost = primaryLedgerMaterialCost + primaryLedgerOtherCosts;
+  const primaryLedgerProfit = primaryLedger
+    ? Number(primaryLedger.contractPriceUsd || 0) - primaryLedgerTotalCost
+    : 0;
+  const primaryLedgerPaidPct =
+    primaryLedger && primaryLedger.contractPriceUsd > 0
+      ? Math.min(100, Math.round((primaryLedgerPaid / primaryLedger.contractPriceUsd) * 1000) / 10)
+      : 0;
 
   const allNavItems = [
     { id: 'dashboard', label: 'Dashboard', khSub: 'ផ្ទាំងគ្រប់គ្រង', icon: LayoutDashboard },
@@ -939,6 +998,13 @@ export default function AdminPanel() {
       badge: pendingQuotesCount
     },
     { id: 'projects', label: 'Projects', khSub: 'គ្រប់គ្រងគម្រោងសាងសង់', icon: Building2 },
+    {
+      id: 'project-finance',
+      label: 'Payments & Materials',
+      khSub: 'ការបង់ប្រាក់ សម្ភារៈ និងចំណេញ',
+      icon: Calculator,
+      badge: lowStockMaterialsCount
+    },
     { id: 'employees', label: 'Managers & Staff', khSub: 'អ្នកគ្រប់គ្រង និងបុគ្គលិក', icon: Briefcase },
     { id: 'finance', label: 'Finance', khSub: 'ចំណូល ចំណាយ និងទូទាត់', icon: DollarSign },
     { id: 'documents', label: 'Documents', khSub: 'ប្លង់ កិច្ចសន្យា និង PDF', icon: FolderOpen },
@@ -947,7 +1013,7 @@ export default function AdminPanel() {
       label: 'Notifications',
       khSub: 'ការជូនដំណឹង',
       icon: Bell,
-      badge: unreadNotificationsCount
+      badge: unreadNotificationsCount + lowStockMaterialsCount
     },
     { id: 'settings', label: 'Settings', khSub: 'កំណត់ប្រព័ន្ធ', icon: Settings },
     { id: 'cms', label: 'Website CMS', khSub: 'គ្រប់គ្រងមាតិកាវេបសាយ', icon: Globe }
@@ -1109,6 +1175,9 @@ export default function AdminPanel() {
                   key={item.id}
                   type="button"
                   onClick={() => {
+                    if (item.id === 'projects') {
+                      setSelectedHouseLedgerId(null);
+                    }
                     setActiveTab(item.id);
                     setSidebarOpen(false);
                   }}
@@ -1442,6 +1511,63 @@ export default function AdminPanel() {
                 <ProjectProgressLineChart projects={projects} />
               </div>
 
+              {/* Project Financial Overview Highlight Card */}
+              {primaryLedger && authUser.role !== 'staff' && (
+                <KhmerOrnateCard className="p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#F6CC54]">
+                        PROJECT FINANCIAL OVERVIEW · {primaryLedger.projectCode}
+                      </div>
+                      <h2 className="text-base font-bold text-white mt-0.5">
+                        {primaryLedger.projectName} — {primaryLedger.customerName}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('project-finance')}
+                      className="px-4 py-2 rounded-full bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span>គ្រប់គ្រងការបង់ប្រាក់ សម្ភារៈ និងចំណេញ</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-5 gap-3">
+                    <div className="rounded-xl bg-[#060C1D]/90 border border-[#D4A738]/40 p-3">
+                      <div className="text-[11px] text-slate-400">Contract Price</div>
+                      <div className="text-lg font-extrabold text-white font-mono tabular-nums mt-0.5">
+                        ${primaryLedger.contractPriceUsd.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#060C1D]/90 border border-emerald-500/40 p-3">
+                      <div className="text-[11px] text-emerald-300">Paid ({primaryLedgerPaidPct}%)</div>
+                      <div className="text-lg font-extrabold text-emerald-400 font-mono tabular-nums mt-0.5">
+                        ${primaryLedgerPaid.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#060C1D]/90 border border-amber-500/40 p-3">
+                      <div className="text-[11px] text-amber-300">Remaining</div>
+                      <div className="text-lg font-extrabold text-amber-400 font-mono tabular-nums mt-0.5">
+                        ${primaryLedgerRemaining.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#060C1D]/90 border border-sky-500/40 p-3">
+                      <div className="text-[11px] text-sky-300">Material Cost</div>
+                      <div className="text-lg font-extrabold text-sky-400 font-mono tabular-nums mt-0.5">
+                        ${primaryLedgerMaterialCost.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#060C1D]/90 border border-emerald-400/50 p-3">
+                      <div className="text-[11px] text-[#F9D66B]">ចំណេញសរុប (Net Profit)</div>
+                      <div className="text-lg font-extrabold text-emerald-400 font-mono tabular-nums mt-0.5">
+                        ${primaryLedgerProfit.toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+                </KhmerOrnateCard>
+              )}
+
               {/* Recent Projects Table */}
               <KhmerOrnateCard className="overflow-hidden">
                 <div className="px-5 py-4 border-b border-[#D4A738]/25 flex flex-wrap items-center justify-between gap-3">
@@ -1549,14 +1675,28 @@ export default function AdminPanel() {
                             </td>
                             <td className="py-3 px-4 font-mono text-slate-300 tabular-nums">{endDate}</td>
                             <td className="py-3 px-4 text-right">
-                              <button
-                                type="button"
-                                onClick={() => handleEditClick(p)}
-                                className="p-2 rounded-lg bg-[#0A1328] hover:bg-[#16254A] border border-[#D4A738]/60 text-[#F6CC54] cursor-pointer transition-colors"
-                                title="កែប្រែគម្រោង"
-                              >
-                                <Edit3 className="w-3.5 h-3.5" />
-                              </button>
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedHouseLedgerId(p.id);
+                                    setSelectedHouseSubTab(authUser.role === 'staff' ? 'materials' : 'overview');
+                                    setActiveTab('projects');
+                                  }}
+                                  className="p-2 rounded-lg bg-[#0A1328] hover:bg-[#16254A] border border-emerald-500/45 text-emerald-400 cursor-pointer transition-colors"
+                                  title="ការបង់ប្រាក់ សម្ភារៈ និងចំណេញ"
+                                >
+                                  <Calculator className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleEditClick(p)}
+                                  className="p-2 rounded-lg bg-[#0A1328] hover:bg-[#16254A] border border-[#D4A738]/60 text-[#F6CC54] cursor-pointer transition-colors"
+                                  title="កែប្រែគម្រោង"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -1696,7 +1836,35 @@ export default function AdminPanel() {
           {/* ================================================================
               4. PROJECTS MANAGEMENT (គ្រប់គ្រងគម្រោងសាងសង់)
              ================================================================ */}
-          {activeTab === 'projects' && (
+          {activeTab === 'projects' && selectedHouseLedgerId !== null && (
+            <ProjectFinanceView
+              ledgers={projectLedgers}
+              materials={materialInventory}
+              projects={projects}
+              companyName={siteInfo.companyName}
+              companyPhone={siteInfo.phone}
+              companyAddress={siteInfo.address}
+              currentUserName={authUser.name}
+              currentRole={authUser.role}
+              initialProjectId={selectedHouseLedgerId}
+              initialSubTab={selectedHouseSubTab}
+              onBack={() => setSelectedHouseLedgerId(null)}
+              onSaveLedgers={(next) => {
+                if (writeStorage(STORAGE_KEYS.projectLedgers, next, showError)) {
+                  setProjectLedgers(next);
+                }
+              }}
+              onSaveMaterials={(next) => {
+                if (writeStorage(STORAGE_KEYS.materialInventory, next, showError)) {
+                  setMaterialInventory(next);
+                }
+              }}
+              showToast={showToast}
+              showError={showError}
+            />
+          )}
+
+          {activeTab === 'projects' && selectedHouseLedgerId === null && (
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -1704,7 +1872,7 @@ export default function AdminPanel() {
                     គ្រប់គ្រងគម្រោងសាងសង់ & ម៉ូដែលផ្ទះ (Projects)
                   </h2>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    គ្រប់គ្រងវឌ្ឍនភាពការដ្ឋាន ម៉ូដែលផ្ទះ បន្ទប់ 360° និងព័ត៌មានបច្ចេកទេសបង្ហាញលើវេបសាយ
+                    តាមដានការបង់ប្រាក់ ប្រាក់កក់ សម្ភារៈឃ្លាំង និងចំណេញសរុបសម្រាប់ផ្ទះនីមួយៗ
                   </p>
                 </div>
                 <button
@@ -2156,22 +2324,48 @@ export default function AdminPanel() {
               <div className="grid grid-cols-3 gap-4">
                 {projects.map((p, idx) => {
                   const progress = Number(p.progress ?? (85 - idx * 18));
+                  const houseLedger =
+                    projectLedgers.find((l) => l.id === p.id) || buildDefaultLedgerForProject(p, idx);
+                  const contractPrice = Number(houseLedger.contractPriceUsd || p.price || 0);
+                  const paidTotal = houseLedger.payments.reduce((s, pay) => s + Number(pay.amountUsd || 0), 0);
+                  const remainingBalance = Math.max(0, contractPrice - paidTotal);
+                  const paidPct =
+                    contractPrice > 0 ? Math.min(100, Math.round((paidTotal / contractPrice) * 1000) / 10) : 0;
+                  const houseMaterials = materialInventory.filter((m) => m.projectId === p.id);
+                  const materialCost = houseMaterials.reduce(
+                    (s, m) => s + Number(m.totalCostUsd ?? Number(m.purchasedQty) * Number(m.unitPriceUsd)),
+                    0
+                  );
+                  const lowStockCount = houseMaterials.filter(
+                    (m) => Number(m.purchasedQty) - Number(m.usedQty) <= Number(m.minAlertQty)
+                  ).length;
+                  const otherCosts = houseLedger.expenses.reduce((s, ex) => s + Number(ex.amountUsd || 0), 0);
+                  const netProfit = contractPrice - (materialCost + otherCosts);
+
                   return (
                     <div
                       key={p.id}
                       className="rounded-xl bg-gradient-to-br from-[#0B152E] via-[#070E20] to-[#040814] border border-[#D4A738]/65 shadow-[0_8px_24px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col justify-between"
                     >
                       <div>
-                        <img
-                          src={p.image}
-                          alt={p.title}
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = '/service-1.jpg';
-                          }}
-                          className="w-full h-40 object-cover"
-                        />
-                        <div className="p-4 space-y-2.5">
+                        <div className="relative">
+                          <img
+                            src={p.image}
+                            alt={p.title}
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = '/service-1.jpg';
+                            }}
+                            className="w-full h-40 object-cover"
+                          />
+                          {lowStockCount > 0 && (
+                            <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-amber-950/90 border border-amber-400/80 text-amber-300 text-[10px] font-bold inline-flex items-center gap-1 shadow-lg">
+                              <AlertTriangle className="w-3 h-3 text-amber-400" />
+                              <span>សម្ភារៈជិតអស់ ({lowStockCount})</span>
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-4 space-y-3">
                           <div className="flex justify-between items-start gap-2">
                             <div>
                               <div className="text-[11px] font-medium text-blue-400">{p.tag}</div>
@@ -2179,12 +2373,14 @@ export default function AdminPanel() {
                               <p className="text-xs text-slate-400">{p.khTitle}</p>
                             </div>
                             <span className="font-mono font-bold text-emerald-400 text-sm tabular-nums">
-                              ${Number(p.price).toLocaleString()}
+                              ${contractPrice.toLocaleString()}
                             </span>
                           </div>
                           <div className="text-[11px] text-slate-400">
                             {p.width} × {p.length} ({p.area}) · {p.floors} ជាន់ · {p.location}
                           </div>
+
+                          {/* Construction Progress */}
                           <div className="space-y-1">
                             <div className="flex items-center justify-between text-[11px]">
                               <span className="text-slate-400">{p.status || 'In Progress'}</span>
@@ -2197,29 +2393,136 @@ export default function AdminPanel() {
                               />
                             </div>
                           </div>
+
+                          {/* Per-House Payment, Materials & Profit Overview */}
+                          <div className="rounded-lg bg-[#050A17]/90 border border-[#D4A738]/35 p-3 space-y-2">
+                            <div className="flex items-center justify-between text-[10px] font-bold">
+                              <span className="text-[#F6CC54]">ស្ថានភាពហិរញ្ញវត្ថុ &amp; សម្ភារៈផ្ទះនេះ</span>
+                              <span className="font-mono text-emerald-400">{paidPct}% Paid</span>
+                            </div>
+
+                            <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full bg-gradient-to-r from-emerald-500 to-[#F9D66B] rounded-full"
+                                style={{ width: `${paidPct}%` }}
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] pt-0.5">
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">បង់សរុប:</span>
+                                <span className="font-mono font-bold text-emerald-400">
+                                  ${paidTotal.toLocaleString()}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">នៅសល់:</span>
+                                <span className="font-mono font-bold text-amber-400">
+                                  ${remainingBalance.toLocaleString()}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">សម្ភារៈ:</span>
+                                <span className="font-mono font-bold text-sky-400">
+                                  ${materialCost.toLocaleString()}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">ចំណេញ:</span>
+                                <span
+                                  className={`font-mono font-bold ${
+                                    netProfit >= 0 ? 'text-emerald-300' : 'text-rose-400'
+                                  }`}
+                                >
+                                  ${netProfit.toLocaleString()}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                      <div className="px-4 pb-4 flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleEditClick(p)}
-                          className="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-1 cursor-pointer"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" /> កែប្រែ
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteProject(p.id)}
-                          className="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold flex items-center justify-center cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+
+                      <div className="px-4 pb-4 space-y-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          {authUser.role !== 'staff' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedHouseSubTab('payments');
+                                setSelectedHouseLedgerId(p.id);
+                              }}
+                              className="py-2 px-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                              <Wallet className="w-3.5 h-3.5" />
+                              <span>បង់ប្រាក់ &amp; ចំណេញ</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedHouseSubTab('materials');
+                              setSelectedHouseLedgerId(p.id);
+                            }}
+                            className={`py-2 px-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                              authUser.role === 'staff' ? 'col-span-2' : ''
+                            }`}
+                          >
+                            <Package className="w-3.5 h-3.5" />
+                            <span>សម្ភារៈ ({houseMaterials.length})</span>
+                          </button>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleEditClick(p)}
+                            className="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" /> កែប្រែ
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProject(p.id)}
+                            className="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold flex items-center justify-center cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
                 })}
               </div>
             </div>
+          )}
+
+          {/* ================================================================
+              4B. PROJECT PAYMENTS, MATERIALS INVENTORY & PROFIT
+             ================================================================ */}
+          {activeTab === 'project-finance' && (
+            <ProjectFinanceView
+              ledgers={projectLedgers}
+              materials={materialInventory}
+              projects={projects}
+              companyName={siteInfo.companyName}
+              companyPhone={siteInfo.phone}
+              companyAddress={siteInfo.address}
+              currentUserName={authUser.name}
+              currentRole={authUser.role}
+              initialProjectId={selectedHouseLedgerId}
+              onSaveLedgers={(next) => {
+                if (writeStorage(STORAGE_KEYS.projectLedgers, next, showError)) {
+                  setProjectLedgers(next);
+                }
+              }}
+              onSaveMaterials={(next) => {
+                if (writeStorage(STORAGE_KEYS.materialInventory, next, showError)) {
+                  setMaterialInventory(next);
+                }
+              }}
+              showToast={showToast}
+              showError={showError}
+            />
           )}
 
           {/* ================================================================
@@ -2277,6 +2580,18 @@ export default function AdminPanel() {
           {activeTab === 'notifications' && (
             <NotificationsView
               notifications={notifications}
+              lowStockAlerts={materialInventory
+                .filter((m) => Number(m.purchasedQty) - Number(m.usedQty) <= Number(m.minAlertQty))
+                .map((m) => ({
+                  id: m.id,
+                  name: m.name,
+                  remaining: Math.max(0, Number(m.purchasedQty) - Number(m.usedQty)),
+                  unit: m.unit,
+                  minAlertQty: Number(m.minAlertQty),
+                  projectCode:
+                    projectLedgers.find((l) => l.id === m.projectId)?.projectCode || `Project #${m.projectId}`
+                }))}
+              onOpenMaterials={() => setActiveTab('project-finance')}
               onSave={(next) => {
                 if (writeStorage(STORAGE_KEYS.notifications, next, showError)) setNotifications(next);
               }}

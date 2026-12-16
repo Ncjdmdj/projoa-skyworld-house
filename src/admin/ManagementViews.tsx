@@ -1859,10 +1859,14 @@ export function DocumentsView({
    ============================================================================ */
 export function NotificationsView({
   notifications,
+  lowStockAlerts = [],
+  onOpenMaterials,
   onSave,
   showToast
 }: {
   notifications: NotificationItem[];
+  lowStockAlerts?: { id: number; name: string; remaining: number; unit: string; minAlertQty: number; projectCode: string }[];
+  onOpenMaterials?: () => void;
   onSave: (next: NotificationItem[]) => void;
   showToast: (msg: string) => void;
 }) {
@@ -1876,7 +1880,7 @@ export function NotificationsView({
         <div>
           <h2 className="text-xl font-bold text-white">ការជូនដំណឹង (Notifications)</h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            សារជូនដំណឹងអំពីសំណើថ្មី ការទូទាត់ហិរញ្ញវត្ថុ និងវឌ្ឍនភាពការដ្ឋាន ({unreadCount} មិនទាន់អាន)
+            សារជូនដំណឹងអំពីសំណើថ្មី ការទូទាត់ហិរញ្ញវត្ថុ ស្តុកសម្ភារៈ និងវឌ្ឍនភាពការដ្ឋាន ({unreadCount + lowStockAlerts.length} មិនទាន់អាន)
           </p>
         </div>
         <button
@@ -1891,6 +1895,39 @@ export function NotificationsView({
           <span>សម្គាល់ថាអានទាំងអស់</span>
         </button>
       </div>
+
+      {lowStockAlerts.length > 0 && (
+        <div className="rounded-xl bg-amber-950/45 border border-amber-500/65 p-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+              <AlertTriangle className="w-4 h-4 text-amber-400" />
+              <span>ការជូនដំណឹងពេលសម្ភារៈជិតអស់ ({lowStockAlerts.length} មុខ)</span>
+            </div>
+            {onOpenMaterials && (
+              <button
+                type="button"
+                onClick={onOpenMaterials}
+                className="px-3 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-[#091022] font-bold text-[11px] cursor-pointer"
+              >
+                បើកឃ្លាំងសម្ភារៈ →
+              </button>
+            )}
+          </div>
+          <div className="divide-y divide-amber-500/20">
+            {lowStockAlerts.map((item) => (
+              <div key={item.id} className="py-2 flex items-center justify-between text-xs">
+                <div>
+                  <span className="font-bold text-white">{item.name}</span>
+                  <span className="text-slate-400 ml-2">({item.projectCode})</span>
+                </div>
+                <div className="font-mono text-amber-200">
+                  នៅសល់ <strong className="text-rose-300">{item.remaining} {item.unit}</strong> · កម្រិតប្រកាសអាសន្ន ≤ {item.minAlertQty} {item.unit}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center gap-1 p-1 bg-[#091228] border border-[#D4A738]/55 rounded-lg w-fit">
         {(['All', 'Unread'] as const).map((tab) => (

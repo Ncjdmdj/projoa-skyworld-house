@@ -65,7 +65,9 @@ const KEYS = [
   'employees',
   'finance',
   'documents',
-  'notifications'
+  'notifications',
+  'project_ledgers',
+  'material_inventory'
 ].map((k) => 'skyworld_admin_' + k);
 
 const MANAGER_ALLOWED_KEYS = [
@@ -74,10 +76,12 @@ const MANAGER_ALLOWED_KEYS = [
   'employees',
   'finance',
   'documents',
-  'notifications'
+  'notifications',
+  'project_ledgers',
+  'material_inventory'
 ].map((k) => 'skyworld_admin_' + k);
 
-const STAFF_ALLOWED_KEYS = ['projects', 'documents', 'notifications'].map(
+const STAFF_ALLOWED_KEYS = ['projects', 'documents', 'notifications', 'material_inventory'].map(
   (k) => 'skyworld_admin_' + k
 );
 
