@@ -116,6 +116,7 @@ import {
   NotificationsView
 } from './ManagementViews';
 import { ProjectFinanceView } from './ProjectFinanceView';
+import ConstructionERPView from './ConstructionERPView';
 import {
   ChampaFlowerClusterSVG,
   KhmerOrnateCard,
@@ -1007,6 +1008,7 @@ export default function AdminPanel() {
     },
     { id: 'employees', label: 'Managers & Staff', khSub: 'អ្នកគ្រប់គ្រង និងបុគ្គលិក', icon: Briefcase },
     { id: 'finance', label: 'Finance', khSub: 'ចំណូល ចំណាយ និងទូទាត់', icon: DollarSign },
+    { id: 'construction-erp', label: 'Construction ERP', khSub: 'ប្រព័ន្ធគណនេយ្យសំណង់', icon: ClipboardList },
     { id: 'documents', label: 'Documents', khSub: 'ប្លង់ កិច្ចសន្យា និង PDF', icon: FolderOpen },
     {
       id: 'notifications',
@@ -2548,6 +2550,8 @@ export default function AdminPanel() {
           {/* ================================================================
               6. FINANCE MANAGEMENT
              ================================================================ */}
+          {activeTab === 'construction-erp' && authUser.role !== 'staff' && <ConstructionERPView />}
+
           {activeTab === 'finance' && authUser.role !== 'staff' && (
             <FinanceView
               finance={finance}
