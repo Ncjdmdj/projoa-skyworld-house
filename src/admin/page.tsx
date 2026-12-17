@@ -46,7 +46,8 @@ import {
   Maximize2,
   Calculator,
   Package,
-  AlertTriangle
+  AlertTriangle,
+  FileSpreadsheet
 } from 'lucide-react';
 import {
   api,
@@ -87,6 +88,11 @@ import {
   DEFAULT_NOTIFICATIONS,
   DEFAULT_PROJECT_LEDGERS,
   DEFAULT_MATERIAL_INVENTORY,
+  DEFAULT_HOUSES,
+  DEFAULT_CONTRACTS,
+  DEFAULT_CONTRACT_PAYMENTS,
+  DEFAULT_CONSTRUCTION_EXPENSES,
+  DEFAULT_CONSTRUCTION_TASKS,
   getEmployeeLevel,
   buildDefaultLedgerForProject,
   mergeLedgersWithProjects,
@@ -99,6 +105,11 @@ import {
   type NotificationItem,
   type ProjectFinancialLedger,
   type MaterialInventoryItem,
+  type HouseUnitRecord,
+  type ContractRecord,
+  type ContractPaymentRecord,
+  type ConstructionExpenseRecord,
+  type ConstructionTaskRecord,
   type AuthUser,
   type SystemUser
 } from './types';
@@ -116,6 +127,7 @@ import {
   NotificationsView
 } from './ManagementViews';
 import { ProjectFinanceView } from './ProjectFinanceView';
+import { ConstructionWorkbookView } from './ConstructionWorkbookView';
 import {
   ChampaFlowerClusterSVG,
   KhmerOrnateCard,
@@ -331,6 +343,21 @@ export default function AdminPanel() {
   const [materialInventory, setMaterialInventory] = useState<MaterialInventoryItem[]>(() =>
     readStorage(STORAGE_KEYS.materialInventory, DEFAULT_MATERIAL_INVENTORY)
   );
+  const [houses, setHouses] = useState<HouseUnitRecord[]>(() =>
+    readStorage(STORAGE_KEYS.houses, DEFAULT_HOUSES)
+  );
+  const [contracts, setContracts] = useState<ContractRecord[]>(() =>
+    readStorage(STORAGE_KEYS.contracts, DEFAULT_CONTRACTS)
+  );
+  const [contractPayments, setContractPayments] = useState<ContractPaymentRecord[]>(() =>
+    readStorage(STORAGE_KEYS.contractPayments, DEFAULT_CONTRACT_PAYMENTS)
+  );
+  const [constructionExpenses, setConstructionExpenses] = useState<ConstructionExpenseRecord[]>(() =>
+    readStorage(STORAGE_KEYS.constructionExpenses, DEFAULT_CONSTRUCTION_EXPENSES)
+  );
+  const [constructionTasks, setConstructionTasks] = useState<ConstructionTaskRecord[]>(() =>
+    readStorage(STORAGE_KEYS.constructionTasks, DEFAULT_CONSTRUCTION_TASKS)
+  );
 
   const [rates, setRates] = useState(() => readStorage(STORAGE_KEYS.rates, DEFAULT_RATES));
   const [heroSlides, setHeroSlides] = useState(() => readStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES));
@@ -452,6 +479,13 @@ export default function AdminPanel() {
       setNotifications(readStorage(STORAGE_KEYS.notifications, DEFAULT_NOTIFICATIONS));
       setProjectLedgers(readStorage(STORAGE_KEYS.projectLedgers, DEFAULT_PROJECT_LEDGERS));
       setMaterialInventory(readStorage(STORAGE_KEYS.materialInventory, DEFAULT_MATERIAL_INVENTORY));
+      setHouses(readStorage(STORAGE_KEYS.houses, DEFAULT_HOUSES));
+      setContracts(readStorage(STORAGE_KEYS.contracts, DEFAULT_CONTRACTS));
+      setContractPayments(readStorage(STORAGE_KEYS.contractPayments, DEFAULT_CONTRACT_PAYMENTS));
+      setConstructionExpenses(
+        readStorage(STORAGE_KEYS.constructionExpenses, DEFAULT_CONSTRUCTION_EXPENSES)
+      );
+      setConstructionTasks(readStorage(STORAGE_KEYS.constructionTasks, DEFAULT_CONSTRUCTION_TASKS));
       setRates(readStorage(STORAGE_KEYS.rates, DEFAULT_RATES));
       setHeroSlides(readStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES));
       setServices(readStorage(STORAGE_KEYS.services, DEFAULT_SERVICES));
@@ -722,14 +756,28 @@ export default function AdminPanel() {
       showToast('អតិថិជននេះមាននៅក្នុងបញ្ជី Customers រួចហើយ!');
       return;
     }
+    let maxNum = 0;
+    for (const c of customers) {
+      const m = String(c.customerCode || '').match(/CUS-(\d+)/i);
+      if (m) maxNum = Math.max(maxNum, Number(m[1]) || 0);
+    }
+    const nextCode = `CUS-${String(Math.max(maxNum + 1, customers.length + 1)).padStart(4, '0')}`;
+    const reportStatus = q.status === 'Approved' ? 'សកម្ម' : 'ផ្ទៃក្នុង';
     const newCustomer: CustomerRecord = {
       id: Date.now(),
+      customerCode: nextCode,
       name: q.client_name,
+      khName: q.client_name,
+      enName: q.client_name,
       phone: q.phone,
       email: '',
       location: q.location || 'Phnom Penh',
+      province: q.location || 'ភ្នំពេញ',
       projectName: q.project_type || 'Modern Villa',
       totalBudget: Number(q.budget_usd) || 0,
+      customerType: 'អ្នកទិញ',
+      reportStatus,
+      contractCount: 1,
       status: q.status === 'Approved' ? 'Active' : 'Lead',
       joinedDate: q.date || new Date().toISOString().slice(0, 10),
       notes: 'បម្លែងចេញពីសំណើគម្រោង (Project Request)'
@@ -738,7 +786,7 @@ export default function AdminPanel() {
     if (writeStorage(STORAGE_KEYS.customers, nextCustomers, showError)) {
       setCustomers(nextCustomers);
       handleStatusChange(q.id, 'Approved');
-      showToast(`បានបញ្ចូល ${q.client_name} ទៅក្នុង Customers!`);
+      showToast(`បានបញ្ចូល ${q.client_name} (${nextCode}) ទៅក្នុង Customers!`);
     }
   };
 
@@ -806,6 +854,11 @@ export default function AdminPanel() {
     setNotifications(DEFAULT_NOTIFICATIONS);
     setProjectLedgers(DEFAULT_PROJECT_LEDGERS);
     setMaterialInventory(DEFAULT_MATERIAL_INVENTORY);
+    setHouses(DEFAULT_HOUSES);
+    setContracts(DEFAULT_CONTRACTS);
+    setContractPayments(DEFAULT_CONTRACT_PAYMENTS);
+    setConstructionExpenses(DEFAULT_CONSTRUCTION_EXPENSES);
+    setConstructionTasks(DEFAULT_CONSTRUCTION_TASKS);
     setRates(DEFAULT_RATES);
     setHeroSlides(DEFAULT_HERO_SLIDES);
     setServices(DEFAULT_SERVICES);
@@ -989,6 +1042,13 @@ export default function AdminPanel() {
 
   const allNavItems = [
     { id: 'dashboard', label: 'Dashboard', khSub: 'ផ្ទាំងគ្រប់គ្រង', icon: LayoutDashboard },
+    {
+      id: 'construction-system',
+      label: 'Construction System',
+      khSub: 'ប្រព័ន្ធផ្ទះ & កិច្ចសន្យា (.xlsx)',
+      icon: FileSpreadsheet,
+      badge: houses.length
+    },
     { id: 'customers', label: 'Customers', khSub: 'គ្រប់គ្រងអតិថិជន', icon: Users },
     {
       id: 'quotes',
@@ -1523,14 +1583,24 @@ export default function AdminPanel() {
                         {primaryLedger.projectName} — {primaryLedger.customerName}
                       </h2>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('project-finance')}
-                      className="px-4 py-2 rounded-full bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span>គ្រប់គ្រងការបង់ប្រាក់ សម្ភារៈ និងចំណេញ</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('construction-system')}
+                        className="px-4 py-2 rounded-full bg-[#060C1D] hover:bg-[#101D3D] border border-[#D4A738]/60 text-[#F7CE5B] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5" />
+                        <span>ប្រព័ន្ធផ្ទះ & កិច្ចសន្យា (.xlsx)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('project-finance')}
+                        className="px-4 py-2 rounded-full bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <span>គ្រប់គ្រងការបង់ប្រាក់ សម្ភារៈ និងចំណេញ</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-5 gap-3">
@@ -1709,12 +1779,54 @@ export default function AdminPanel() {
           )}
 
           {/* ================================================================
+              1B. CONSTRUCTION WORKBOOK SYSTEM (ប្រព័ន្ធគ្រប់គ្រងផ្ទះ និងសំណង់ .xlsx)
+             ================================================================ */}
+          {activeTab === 'construction-system' && (
+            <ConstructionWorkbookView
+              houses={houses}
+              customers={customers}
+              contracts={contracts}
+              contractPayments={contractPayments}
+              constructionExpenses={constructionExpenses}
+              constructionTasks={constructionTasks}
+              projects={projects}
+              employees={employees}
+              currentUserName={authUser.name}
+              currentRole={authUser.role}
+              onSaveHouses={(next) => {
+                if (writeStorage(STORAGE_KEYS.houses, next, showError)) setHouses(next);
+              }}
+              onSaveCustomers={(next) => {
+                if (writeStorage(STORAGE_KEYS.customers, next, showError)) setCustomers(next);
+              }}
+              onSaveContracts={(next) => {
+                if (writeStorage(STORAGE_KEYS.contracts, next, showError)) setContracts(next);
+              }}
+              onSavePayments={(next) => {
+                if (writeStorage(STORAGE_KEYS.contractPayments, next, showError))
+                  setContractPayments(next);
+              }}
+              onSaveExpenses={(next) => {
+                if (writeStorage(STORAGE_KEYS.constructionExpenses, next, showError))
+                  setConstructionExpenses(next);
+              }}
+              onSaveTasks={(next) => {
+                if (writeStorage(STORAGE_KEYS.constructionTasks, next, showError))
+                  setConstructionTasks(next);
+              }}
+              showToast={showToast}
+            />
+          )}
+
+          {/* ================================================================
               2. CUSTOMERS MANAGEMENT
              ================================================================ */}
           {activeTab === 'customers' && (
             <CustomersView
               customers={customers}
               projects={projects}
+              contracts={contracts}
+              contractPayments={contractPayments}
               onSave={(next) => {
                 if (writeStorage(STORAGE_KEYS.customers, next, showError)) setCustomers(next);
               }}

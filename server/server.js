@@ -67,7 +67,12 @@ const KEYS = [
   'documents',
   'notifications',
   'project_ledgers',
-  'material_inventory'
+  'material_inventory',
+  'houses',
+  'contracts',
+  'contract_payments',
+  'construction_expenses',
+  'construction_tasks'
 ].map((k) => 'skyworld_admin_' + k);
 
 const MANAGER_ALLOWED_KEYS = [
@@ -78,12 +83,22 @@ const MANAGER_ALLOWED_KEYS = [
   'documents',
   'notifications',
   'project_ledgers',
-  'material_inventory'
+  'material_inventory',
+  'houses',
+  'contracts',
+  'contract_payments',
+  'construction_expenses',
+  'construction_tasks'
 ].map((k) => 'skyworld_admin_' + k);
 
-const STAFF_ALLOWED_KEYS = ['projects', 'documents', 'notifications', 'material_inventory'].map(
-  (k) => 'skyworld_admin_' + k
-);
+const STAFF_ALLOWED_KEYS = [
+  'projects',
+  'documents',
+  'notifications',
+  'material_inventory',
+  'houses',
+  'construction_tasks'
+].map((k) => 'skyworld_admin_' + k);
 
 const revokedTokens = new Set();
 const hits = new Map();

@@ -21,7 +21,12 @@ export const STORAGE_KEYS = {
   documents: 'skyworld_admin_documents',
   notifications: 'skyworld_admin_notifications',
   projectLedgers: 'skyworld_admin_project_ledgers',
-  materialInventory: 'skyworld_admin_material_inventory'
+  materialInventory: 'skyworld_admin_material_inventory',
+  houses: 'skyworld_admin_houses',
+  contracts: 'skyworld_admin_contracts',
+  contractPayments: 'skyworld_admin_contract_payments',
+  constructionExpenses: 'skyworld_admin_construction_expenses',
+  constructionTasks: 'skyworld_admin_construction_tasks'
 };
 
 export interface ProjectItem {
@@ -63,12 +68,27 @@ export interface QuoteItem {
 
 export interface CustomerRecord {
   id: number;
+  customerCode?: string;
   name: string;
+  khName?: string;
+  enName?: string;
+  gender?: 'ប្រុស' | 'ស្រី' | '';
+  dob?: string;
+  idNumber?: string;
   phone: string;
   email: string;
   location: string;
+  houseStreet?: string;
+  village?: string;
+  commune?: string;
+  district?: string;
+  province?: string;
   projectName: string;
   totalBudget: number;
+  customerType?: string;
+  salesperson?: string;
+  reportStatus?: 'សកម្ម' | 'អសកម្ម' | 'ផ្ទៃក្នុង';
+  contractCount?: number;
   status: 'Active' | 'Lead' | 'Completed';
   joinedDate: string;
   notes?: string;
@@ -314,48 +334,108 @@ export const DEFAULT_QUOTES: QuoteItem[] = [
 export const DEFAULT_CUSTOMERS: CustomerRecord[] = [
   {
     id: 201,
+    customerCode: 'CUS-0001',
     name: 'លោក ហេង សុភា (Heng Sophea)',
+    khName: 'លោក ហេង សុភា',
+    enName: 'Heng Sophea',
+    gender: 'ប្រុស',
+    dob: '1988-04-12',
+    idNumber: '010845231',
     phone: '+855 96 247 7484',
     email: 'sophea.heng@example.com',
     location: 'Chroy Changvar, Phnom Penh',
+    houseStreet: 'ផ្ទះ 12A ផ្លូវជាតិលេខ ៦A',
+    village: 'ព្រែកលៀប',
+    commune: 'ព្រែកលៀប',
+    district: 'ជ្រោយចង្វារ',
+    province: 'ភ្នំពេញ',
     projectName: 'Modern Villa',
     totalBudget: 120000,
+    customerType: 'អ្នកទិញ',
+    salesperson: 'អ៊ុក សារុន',
+    reportStatus: 'សកម្ម',
+    contractCount: 1,
     status: 'Active',
     joinedDate: '2026-08-14',
     notes: 'វីឡា ២ ជាន់ មានអាងហែលទឹក និងប្រព័ន្ធសូឡា'
   },
   {
     id: 202,
+    customerCode: 'CUS-0002',
     name: 'អ្នកស្រី លឹម ដាលីន (Lim Dalin)',
+    khName: 'អ្នកស្រី លឹម ដាលីន',
+    enName: 'Lim Dalin',
+    gender: 'ស្រី',
+    dob: '1991-09-23',
+    idNumber: '020912445',
     phone: '+855 12 654 321',
     email: 'dalin.lim@example.com',
     location: 'Sen Sok, Phnom Penh',
+    houseStreet: 'ផ្ទះ 83E0 ផ្លូវ ១៩២៨',
+    village: 'ភ្នំពេញថ្មី',
+    commune: 'ភ្នំពេញថ្មី',
+    district: 'សែនសុខ',
+    province: 'ភ្នំពេញ',
     projectName: 'Family House',
     totalBudget: 85000,
+    customerType: 'អ្នកទិញ',
+    salesperson: 'អ៊ុក សារុន',
+    reportStatus: 'សកម្ម',
+    contractCount: 1,
     status: 'Active',
     joinedDate: '2026-09-20',
     notes: 'កំពុងបញ្ចប់ការរៀបចំប្រព័ន្ធភ្លើង និងពិដាន'
   },
   {
     id: 203,
+    customerCode: 'CUS-0003',
     name: 'លោក រតនា វិបុល (Rathana Vibol)',
+    khName: 'លោក រតនា វិបុល',
+    enName: 'Rathana Vibol',
+    gender: 'ប្រុស',
+    dob: '1993-04-05',
+    idNumber: '030621291',
     phone: '+855 77 332 910',
     email: 'vibol.r@example.com',
     location: 'Chbar Ampov, Phnom Penh',
+    houseStreet: 'ផ្លូវ ១២ម៉ែត្រ',
+    village: 'ព្រែកប្រា',
+    commune: 'ព្រែកប្រា',
+    district: 'ច្បារអំពៅ',
+    province: 'ភ្នំពេញ',
     projectName: 'Modern House',
     totalBudget: 65000,
+    customerType: 'អ្នកលក់',
+    salesperson: 'ម៉ី សាវុធ',
+    reportStatus: 'ផ្ទៃក្នុង',
+    contractCount: 1,
     status: 'Lead',
     joinedDate: '2026-11-12',
     notes: 'រង់ចាំអនុម័តប្លង់ 3D ចុងក្រោយ'
   },
   {
     id: 204,
+    customerCode: 'CUS-0004',
     name: 'អ្នកស្រី ចន្ទ្រា សុខ (Chantra Sok)',
+    khName: 'អ្នកស្រី ចន្ទ្រា សុខ',
+    enName: 'Chantra Sok',
+    gender: 'ស្រី',
+    dob: '1986-11-18',
+    idNumber: '011203890',
     phone: '+855 89 412 500',
     email: 'chantra.sok@example.com',
     location: 'Boeng Keng Kang, Phnom Penh',
+    houseStreet: 'ផ្ទះ 45 ផ្លូវ ៣១០',
+    village: '៧',
+    commune: 'បឹងកេងកង១',
+    district: 'បឹងកេងកង',
+    province: 'ភ្នំពេញ',
     projectName: 'Luxury Renovation',
     totalBudget: 48000,
+    customerType: 'VIP',
+    salesperson: 'អ៊ុក សារុន',
+    reportStatus: 'អសកម្ម',
+    contractCount: 1,
     status: 'Completed',
     joinedDate: '2026-04-02',
     notes: 'ប្រគល់សោរួចរាល់ ១០០%'
@@ -1158,4 +1238,674 @@ export function mergeLedgersWithProjects(
   }
   return result;
 }
+
+/* ============================================================================
+   CONSTRUCTION WORKBOOK SYSTEM (Construction.xlsx Web Equivalent)
+   ============================================================================ */
+
+export type HouseBuildStatus =
+  | 'មិនទាន់សាងសង់'
+  | 'កំពុងសាងសង់'
+  | 'សាងសង់រួច'
+  | 'ប្រគល់សោររួច';
+
+export type HouseSaleStatus = 'ទំនេរ' | 'កក់ប្រាក់' | 'បានលក់';
+
+export interface HouseUnitRecord {
+  id: number;
+  houseCode: string; // Unique e.g. HSE-0001
+  houseName: string;
+  houseType: string; // វីឡាទោល, វីឡាភ្លោះ, ផ្ទះល្វែង, ផ្ទះអាជីវកម្ម
+  zone: string; // តំបន់ / ប្លុក
+  street: string; // ផ្លូវ
+  lotNo: string; // លេខឡូត៍ / ផ្ទះ
+  landSize: string; // e.g. 10m x 20m
+  houseSize: string; // e.g. 8m x 14m
+  areaSqm: number; // m²
+  floors: number;
+  bedrooms: number;
+  bathrooms: number;
+  ratePerSqm: number; // $/m²
+  estimatedBuildCost: number; // Auto = areaSqm * ratePerSqm
+  sellingPriceUsd: number;
+  siteEngineer: string;
+  buildStatus: HouseBuildStatus;
+  saleStatus: HouseSaleStatus;
+  progressPct: number;
+  startDate: string;
+  targetEndDate: string;
+  notes?: string;
+}
+
+export type ContractStatus = 'កំពុងដំណើរការ' | 'បង់ផ្តាច់រួច' | 'បោះបង់';
+
+export interface ContractRecord {
+  id: number;
+  contractCode: string; // Unique e.g. CTR-0001
+  contractDate: string;
+  customerCode: string; // Links to CustomerRecord.customerCode (CUS-xxxx)
+  houseCode: string; // Links to HouseUnitRecord.houseCode (HSE-xxxx)
+  contractPriceUsd: number;
+  discountUsd: number;
+  depositUsd: number;
+  installmentMonths: number;
+  salesperson: string;
+  status: ContractStatus;
+  notes?: string;
+}
+
+export type ContractPaymentType =
+  | 'ប្រាក់កក់ (Deposit)'
+  | 'បង់តាមដំណាក់កាល (Installment)'
+  | 'បង់ផ្តាច់ (Final Payment)';
+
+export interface ContractPaymentRecord {
+  id: number;
+  receiptNo: string; // Unique e.g. RCP-0001
+  paymentDate: string;
+  contractCode: string; // Links to ContractRecord.contractCode (CTR-xxxx)
+  paymentType: ContractPaymentType;
+  installmentNo: number;
+  amountUsd: number;
+  method: 'ABA Bank' | 'ACLEDA' | 'Wing' | 'Cash' | 'Bank Transfer';
+  receivedBy: string;
+  notes?: string;
+}
+
+export type ConstructionExpenseCat =
+  | 'សម្ភារៈ (Materials)'
+  | 'ពលកម្ម/ជាង (Labor)'
+  | 'ដឹកជញ្ជូន (Transport)'
+  | 'គ្រឿងចក្រ/ម៉ាស៊ីន (Machinery)'
+  | 'រដ្ឋបាល/ផ្សេងៗ (Other)';
+
+export interface ConstructionExpenseRecord {
+  id: number;
+  expenseCode: string; // Unique e.g. EXP-0001
+  date: string;
+  houseCode: string; // Links to HouseUnitRecord.houseCode (HSE-xxxx)
+  category: ConstructionExpenseCat;
+  description: string;
+  qty: number;
+  unit: string;
+  unitPriceUsd: number;
+  vendorOrWorker: string;
+  paidStatus: 'បានទូទាត់' | 'ជំពាក់';
+  notes?: string;
+}
+
+export type ConstructionTaskStatus = 'មិនទាន់ធ្វើ' | 'កំពុងធ្វើ' | 'រួចរាល់';
+
+export interface ConstructionTaskRecord {
+  id: number;
+  taskCode: string; // Unique e.g. TSK-0001
+  houseCode: string; // Links to HouseUnitRecord.houseCode
+  phaseName: string;
+  assignedTeam: string;
+  budgetUsd: number;
+  actualCostUsd: number;
+  completionPct: number;
+  status: ConstructionTaskStatus;
+  dueDate: string;
+  notes?: string;
+}
+
+export const DEFAULT_HOUSES: HouseUnitRecord[] = [
+  {
+    id: 5001,
+    houseCode: 'HSE-0001',
+    houseName: 'វីឡាទំនើបប្រណីត (Modern Villa)',
+    houseType: 'វីឡាទោល',
+    zone: 'Zone A',
+    street: 'ផ្លូវ ១២ម៉ែត្រ',
+    lotNo: 'A-01',
+    landSize: '12m x 22m',
+    houseSize: '10m x 16m',
+    areaSqm: 320,
+    floors: 2,
+    bedrooms: 4,
+    bathrooms: 5,
+    ratePerSqm: 260,
+    estimatedBuildCost: 83200,
+    sellingPriceUsd: 120000,
+    siteEngineer: 'ចាន់ សុខា (Sokha Chan)',
+    buildStatus: 'កំពុងសាងសង់',
+    saleStatus: 'បានលក់',
+    progressPct: 78,
+    startDate: '2026-08-14',
+    targetEndDate: '2027-02-28',
+    notes: 'វីឡា ២ ជាន់ មានអាងហែលទឹក និងប្រព័ន្ធសូឡា'
+  },
+  {
+    id: 5002,
+    houseCode: 'HSE-0002',
+    houseName: 'ផ្ទះគ្រួសារទាន់សម័យ (Family House)',
+    houseType: 'វីឡាភ្លោះ',
+    zone: 'Zone A',
+    street: 'ផ្លូវ ១០ម៉ែត្រ',
+    lotNo: 'A-02',
+    landSize: '10m x 20m',
+    houseSize: '8m x 15m',
+    areaSqm: 240,
+    floors: 2,
+    bedrooms: 3,
+    bathrooms: 4,
+    ratePerSqm: 240,
+    estimatedBuildCost: 57600,
+    sellingPriceUsd: 85000,
+    siteEngineer: 'កែម វិសាល (Visal Kem)',
+    buildStatus: 'កំពុងសាងសង់',
+    saleStatus: 'បានលក់',
+    progressPct: 65,
+    startDate: '2026-09-20',
+    targetEndDate: '2027-04-15',
+    notes: 'កំពុងរៀបចំប្រព័ន្ធភ្លើង និងពិដាន'
+  },
+  {
+    id: 5003,
+    houseCode: 'HSE-0003',
+    houseName: 'ផ្ទះម៉ូតទំនើប ស៊ីវិល័យ (Modern House)',
+    houseType: 'ផ្ទះល្វែង',
+    zone: 'Zone B',
+    street: 'ផ្លូវ ៨ម៉ែត្រ',
+    lotNo: 'B-05',
+    landSize: '5m x 20m',
+    houseSize: '4.5m x 14m',
+    areaSqm: 185,
+    floors: 2,
+    bedrooms: 3,
+    bathrooms: 3,
+    ratePerSqm: 230,
+    estimatedBuildCost: 42550,
+    sellingPriceUsd: 65000,
+    siteEngineer: 'ហេង តារា (Dara Heng)',
+    buildStatus: 'កំពុងសាងសង់',
+    saleStatus: 'កក់ប្រាក់',
+    progressPct: 40,
+    startDate: '2026-11-12',
+    targetEndDate: '2027-06-30',
+    notes: 'កំពុងចាក់ប្លង់សេជាន់ទី១'
+  },
+  {
+    id: 5004,
+    houseCode: 'HSE-0004',
+    houseName: 'ផ្ទះអាជីវកម្មទំនើប (Shop House)',
+    houseType: 'ផ្ទះអាជីវកម្ម',
+    zone: 'Zone C',
+    street: 'ផ្លូវមេ ១៦ម៉ែត្រ',
+    lotNo: 'C-01',
+    landSize: '4.5m x 22m',
+    houseSize: '4.5m x 16m',
+    areaSqm: 216,
+    floors: 3,
+    bedrooms: 4,
+    bathrooms: 4,
+    ratePerSqm: 225,
+    estimatedBuildCost: 48600,
+    sellingPriceUsd: 78000,
+    siteEngineer: 'ចាន់ សុខា (Sokha Chan)',
+    buildStatus: 'សាងសង់រួច',
+    saleStatus: 'ទំនេរ',
+    progressPct: 100,
+    startDate: '2026-03-01',
+    targetEndDate: '2026-11-30',
+    notes: 'រួចរាល់ ១០០% ត្រៀមលក់ និងប្រគល់សោរ'
+  }
+];
+
+export const DEFAULT_CONTRACTS: ContractRecord[] = [
+  {
+    id: 6001,
+    contractCode: 'CTR-0001',
+    contractDate: '2026-08-14',
+    customerCode: 'CUS-0001',
+    houseCode: 'HSE-0001',
+    contractPriceUsd: 120000,
+    discountUsd: 2000,
+    depositUsd: 20000,
+    installmentMonths: 12,
+    salesperson: 'អ៊ុក សារុន',
+    status: 'កំពុងដំណើរការ',
+    notes: 'បង់ដំណាក់កាលតាមវឌ្ឍនភាពសាងសង់ ១២ ខែ'
+  },
+  {
+    id: 6002,
+    contractCode: 'CTR-0002',
+    contractDate: '2026-09-20',
+    customerCode: 'CUS-0002',
+    houseCode: 'HSE-0002',
+    contractPriceUsd: 85000,
+    discountUsd: 0,
+    depositUsd: 15000,
+    installmentMonths: 10,
+    salesperson: 'អ៊ុក សារុន',
+    status: 'កំពុងដំណើរការ',
+    notes: 'កិច្ចសន្យាសាងសង់ និងប្រគល់ផ្ទះគ្រួសារ'
+  },
+  {
+    id: 6003,
+    contractCode: 'CTR-0003',
+    contractDate: '2026-11-12',
+    customerCode: 'CUS-0003',
+    houseCode: 'HSE-0003',
+    contractPriceUsd: 65000,
+    discountUsd: 1000,
+    depositUsd: 10000,
+    installmentMonths: 8,
+    salesperson: 'ម៉ី សាវុធ',
+    status: 'កំពុងដំណើរការ',
+    notes: 'ប្រាក់កក់ដំបូង $10,000'
+  }
+];
+
+export const DEFAULT_CONTRACT_PAYMENTS: ContractPaymentRecord[] = [
+  {
+    id: 7001,
+    receiptNo: 'RCP-0001',
+    paymentDate: '2026-08-14',
+    contractCode: 'CTR-0001',
+    paymentType: 'ប្រាក់កក់ (Deposit)',
+    installmentNo: 1,
+    amountUsd: 20000,
+    method: 'ABA Bank',
+    receivedBy: 'សុខ ម៉ាលី',
+    notes: 'ប្រាក់កក់ចុះកិច្ចសន្យា HSE-0001'
+  },
+  {
+    id: 7002,
+    receiptNo: 'RCP-0002',
+    paymentDate: '2026-10-15',
+    contractCode: 'CTR-0001',
+    paymentType: 'បង់តាមដំណាក់កាល (Installment)',
+    installmentNo: 2,
+    amountUsd: 25000,
+    method: 'ABA Bank',
+    receivedBy: 'សុខ ម៉ាលី',
+    notes: 'ទូទាត់ដំណាក់កាលបញ្ចប់គ្រោងបេតុង'
+  },
+  {
+    id: 7003,
+    receiptNo: 'RCP-0003',
+    paymentDate: '2026-09-20',
+    contractCode: 'CTR-0002',
+    paymentType: 'ប្រាក់កក់ (Deposit)',
+    installmentNo: 1,
+    amountUsd: 15000,
+    method: 'ACLEDA',
+    receivedBy: 'Skyworld Admin',
+    notes: 'ប្រាក់កក់ចុះកិច្ចសន្យា HSE-0002'
+  },
+  {
+    id: 7004,
+    receiptNo: 'RCP-0004',
+    paymentDate: '2026-11-10',
+    contractCode: 'CTR-0002',
+    paymentType: 'បង់តាមដំណាក់កាល (Installment)',
+    installmentNo: 2,
+    amountUsd: 20000,
+    method: 'Bank Transfer',
+    receivedBy: 'សុខ ម៉ាលី',
+    notes: 'ទូទាត់ដំណាក់កាលដំបូល និងជញ្ជាំង'
+  },
+  {
+    id: 7005,
+    receiptNo: 'RCP-0005',
+    paymentDate: '2026-11-12',
+    contractCode: 'CTR-0003',
+    paymentType: 'ប្រាក់កក់ (Deposit)',
+    installmentNo: 1,
+    amountUsd: 10000,
+    method: 'ABA Bank',
+    receivedBy: 'Skyworld Admin',
+    notes: 'ប្រាក់កក់ដំបូង HSE-0003'
+  }
+];
+
+export const DEFAULT_CONSTRUCTION_EXPENSES: ConstructionExpenseRecord[] = [
+  {
+    id: 8001,
+    expenseCode: 'EXP-0001',
+    date: '2026-08-20',
+    houseCode: 'HSE-0001',
+    category: 'សម្ភារៈ (Materials)',
+    description: 'ស៊ីម៉ង់ត៍ និងដែកសរសៃគ្រឹះ',
+    qty: 1,
+    unit: 'កញ្ចប់',
+    unitPriceUsd: 18500,
+    vendorOrWorker: 'SCG & Vattanac Steel',
+    paidStatus: 'បានទូទាត់',
+    notes: 'សម្ភារៈជំហានទី ១'
+  },
+  {
+    id: 8002,
+    expenseCode: 'EXP-0002',
+    date: '2026-09-30',
+    houseCode: 'HSE-0001',
+    category: 'ពលកម្ម/ជាង (Labor)',
+    description: 'ថ្លៃឈ្នួលជាងសំណង់គ្រោងអគារ',
+    qty: 14,
+    unit: 'នាក់/ខែ',
+    unitPriceUsd: 950,
+    vendorOrWorker: 'ក្រុមជាង លោក តារា',
+    paidStatus: 'បានទូទាត់',
+    notes: 'ទូទាត់រួច'
+  },
+  {
+    id: 8003,
+    expenseCode: 'EXP-0003',
+    date: '2026-10-05',
+    houseCode: 'HSE-0001',
+    category: 'គ្រឿងចក្រ/ម៉ាស៊ីន (Machinery)',
+    description: 'ជួលអេស្កាវ៉ាទ័រ និងឡានបូមបេតុង',
+    qty: 4,
+    unit: 'ថ្ងៃ',
+    unitPriceUsd: 800,
+    vendorOrWorker: 'Phnom Penh Heavy Rent',
+    paidStatus: 'បានទូទាត់'
+  },
+  {
+    id: 8004,
+    expenseCode: 'EXP-0004',
+    date: '2026-09-25',
+    houseCode: 'HSE-0002',
+    category: 'សម្ភារៈ (Materials)',
+    description: 'សម្ភារៈគ្រឹះ ឥដ្ឋ ខ្សាច់ ថ្ម',
+    qty: 1,
+    unit: 'កញ្ចប់',
+    unitPriceUsd: 14200,
+    vendorOrWorker: 'Kandal Material Co.',
+    paidStatus: 'បានទូទាត់'
+  },
+  {
+    id: 8005,
+    expenseCode: 'EXP-0005',
+    date: '2026-10-28',
+    houseCode: 'HSE-0002',
+    category: 'ពលកម្ម/ជាង (Labor)',
+    description: 'ប្រាក់ឈ្នួលជាងរៀបឥដ្ឋ និងដំបូល',
+    qty: 10,
+    unit: 'នាក់/ខែ',
+    unitPriceUsd: 900,
+    vendorOrWorker: 'ក្រុមជាង លោក វិសាល',
+    paidStatus: 'បានទូទាត់'
+  },
+  {
+    id: 8006,
+    expenseCode: 'EXP-0006',
+    date: '2026-11-18',
+    houseCode: 'HSE-0003',
+    category: 'សម្ភារៈ (Materials)',
+    description: 'ដែក ខ្សាច់ និងបេតុងលាយស្រេច',
+    qty: 1,
+    unit: 'កញ្ចប់',
+    unitPriceUsd: 11200,
+    vendorOrWorker: 'CPAC Concrete',
+    paidStatus: 'បានទូទាត់'
+  },
+  {
+    id: 8007,
+    expenseCode: 'EXP-0007',
+    date: '2026-11-29',
+    houseCode: 'HSE-0003',
+    category: 'ដឹកជញ្ជូន (Transport)',
+    description: 'ដឹកជញ្ជូនដី និងសម្ភារៈចូលការដ្ឋាន',
+    qty: 18,
+    unit: 'ជើង',
+    unitPriceUsd: 55,
+    vendorOrWorker: 'ក្រុមដឹកជញ្ជូន ប៊ុនធឿន',
+    paidStatus: 'បានទូទាត់'
+  },
+  {
+    id: 8008,
+    expenseCode: 'EXP-0008',
+    date: '2026-10-15',
+    houseCode: 'HSE-0004',
+    category: 'សម្ភារៈ (Materials)',
+    description: 'សម្ភារៈសាងសង់ និងតុបតែងបញ្ចប់ទាំងស្រុង',
+    qty: 1,
+    unit: 'គម្រោង',
+    unitPriceUsd: 44800,
+    vendorOrWorker: 'Skyworld Procurement',
+    paidStatus: 'បានទូទាត់'
+  }
+];
+
+export const DEFAULT_CONSTRUCTION_TASKS: ConstructionTaskRecord[] = [
+  {
+    id: 9001,
+    taskCode: 'TSK-0001',
+    houseCode: 'HSE-0001',
+    phaseName: '១. ការងារគ្រឹះ និងបុកគ្រឹះ',
+    assignedTeam: 'ក្រុមជាង លោក តារា',
+    budgetUsd: 18000,
+    actualCostUsd: 17500,
+    completionPct: 100,
+    status: 'រួចរាល់',
+    dueDate: '2026-09-15'
+  },
+  {
+    id: 9002,
+    taskCode: 'TSK-0002',
+    houseCode: 'HSE-0001',
+    phaseName: '២. ការងារគ្រោងបេតុង (សសរ-ធ្នឹម-ប្លង់សេ)',
+    assignedTeam: 'ក្រុមជាង លោក តារា',
+    budgetUsd: 24000,
+    actualCostUsd: 23200,
+    completionPct: 100,
+    status: 'រួចរាល់',
+    dueDate: '2026-10-30'
+  },
+  {
+    id: 9003,
+    taskCode: 'TSK-0003',
+    houseCode: 'HSE-0001',
+    phaseName: '៣. ការងាររៀបឥដ្ឋ និងបូកជញ្ជាំង',
+    assignedTeam: 'ក្រុមជាង សុផល',
+    budgetUsd: 14000,
+    actualCostUsd: 12800,
+    completionPct: 90,
+    status: 'កំពុងធ្វើ',
+    dueDate: '2026-12-20'
+  },
+  {
+    id: 9004,
+    taskCode: 'TSK-0004',
+    houseCode: 'HSE-0001',
+    phaseName: '៤. ការងារដំបូល ពិដាន និងទឹក-ភ្លើង (MEP)',
+    assignedTeam: 'ក្រុមវិស្វករ MEP',
+    budgetUsd: 16000,
+    actualCostUsd: 8400,
+    completionPct: 50,
+    status: 'កំពុងធ្វើ',
+    dueDate: '2027-01-25'
+  },
+  {
+    id: 9005,
+    taskCode: 'TSK-0005',
+    houseCode: 'HSE-0002',
+    phaseName: '១. ការងារគ្រឹះ និងគ្រោងបេតុង',
+    assignedTeam: 'ក្រុមជាង លោក វិសាល',
+    budgetUsd: 26000,
+    actualCostUsd: 24500,
+    completionPct: 100,
+    status: 'រួចរាល់',
+    dueDate: '2026-10-30'
+  },
+  {
+    id: 9006,
+    taskCode: 'TSK-0006',
+    houseCode: 'HSE-0002',
+    phaseName: '២. ការងាររៀបឥដ្ឋ ដំបូល និងតុបតែង',
+    assignedTeam: 'ក្រុមជាង លោក វិសាល',
+    budgetUsd: 22000,
+    actualCostUsd: 13500,
+    completionPct: 60,
+    status: 'កំពុងធ្វើ',
+    dueDate: '2027-02-15'
+  }
+];
+
+export function buildStandardTasksForHouse(
+  houseCode: string,
+  estimatedBuildCost: number,
+  existingTasks: ConstructionTaskRecord[]
+): ConstructionTaskRecord[] {
+  const phases = [
+    { name: '១. ការងារគ្រឹះ និងបុកគ្រឹះ', weight: 0.2 },
+    { name: '២. ការងារគ្រោងបេតុង (សសរ-ធ្នឹម-ប្លង់សេ)', weight: 0.28 },
+    { name: '៣. ការងាររៀបឥដ្ឋ និងបូកជញ្ជាំង', weight: 0.16 },
+    { name: '៤. ការងារដំបូល និងពិដាន', weight: 0.12 },
+    { name: '៥. ការងារទឹក និងអគ្គិសនី (MEP)', weight: 0.12 },
+    { name: '៦. ការងារការ៉ូ ទ្វារ បង្អួច និងលាបថ្នាំ', weight: 0.12 }
+  ];
+  let maxNum = 0;
+  for (const t of existingTasks) {
+    const m = String(t.taskCode || '').match(/TSK-(\d+)/i);
+    if (m) maxNum = Math.max(maxNum, Number(m[1]) || 0);
+  }
+  const baseId = Date.now();
+  return phases.map((ph, idx) => ({
+    id: baseId + idx,
+    taskCode: `TSK-${String(Math.max(maxNum + idx + 1, existingTasks.length + idx + 1)).padStart(4, '0')}`,
+    houseCode,
+    phaseName: ph.name,
+    assignedTeam: 'ក្រុមជាងការដ្ឋាន',
+    budgetUsd: Math.round(Number(estimatedBuildCost || 0) * ph.weight),
+    actualCostUsd: 0,
+    completionPct: 0,
+    status: 'មិនទាន់ធ្វើ',
+    dueDate: new Date(Date.now() + (idx + 1) * 30 * 86400000).toISOString().slice(0, 10)
+  }));
+}
+
+export function computeContractMetrics(
+  contract: ContractRecord,
+  payments: ContractPaymentRecord[],
+  customers: CustomerRecord[],
+  houses: HouseUnitRecord[]
+) {
+  const netPriceUsd = Math.max(
+    0,
+    Number(contract.contractPriceUsd || 0) - Number(contract.discountUsd || 0)
+  );
+  const totalPaidUsd = payments
+    .filter((p) => p.contractCode === contract.contractCode)
+    .reduce((sum, p) => sum + Number(p.amountUsd || 0), 0);
+  const remainingUsd = Math.max(0, netPriceUsd - totalPaidUsd);
+  const paidPct = netPriceUsd > 0 ? Math.min(100, Math.round((totalPaidUsd / netPriceUsd) * 1000) / 10) : 0;
+  const months = Math.max(1, Number(contract.installmentMonths || 1));
+  const monthlyInstallmentUsd = Math.max(
+    0,
+    Math.round(((netPriceUsd - Number(contract.depositUsd || 0)) / months) * 100) / 100
+  );
+  const customer = customers.find((c) => c.customerCode === contract.customerCode);
+  const house = houses.find((h) => h.houseCode === contract.houseCode);
+  return {
+    netPriceUsd,
+    totalPaidUsd,
+    remainingUsd,
+    paidPct,
+    monthlyInstallmentUsd,
+    customer,
+    house
+  };
+}
+
+export function computeCustomerContractSummary(
+  customerCode: string | undefined,
+  contracts: ContractRecord[],
+  payments: ContractPaymentRecord[]
+) {
+  if (!customerCode) {
+    return { contractCount: 0, totalContractValueUsd: 0, totalPaidUsd: 0, remainingUsd: 0 };
+  }
+  const activeContracts = contracts.filter(
+    (c) => c.customerCode === customerCode && c.status !== 'បោះបង់'
+  );
+  const contractCodes = new Set(activeContracts.map((c) => c.contractCode));
+  const totalContractValueUsd = activeContracts.reduce(
+    (sum, c) => sum + Math.max(0, Number(c.contractPriceUsd || 0) - Number(c.discountUsd || 0)),
+    0
+  );
+  const totalPaidUsd = payments
+    .filter((p) => contractCodes.has(p.contractCode))
+    .reduce((sum, p) => sum + Number(p.amountUsd || 0), 0);
+  return {
+    contractCount: activeContracts.length,
+    totalContractValueUsd,
+    totalPaidUsd,
+    remainingUsd: Math.max(0, totalContractValueUsd - totalPaidUsd)
+  };
+}
+
+export function computeHouseMetrics(
+  house: HouseUnitRecord,
+  contracts: ContractRecord[],
+  payments: ContractPaymentRecord[],
+  expenses: ConstructionExpenseRecord[],
+  tasks: ConstructionTaskRecord[],
+  customers: CustomerRecord[]
+) {
+  const houseContracts = contracts.filter(
+    (c) => c.houseCode === house.houseCode && c.status !== 'បោះបង់'
+  );
+  const activeContract = houseContracts[0];
+  const linkedCustomer = activeContract
+    ? customers.find((c) => c.customerCode === activeContract.customerCode)
+    : undefined;
+
+  const contractValueUsd = houseContracts.reduce(
+    (sum, c) => sum + Math.max(0, Number(c.contractPriceUsd || 0) - Number(c.discountUsd || 0)),
+    0
+  );
+  const contractCodes = new Set(houseContracts.map((c) => c.contractCode));
+  const totalPaidUsd = payments
+    .filter((p) => contractCodes.has(p.contractCode))
+    .reduce((sum, p) => sum + Number(p.amountUsd || 0), 0);
+  const remainingUsd = Math.max(0, contractValueUsd - totalPaidUsd);
+
+  const houseExpenses = expenses.filter((ex) => ex.houseCode === house.houseCode);
+  const totalExpenseUsd = houseExpenses.reduce(
+    (sum, ex) => sum + Number(ex.qty || 0) * Number(ex.unitPriceUsd || 0),
+    0
+  );
+  const materialCostUsd = houseExpenses
+    .filter((ex) => ex.category.startsWith('សម្ភារៈ'))
+    .reduce((sum, ex) => sum + Number(ex.qty || 0) * Number(ex.unitPriceUsd || 0), 0);
+  const laborCostUsd = houseExpenses
+    .filter((ex) => ex.category.startsWith('ពលកម្ម'))
+    .reduce((sum, ex) => sum + Number(ex.qty || 0) * Number(ex.unitPriceUsd || 0), 0);
+
+  const revenueBase = contractValueUsd > 0 ? contractValueUsd : Number(house.sellingPriceUsd || 0);
+  const netProfitUsd = revenueBase - totalExpenseUsd;
+  const profitMarginPct =
+    revenueBase > 0 ? Math.round((netProfitUsd / revenueBase) * 1000) / 10 : 0;
+  const costPerSqm =
+    house.areaSqm > 0 ? Math.round((totalExpenseUsd / house.areaSqm) * 100) / 100 : 0;
+
+  const houseTasks = tasks.filter((t) => t.houseCode === house.houseCode);
+  const autoProgressPct =
+    houseTasks.length > 0
+      ? Math.round(
+          houseTasks.reduce((sum, t) => sum + Number(t.completionPct || 0), 0) /
+            houseTasks.length
+        )
+      : Number(house.progressPct || 0);
+
+  return {
+    activeContract,
+    linkedCustomer,
+    contractValueUsd,
+    totalPaidUsd,
+    remainingUsd,
+    totalExpenseUsd,
+    materialCostUsd,
+    laborCostUsd,
+    netProfitUsd,
+    profitMarginPct,
+    costPerSqm,
+    autoProgressPct
+  };
+}
+
 
