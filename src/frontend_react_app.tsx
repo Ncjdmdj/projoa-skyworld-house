@@ -1874,11 +1874,11 @@ export default function App() {
           1. TOP HEADER / NAVBAR (BLACK & ROYAL GOLD)
          ==================================================================== */}
       <header className="sticky top-0 z-40 w-full bg-[#090B0E]/95 backdrop-blur-md border-b border-[#E8BE68]/45 shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-3">
+        <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6 h-16 sm:h-[68px] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => navigateTo('home')}
-            className="text-left focus:outline-none min-w-0 flex-1 xl:flex-none overflow-hidden cursor-pointer"
+            className="text-left focus:outline-none min-w-0 flex-1 xl:flex-none overflow-hidden cursor-pointer shrink"
           >
             <BrandLogo
               brandTitle={siteSettings.brandTitle}
@@ -1887,7 +1887,7 @@ export default function App() {
             />
           </button>
 
-          <nav className="hidden xl:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-0.5 min-w-0">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeRoute === item.id;
@@ -1896,7 +1896,7 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => navigateTo(item.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-full text-[11px] 2xl:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                     isActive
                       ? 'bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-bold shadow-[0_2px_16px_rgba(232,190,104,0.45)]'
                       : 'text-gray-200 hover:text-[#FCE49E] hover:bg-white/[0.05]'
@@ -1909,12 +1909,12 @@ export default function App() {
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={toggleLanguage}
               aria-label="Toggle Language"
-              className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 text-white bg-[#12151B] hover:bg-[#E8BE68]/15 border border-[#E8BE68]/45 hover:border-[#FCE49E] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-full text-[11px] 2xl:text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 text-white bg-[#12151B] hover:bg-[#E8BE68]/15 border border-[#E8BE68]/45 hover:border-[#FCE49E] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <span>{t.langBtn}</span>
             </button>
@@ -1922,7 +1922,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo('walkthrough')}
-              className="group hidden sm:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-white bg-[#12151B] hover:bg-[#191D26] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="group hidden sm:inline-flex px-2.5 py-1.5 rounded-full text-[11px] 2xl:text-xs font-semibold items-center gap-1 whitespace-nowrap shrink-0 text-white bg-[#12151B] hover:bg-[#191D26] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <Box className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
               <span>{t.tour3d}</span>
@@ -1931,19 +1931,11 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDbInspectorOpen(true)}
-              className="group hidden md:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-white bg-[#12151B] hover:bg-[#191D26] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              className="group hidden md:inline-flex px-2.5 py-1.5 rounded-full text-[11px] 2xl:text-xs font-semibold items-center gap-1 whitespace-nowrap shrink-0 text-white bg-[#12151B] hover:bg-[#191D26] border border-[#E8BE68]/50 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <Database className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
               <span>API/DB</span>
             </button>
-
-            <a
-              href={`tel:${siteSettings.phone.replace(/\s+/g, '')}`}
-              className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 text-gray-200 hover:text-[#FCE49E] hover:bg-white/[0.05] transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#E8BE68] shrink-0" />
-              <span>{siteSettings.phone}</span>
-            </a>
 
             <button
               type="button"
@@ -1951,10 +1943,11 @@ export default function App() {
                 setTrackerInitialCode('');
                 setTrackerModalOpen(true);
               }}
-              className="group hidden md:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-[#FCE49E] bg-[#12151B] hover:bg-[#191D26] border border-[#E8BE68]/55 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+              title={lang === 'km' ? 'តាមដានវឌ្ឍនភាពផ្ទះ' : 'Track House Progress'}
+              className="group hidden md:inline-flex px-2.5 py-1.5 rounded-full text-[11px] 2xl:text-xs font-semibold items-center gap-1 whitespace-nowrap shrink-0 text-[#FCE49E] bg-[#12151B] hover:bg-[#191D26] border border-[#E8BE68]/55 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
-              <span>{lang === 'km' ? 'តាមដានផ្ទះ' : 'Track House'}</span>
+              <span>{lang === 'km' ? 'តាមដាន' : 'Track'}</span>
             </button>
 
             <button
@@ -1963,7 +1956,7 @@ export default function App() {
                 setQuoteSubmitted(false);
                 setQuoteModalOpen(true);
               }}
-              className="group relative overflow-hidden px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 shadow-[0_4px_20px_rgba(232,190,104,0.45)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#FCE49E] cursor-pointer"
+              className="group relative overflow-hidden px-3 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-extrabold text-[11px] 2xl:text-xs flex items-center gap-1 whitespace-nowrap shrink-0 shadow-[0_4px_20px_rgba(232,190,104,0.45)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#FCE49E] cursor-pointer"
             >
               <span className="relative">{t.getQuote}</span>
               <ArrowRight className="relative w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0" />
