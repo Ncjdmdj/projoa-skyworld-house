@@ -480,28 +480,91 @@ app.delete('/api/data', requireAdmin, async (req, res) => {
   }
 });
 
+const DEFAULT_TRACK_STAGES = [
+  { id: 'design', name: 'ការរចនាប្លង់ & វាស់វែងដី', enName: 'Design & Site Survey', status: 'មិនទាន់ធ្វើ' },
+  { id: 'contract', name: 'ចុះកិច្ចសន្យា & កក់ប្រាក់', enName: 'Contract & Deposit', status: 'មិនទាន់ធ្វើ' },
+  { id: 'foundation', name: 'គ្រឹះ & បេតុងក្រោមដី', enName: 'Foundation & Footing', status: 'មិនទាន់ធ្វើ' },
+  { id: 'structure', name: 'គ្រឿងបង្គុំបេតុង សសរ & ធ្នឹម', enName: 'Structure, Columns & Beams', status: 'មិនទាន់ធ្វើ' },
+  { id: 'walls_roof', name: 'រៀបឥដ្ឋ ជញ្ជាំង & ដំបូល', enName: 'Brickwork, Walls & Roof', status: 'មិនទាន់ធ្វើ' },
+  { id: 'mep', name: 'តបណ្តាញទឹក-ភ្លើង (MEP)', enName: 'Plumbing & Electrical', status: 'មិនទាន់ធ្វើ' },
+  { id: 'finishing', name: 'បូក បៀក ការ៉ូ & លាបថ្នាំ', enName: 'Plastering, Tiles & Painting', status: 'មិនទាន់ធ្វើ' },
+  { id: 'handover', name: 'ប្រគល់ផ្ទះ & ពិនិត្យចុងក្រោយ', enName: 'Final Inspection & Handover', status: 'មិនទាន់ធ្វើ' }
+];
+
+function createTrackingCode(existingQuotes) {
+  const year = new Date().getFullYear();
+  const used = new Set((existingQuotes || []).map((q) => String(q?.trackingCode || '').toUpperCase()));
+  for (let i = 0; i < 40; i++) {
+    const rand = String(Math.floor(1000 + Math.random() * 9000));
+    const code = `SW-${year}-${rand}`;
+    if (!used.has(code)) return code;
+  }
+  return `SW-${year}-${String(Date.now()).slice(-4)}`;
+}
+
 app.post('/api/quotes', small, async (req, res) => {
   try {
     await initDb();
     const t = (v) => String(v ?? '').slice(0, 120);
     const b = req.body || {};
     if (!t(b.client_name) || !t(b.phone)) return res.status(400).json({ error: 'Name and phone required' });
+    const trackingCode = createTrackingCode([]);
     const row = {
       id: Date.now(),
+      trackingCode,
       client_name: t(b.client_name),
       phone: t(b.phone),
       project_type: t(b.project_type),
       budget_usd: Number(b.budget_usd) || 0,
       location: t(b.location),
       status: 'Pending',
-      date: new Date().toISOString().slice(0, 10)
+      date: new Date().toISOString().slice(0, 10),
+      progressNote: '',
+      linkedHouseCode: '',
+      stages: DEFAULT_TRACK_STAGES.map((s) => ({ ...s }))
     };
     await pool.query(
       'INSERT INTO skyworld_quotes (id, client_name, phone, project_type, budget_usd, location, status, date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
       [row.id, row.client_name, row.phone, row.project_type, row.budget_usd, row.location, row.status, row.date]
     );
+    await pool.query(
+      "INSERT INTO skyworld_kv (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2",
+      [`skyworld_track_${trackingCode}`, JSON.stringify(row)]
+    );
     res.status(201).json(row);
     notifyTelegram(row);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get('/api/track/:code', async (req, res) => {
+  try {
+    await initDb();
+    const code = String(req.params.code || '').trim().toUpperCase();
+    if (!code || code.length < 4) return res.status(400).json({ error: 'Invalid tracking code' });
+    const { rows } = await pool.query('SELECT v FROM skyworld_kv WHERE k = $1', [`skyworld_track_${code}`]);
+    const q = rows[0]?.v;
+    if (!q) return res.status(404).json({ error: 'រកមិនឃើញលេខកូដនេះទេ (Tracking code not found)' });
+    const stages = Array.isArray(q.stages) && q.stages.length > 0 ? q.stages : DEFAULT_TRACK_STAGES;
+    const done = stages.filter((s) => s.status === 'រួចរាល់').length;
+    const inProg = stages.filter((s) => s.status === 'កំពុងធ្វើ').length;
+    res.json({
+      trackingCode: code,
+      clientName: String(q.client_name || ''),
+      projectType: String(q.project_type || ''),
+      location: String(q.location || ''),
+      budgetUsd: Number(q.budget_usd) || 0,
+      status: String(q.status || 'Pending'),
+      date: String(q.date || ''),
+      progressNote: String(q.progressNote || ''),
+      linkedHouse: null,
+      progressPct: stages.length > 0 ? Math.round(((done + inProg * 0.4) / stages.length) * 100) : 0,
+      completedItems: stages.filter((s) => s.status === 'រួចរាល់'),
+      inProgressItems: stages.filter((s) => s.status === 'កំពុងធ្វើ'),
+      missingItems: stages.filter((s) => s.status !== 'រួចរាល់'),
+      stages
+    });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

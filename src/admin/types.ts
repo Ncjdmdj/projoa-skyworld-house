@@ -56,8 +56,32 @@ export interface ProjectItem {
   roomSpecs?: Room[];
 }
 
+export type QuoteStageStatus = 'មិនទាន់ធ្វើ' | 'កំពុងធ្វើ' | 'រួចរាល់';
+
+export interface QuoteProgressStage {
+  id: string;
+  name: string;
+  enName?: string;
+  status: QuoteStageStatus;
+  note?: string;
+}
+
+export function buildDefaultQuoteStages(): QuoteProgressStage[] {
+  return [
+    { id: 'design', name: 'ការរចនាប្លង់ & វាស់វែងដី', enName: 'Design & Site Survey', status: 'មិនទាន់ធ្វើ' },
+    { id: 'contract', name: 'ចុះកិច្ចសន្យា & កក់ប្រាក់', enName: 'Contract & Deposit', status: 'មិនទាន់ធ្វើ' },
+    { id: 'foundation', name: 'គ្រឹះ & បេតុងក្រោមដី', enName: 'Foundation & Footing', status: 'មិនទាន់ធ្វើ' },
+    { id: 'structure', name: 'គ្រឿងបង្គុំបេតុង សសរ & ធ្នឹម', enName: 'Structure, Columns & Beams', status: 'មិនទាន់ធ្វើ' },
+    { id: 'walls_roof', name: 'រៀបឥដ្ឋ ជញ្ជាំង & ដំបូល', enName: 'Brickwork, Walls & Roof', status: 'មិនទាន់ធ្វើ' },
+    { id: 'mep', name: 'តបណ្តាញទឹក-ភ្លើង (MEP)', enName: 'Plumbing & Electrical', status: 'មិនទាន់ធ្វើ' },
+    { id: 'finishing', name: 'បូក បៀក ការ៉ូ & លាបថ្នាំ', enName: 'Plastering, Tiles & Painting', status: 'មិនទាន់ធ្វើ' },
+    { id: 'handover', name: 'ប្រគល់ផ្ទះ & ពិនិត្យចុងក្រោយ', enName: 'Final Inspection & Handover', status: 'មិនទាន់ធ្វើ' }
+  ];
+}
+
 export interface QuoteItem {
   id: number;
+  trackingCode?: string;
   client_name: string;
   phone: string;
   project_type: string;
@@ -66,6 +90,9 @@ export interface QuoteItem {
   status: string;
   date?: string;
   notes?: string;
+  progressNote?: string;
+  linkedHouseCode?: string;
+  stages?: QuoteProgressStage[];
 }
 
 export interface CustomerRecord {
@@ -303,33 +330,69 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
 export const DEFAULT_QUOTES: QuoteItem[] = [
   {
     id: 101,
+    trackingCode: 'SW-2026-1001',
     client_name: 'Sophea Rith',
     phone: '+855 96 247 7484',
     project_type: 'Modern Villa',
     budget_usd: 120000,
     location: 'Chroy Changvar, Phnom Penh',
     status: 'Pending',
-    date: '2026-12-08'
+    date: '2026-12-08',
+    progressNote: 'ក្រុមវិស្វករកំពុងពិនិត្យទីតាំង និងរៀបចំប្លង់គំរូដំបូង។',
+    stages: [
+      { id: 'design', name: 'ការរចនាប្លង់ & វាស់វែងដី', enName: 'Design & Site Survey', status: 'កំពុងធ្វើ' },
+      { id: 'contract', name: 'ចុះកិច្ចសន្យា & កក់ប្រាក់', enName: 'Contract & Deposit', status: 'មិនទាន់ធ្វើ' },
+      { id: 'foundation', name: 'គ្រឹះ & បេតុងក្រោមដី', enName: 'Foundation & Footing', status: 'មិនទាន់ធ្វើ' },
+      { id: 'structure', name: 'គ្រឿងបង្គុំបេតុង សសរ & ធ្នឹម', enName: 'Structure, Columns & Beams', status: 'មិនទាន់ធ្វើ' },
+      { id: 'walls_roof', name: 'រៀបឥដ្ឋ ជញ្ជាំង & ដំបូល', enName: 'Brickwork, Walls & Roof', status: 'មិនទាន់ធ្វើ' },
+      { id: 'mep', name: 'តបណ្តាញទឹក-ភ្លើង (MEP)', enName: 'Plumbing & Electrical', status: 'មិនទាន់ធ្វើ' },
+      { id: 'finishing', name: 'បូក បៀក ការ៉ូ & លាបថ្នាំ', enName: 'Plastering, Tiles & Painting', status: 'មិនទាន់ធ្វើ' },
+      { id: 'handover', name: 'ប្រគល់ផ្ទះ & ពិនិត្យចុងក្រោយ', enName: 'Final Inspection & Handover', status: 'មិនទាន់ធ្វើ' }
+    ]
   },
   {
     id: 102,
+    trackingCode: 'SW-2026-1002',
     client_name: 'Dara Pich',
     phone: '+855 96 442 719',
     project_type: 'Family House',
     budget_usd: 85000,
     location: 'Sen Sok, Phnom Penh',
     status: 'Contacted',
-    date: '2026-12-05'
+    date: '2026-12-05',
+    progressNote: 'បានវាស់វែងដីរួចរាល់ កំពុងរៀបចំកិច្ចសន្យាសាងសង់។',
+    stages: [
+      { id: 'design', name: 'ការរចនាប្លង់ & វាស់វែងដី', enName: 'Design & Site Survey', status: 'រួចរាល់' },
+      { id: 'contract', name: 'ចុះកិច្ចសន្យា & កក់ប្រាក់', enName: 'Contract & Deposit', status: 'កំពុងធ្វើ' },
+      { id: 'foundation', name: 'គ្រឹះ & បេតុងក្រោមដី', enName: 'Foundation & Footing', status: 'មិនទាន់ធ្វើ' },
+      { id: 'structure', name: 'គ្រឿងបង្គុំបេតុង សសរ & ធ្នឹម', enName: 'Structure, Columns & Beams', status: 'មិនទាន់ធ្វើ' },
+      { id: 'walls_roof', name: 'រៀបឥដ្ឋ ជញ្ជាំង & ដំបូល', enName: 'Brickwork, Walls & Roof', status: 'មិនទាន់ធ្វើ' },
+      { id: 'mep', name: 'តបណ្តាញទឹក-ភ្លើង (MEP)', enName: 'Plumbing & Electrical', status: 'មិនទាន់ធ្វើ' },
+      { id: 'finishing', name: 'បូក បៀក ការ៉ូ & លាបថ្នាំ', enName: 'Plastering, Tiles & Painting', status: 'មិនទាន់ធ្វើ' },
+      { id: 'handover', name: 'ប្រគល់ផ្ទះ & ពិនិត្យចុងក្រោយ', enName: 'Final Inspection & Handover', status: 'មិនទាន់ធ្វើ' }
+    ]
   },
   {
     id: 103,
+    trackingCode: 'SW-2026-1003',
     client_name: 'Maly Sok',
     phone: '+855 12 889 321',
     project_type: 'Modern House',
     budget_usd: 68000,
     location: 'Toul Kork, Phnom Penh',
     status: 'Approved',
-    date: '2026-11-28'
+    date: '2026-11-28',
+    progressNote: 'ការងារគ្រឹះ និងសសរបេតុងរួចរាល់ហើយ កំពុងរៀបឥដ្ឋជញ្ជាំង។',
+    stages: [
+      { id: 'design', name: 'ការរចនាប្លង់ & វាស់វែងដី', enName: 'Design & Site Survey', status: 'រួចរាល់' },
+      { id: 'contract', name: 'ចុះកិច្ចសន្យា & កក់ប្រាក់', enName: 'Contract & Deposit', status: 'រួចរាល់' },
+      { id: 'foundation', name: 'គ្រឹះ & បេតុងក្រោមដី', enName: 'Foundation & Footing', status: 'រួចរាល់' },
+      { id: 'structure', name: 'គ្រឿងបង្គុំបេតុង សសរ & ធ្នឹម', enName: 'Structure, Columns & Beams', status: 'រួចរាល់' },
+      { id: 'walls_roof', name: 'រៀបឥដ្ឋ ជញ្ជាំង & ដំបូល', enName: 'Brickwork, Walls & Roof', status: 'កំពុងធ្វើ' },
+      { id: 'mep', name: 'តបណ្តាញទឹក-ភ្លើង (MEP)', enName: 'Plumbing & Electrical', status: 'មិនទាន់ធ្វើ' },
+      { id: 'finishing', name: 'បូក បៀក ការ៉ូ & លាបថ្នាំ', enName: 'Plastering, Tiles & Painting', status: 'មិនទាន់ធ្វើ' },
+      { id: 'handover', name: 'ប្រគល់ផ្ទះ & ពិនិត្យចុងក្រោយ', enName: 'Final Inspection & Handover', status: 'មិនទាន់ធ្វើ' }
+    ]
   }
 ];
 

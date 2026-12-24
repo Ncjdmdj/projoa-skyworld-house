@@ -54,9 +54,12 @@ import {
   Wallet,
   BedDouble,
   ShoppingCart,
-  User
+  User,
+  Copy,
+  Search
 } from 'lucide-react';
 import { api } from './api';
+import { HouseTrackerModal } from './HouseTrackerModal';
 import { DEFAULT_MATERIALS, normalizeMaterialsMap, getMaterialsFor, type MaterialsMap } from './materials';
 import AdminPanel from './admin/page';
 import {
@@ -1386,6 +1389,10 @@ export default function App() {
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [dbInspectorOpen, setDbInspectorOpen] = useState(false);
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
+  const [submittedTrackingCode, setSubmittedTrackingCode] = useState('');
+  const [trackingCodeCopied, setTrackingCodeCopied] = useState(false);
+  const [trackerModalOpen, setTrackerModalOpen] = useState(false);
+  const [trackerInitialCode, setTrackerInitialCode] = useState('');
   const [toastMessage, setToastMessage] = useState('');
   const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
   const [quickHouseType, setQuickHouseType] = useState('');
@@ -1769,8 +1776,13 @@ export default function App() {
       location: quoteForm.location || 'Phnom Penh, Cambodia'
     };
 
+    let generatedCode = '';
     try {
-      await api('/quotes', 'POST', { ...payload, project_type: quoteForm.project_type || 'Modern Villa' });
+      const created = (await api('/quotes', 'POST', {
+        ...payload,
+        project_type: quoteForm.project_type || 'Modern Villa'
+      })) as { trackingCode?: string } | null;
+      generatedCode = String(created?.trackingCode || '').trim().toUpperCase();
     } catch (err) {
       setToastMessage('បរាជ័យក្នុងការរក្សាទុក៖ ' + (err as Error).message);
       setTimeout(() => setToastMessage(''), 3500);
@@ -1797,13 +1809,18 @@ export default function App() {
         };
 
         setMysqlQuotes((prev) => [
-          { ...savedRow, project_type: quoteForm.project_type || 'Modern Villa' },
+          {
+            ...savedRow,
+            trackingCode: generatedCode,
+            project_type: quoteForm.project_type || 'Modern Villa'
+          },
           ...prev
         ]);
       } else {
         setMysqlQuotes((prev) => [
           {
             id: 100 + prev.length + 1,
+            trackingCode: generatedCode,
             project_type: quoteForm.project_type || 'Modern Villa',
             ...payload
           },
@@ -1814,6 +1831,7 @@ export default function App() {
       setMysqlQuotes((prev) => [
         {
           id: 100 + prev.length + 1,
+          trackingCode: generatedCode,
           project_type: quoteForm.project_type || 'Modern Villa',
           ...payload
         },
@@ -1821,11 +1839,10 @@ export default function App() {
       ]);
     }
 
+    setSubmittedTrackingCode(generatedCode);
+    setTrackingCodeCopied(false);
     setQuoteSubmitted(true);
-    setTimeout(() => {
-      setQuoteSubmitted(false);
-      setQuoteModalOpen(false);
-    }, 1500);
+    setQuoteModalOpen(true);
   };
 
   const statsList = [
@@ -1930,7 +1947,22 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setQuoteModalOpen(true)}
+              onClick={() => {
+                setTrackerInitialCode('');
+                setTrackerModalOpen(true);
+              }}
+              className="group hidden md:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 text-[#FCE49E] bg-[#12151B] hover:bg-[#191D26] border border-[#E8BE68]/55 hover:border-[#FCE49E] shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#E8BE68]/60 cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5 text-[#E8BE68] group-hover:scale-110 transition-transform shrink-0" />
+              <span>{lang === 'km' ? 'តាមដានផ្ទះ' : 'Track House'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setQuoteSubmitted(false);
+                setQuoteModalOpen(true);
+              }}
               className="group relative overflow-hidden px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 shadow-[0_4px_20px_rgba(232,190,104,0.45)] hover:brightness-110 transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#FCE49E] cursor-pointer"
             >
               <span className="relative">{t.getQuote}</span>
@@ -1991,6 +2023,18 @@ export default function App() {
               >
                 <Database className="w-4 h-4 text-[#E8BE68]" />
                 <span>API/DB</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setTrackerInitialCode('');
+                  setTrackerModalOpen(true);
+                }}
+                className="col-span-2 px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 text-[#FCE49E] bg-[#E8BE68]/10 border border-[#E8BE68]/45 cursor-pointer"
+              >
+                <Search className="w-4 h-4" />
+                <span>{lang === 'km' ? 'តាមដានវឌ្ឍនភាពផ្ទះ (Track House)' : 'Track House Progress'}</span>
               </button>
             </div>
             <a
@@ -3348,6 +3392,28 @@ export default function App() {
                     <span>{lang === 'km' ? 'បញ្ជូនព័ត៌មាន' : 'Submit Inquiry'}</span>
                   </button>
                 </form>
+
+                {submittedTrackingCode && (
+                  <div className="mt-4 rounded-xl bg-[#0A0E17] border border-[#E5B95C]/50 p-3.5 text-center space-y-2">
+                    <div className="text-[11px] text-gray-300">
+                      {lang === 'km' ? 'លេខកូដតាមដានផ្ទះចុងក្រោយរបស់អ្នក' : 'Your Latest Tracking Code'}
+                    </div>
+                    <div className="font-mono text-lg font-extrabold tracking-widest text-[#FCE49E]">
+                      {submittedTrackingCode}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTrackerInitialCode(submittedTrackingCode);
+                        setTrackerModalOpen(true);
+                      }}
+                      className="w-full py-2 rounded-lg bg-[#E5B95C]/15 hover:bg-[#E5B95C]/25 border border-[#E5B95C]/45 text-xs font-bold text-[#FCE49E] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Search className="w-3.5 h-3.5" />
+                      <span>{lang === 'km' ? 'មើលវឌ្ឍនភាពផ្ទះ' : 'Track House Progress'}</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -4585,7 +4651,10 @@ export default function App() {
             {/* Ornate Close Button Top-Right */}
             <button
               type="button"
-              onClick={() => setQuoteModalOpen(false)}
+              onClick={() => {
+                setQuoteModalOpen(false);
+                setQuoteSubmitted(false);
+              }}
               aria-label="Close Quote Modal"
               className="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-gradient-to-br from-[#0E4A26] to-[#052311] border-2 border-[#E8BE5A] text-[#FCE6A6] hover:brightness-115 flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.45)] cursor-pointer transition"
             >
@@ -4613,18 +4682,85 @@ export default function App() {
               </div>
 
               {quoteSubmitted ? (
-                <div className="py-8 text-center space-y-3">
+                <div className="py-6 text-center space-y-4">
                   <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#0C4724] to-[#052311] border-2 border-[#E6B84C] flex items-center justify-center mx-auto shadow-lg">
                     <CheckCircle2 className="w-8 h-8 text-[#FCE6A6]" />
                   </div>
-                  <h4 className="text-lg font-extrabold text-[#0B351C]">
-                    {lang === 'km' ? 'បានរក្សាទុកសំណើរបស់អ្នកដោយជោគជ័យ!' : 'Quote Request Saved!'}
-                  </h4>
-                  <p className="text-xs text-[#3C4B38] max-w-sm mx-auto leading-relaxed">
-                    {lang === 'km'
-                      ? 'ក្រុមវិស្វកររបស់យើងនៅរាជធានីភ្នំពេញ នឹងទាក់ទងទៅអ្នកវិញក្នុងពេលឆាប់ៗនេះ។'
-                      : 'Your inquiry has been stored in our database. Our Phnom Penh engineering team will contact you shortly.'}
-                  </p>
+                  <div>
+                    <h4 className="text-lg font-extrabold text-[#0B351C]">
+                      {lang === 'km' ? 'បានរក្សាទុកសំណើរបស់អ្នកដោយជោគជ័យ!' : 'Quote Request Saved!'}
+                    </h4>
+                    <p className="text-xs text-[#3C4B38] max-w-sm mx-auto leading-relaxed mt-1">
+                      {lang === 'km'
+                        ? 'សូមរក្សាលេខកូដខាងក្រោមដើម្បីតាមដានមើលថាផ្ទះរបស់អ្នកសាងសង់បានអ្វីខ្លះ និងនៅខ្វះអ្វីខ្លះ។'
+                        : 'Save this tracking code to check what has been built and what remains for your house.'}
+                    </p>
+                  </div>
+
+                  {submittedTrackingCode && (
+                    <div className="max-w-sm mx-auto rounded-2xl bg-gradient-to-b from-[#0C4724] via-[#072E16] to-[#041D0E] border-2 border-[#E6B84C] px-5 py-4 shadow-[0_10px_28px_rgba(6,38,18,0.35)] space-y-2.5">
+                      <div className="text-[11px] font-bold tracking-[0.16em] text-[#F9E195] uppercase">
+                        {lang === 'km' ? 'លេខកូដតាមដានផ្ទះរបស់អ្នក' : 'YOUR HOUSE TRACKING CODE'}
+                      </div>
+                      <div className="font-mono text-2xl sm:text-3xl font-extrabold tracking-widest text-[#FFF4C3] select-all">
+                        {submittedTrackingCode}
+                      </div>
+                      <div className="flex items-center justify-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(submittedTrackingCode).catch(() => {});
+                            setTrackingCodeCopied(true);
+                            setTimeout(() => setTrackingCodeCopied(false), 1800);
+                          }}
+                          className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#FCE6A6]/45 text-xs font-bold text-[#FCE6A6] inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          {trackingCodeCopied ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-300" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {trackingCodeCopied
+                              ? lang === 'km'
+                                ? 'បានចម្លង!'
+                                : 'Copied!'
+                              : lang === 'km'
+                              ? 'ចម្លងលេខកូដ'
+                              : 'Copy Code'}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    {submittedTrackingCode && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuoteModalOpen(false);
+                          setQuoteSubmitted(false);
+                          setTrackerInitialCode(submittedTrackingCode);
+                          setTrackerModalOpen(true);
+                        }}
+                        className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FCE49E] via-[#E8BE68] to-[#C89436] text-[#090B0E] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-lg hover:brightness-110 cursor-pointer"
+                      >
+                        <Search className="w-3.5 h-3.5" />
+                        <span>{lang === 'km' ? 'មើលវឌ្ឍនភាពផ្ទះ' : 'Track House Progress'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuoteSubmitted(false);
+                        setQuoteModalOpen(false);
+                      }}
+                      className="px-5 py-2.5 rounded-full bg-[#0C4724]/12 hover:bg-[#0C4724]/20 border border-[#0C4724]/35 text-[#0B351C] font-bold text-xs cursor-pointer"
+                    >
+                      {lang === 'km' ? 'បិទ' : 'Close'}
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleQuoteSubmit} className="space-y-3.5">
@@ -4902,6 +5038,12 @@ app.post('/api/quotes', async (req, res) => {
           </div>
         </div>
       )}
+      <HouseTrackerModal
+        open={trackerModalOpen}
+        initialCode={trackerInitialCode}
+        lang={lang === 'km' ? 'km' : 'en'}
+        onClose={() => setTrackerModalOpen(false)}
+      />
     </div>
   );
 }

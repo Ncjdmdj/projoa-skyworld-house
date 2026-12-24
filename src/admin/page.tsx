@@ -49,7 +49,10 @@ import {
   AlertTriangle,
   FileSpreadsheet,
   Sun,
-  Moon
+  Moon,
+  Copy,
+  Check,
+  Wrench
 } from 'lucide-react';
 import {
   api,
@@ -100,8 +103,11 @@ import {
   getEmployeeLevel,
   buildDefaultLedgerForProject,
   mergeLedgersWithProjects,
+  buildDefaultQuoteStages,
   type ProjectItem,
   type QuoteItem,
+  type QuoteProgressStage,
+  type QuoteStageStatus,
   type CustomerRecord,
   type EmployeeRecord,
   type FinanceRecord,
@@ -417,9 +423,15 @@ export default function AdminPanel() {
   const [selectedHouseLedgerId, setSelectedHouseLedgerId] = useState<number | null>(null);
   const [selectedHouseSubTab, setSelectedHouseSubTab] = useState<'overview' | 'payments' | 'materials'>('overview');
 
-  // Quotes filter
+  // Quotes filter & tracking progress modal
   const [quoteSearch, setQuoteSearch] = useState('');
   const [quoteStatusFilter, setQuoteStatusFilter] = useState('All');
+  const [editingProgressQuoteId, setEditingProgressQuoteId] = useState<number | null>(null);
+  const [progressStagesDraft, setProgressStagesDraft] = useState<QuoteProgressStage[]>([]);
+  const [progressNoteDraft, setProgressNoteDraft] = useState('');
+  const [progressLinkedHouseDraft, setProgressLinkedHouseDraft] = useState('');
+  const [newStageNameDraft, setNewStageNameDraft] = useState('');
+  const [copiedQuoteCodeId, setCopiedQuoteCodeId] = useState<number | null>(null);
 
   // Service form
   const [serviceForm, setServiceForm] = useState({ en: '', km: '' });
@@ -823,6 +835,54 @@ export default function AdminPanel() {
       handleStatusChange(q.id, 'Approved');
       showToast(`បានបញ្ចូល ${q.client_name} (${nextCode}) ទៅក្នុង Customers!`);
     }
+  };
+
+  const generateQuoteTrackingCode = (existing: QuoteItem[]) => {
+    const year = new Date().getFullYear();
+    const used = new Set(existing.map((item) => String(item.trackingCode || '').toUpperCase()));
+    for (let i = 0; i < 40; i++) {
+      const code = `SW-${year}-${Math.floor(1000 + Math.random() * 9000)}`;
+      if (!used.has(code)) return code;
+    }
+    return `SW-${year}-${String(Date.now()).slice(-4)}`;
+  };
+
+  const openQuoteProgressModal = (q: QuoteItem) => {
+    setEditingProgressQuoteId(q.id);
+    setProgressStagesDraft(
+      Array.isArray(q.stages) && q.stages.length > 0
+        ? q.stages.map((s) => ({ ...s }))
+        : buildDefaultQuoteStages()
+    );
+    setProgressNoteDraft(q.progressNote || '');
+    setProgressLinkedHouseDraft(q.linkedHouseCode || '');
+    setNewStageNameDraft('');
+  };
+
+  const handleSaveQuoteProgress = () => {
+    if (editingProgressQuoteId === null) return;
+    const updated = quotes.map((q) => {
+      if (q.id !== editingProgressQuoteId) return q;
+      return {
+        ...q,
+        trackingCode: q.trackingCode || generateQuoteTrackingCode(quotes),
+        linkedHouseCode: progressLinkedHouseDraft.trim(),
+        progressNote: progressNoteDraft.trim(),
+        stages: progressStagesDraft.map((s) => ({ ...s }))
+      };
+    });
+    if (writeStorage(STORAGE_KEYS.quotes, updated, showError)) {
+      setQuotes(updated);
+      setEditingProgressQuoteId(null);
+      showToast('បានរក្សាទុកវឌ្ឍនភាពផ្ទះសម្រាប់អតិថិជនរួចរាល់!');
+    }
+  };
+
+  const handleCopyQuoteCode = (q: QuoteItem) => {
+    if (!q.trackingCode) return;
+    navigator.clipboard?.writeText(q.trackingCode).catch(() => {});
+    setCopiedQuoteCodeId(q.id);
+    setTimeout(() => setCopiedQuoteCodeId((prev) => (prev === q.id ? null : prev)), 1600);
   };
 
   // Hero & Materials adders
@@ -1654,211 +1714,6 @@ export default function AdminPanel() {
                 <BudgetDonutChart projects={projects} finance={finance} />
                 <ProjectProgressLineChart projects={projects} />
               </div>
-
-              {/* Project Financial Overview Highlight Card */}
-              {primaryLedger && authUser.role !== 'staff' && (
-                <KhmerOrnateCard className="p-5 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#F6CC54]">
-                        PROJECT FINANCIAL OVERVIEW · {primaryLedger.projectCode}
-                      </div>
-                      <h2 className="text-base font-bold text-white mt-0.5">
-                        {primaryLedger.projectName} — {primaryLedger.customerName}
-                      </h2>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('construction-system')}
-                        className="px-4 py-2 rounded-full bg-[#060C1D] hover:bg-[#101D3D] border border-[#D4A738]/60 text-[#F7CE5B] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <FileSpreadsheet className="w-3.5 h-3.5" />
-                        <span>ប្រព័ន្ធផ្ទះ & កិច្ចសន្យា (.xlsx)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('project-finance')}
-                        className="px-4 py-2 rounded-full bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <span>គ្រប់គ្រងការបង់ប្រាក់ សម្ភារៈ និងចំណេញ</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-5 gap-3">
-                    <div className="rounded-xl bg-[#060C1D]/90 border border-[#D4A738]/40 p-3">
-                      <div className="text-[11px] text-slate-400">Contract Price</div>
-                      <div className="text-lg font-extrabold text-white font-mono tabular-nums mt-0.5">
-                        ${primaryLedger.contractPriceUsd.toLocaleString()}
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-[#060C1D]/90 border border-emerald-500/40 p-3">
-                      <div className="text-[11px] text-emerald-300">Paid ({primaryLedgerPaidPct}%)</div>
-                      <div className="text-lg font-extrabold text-emerald-400 font-mono tabular-nums mt-0.5">
-                        ${primaryLedgerPaid.toLocaleString()}
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-[#060C1D]/90 border border-amber-500/40 p-3">
-                      <div className="text-[11px] text-amber-300">Remaining</div>
-                      <div className="text-lg font-extrabold text-amber-400 font-mono tabular-nums mt-0.5">
-                        ${primaryLedgerRemaining.toLocaleString()}
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-[#060C1D]/90 border border-sky-500/40 p-3">
-                      <div className="text-[11px] text-sky-300">Material Cost</div>
-                      <div className="text-lg font-extrabold text-sky-400 font-mono tabular-nums mt-0.5">
-                        ${primaryLedgerMaterialCost.toLocaleString()}
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-[#060C1D]/90 border border-emerald-400/50 p-3">
-                      <div className="text-[11px] text-[#F9D66B]">ចំណេញសរុប (Net Profit)</div>
-                      <div className="text-lg font-extrabold text-emerald-400 font-mono tabular-nums mt-0.5">
-                        ${primaryLedgerProfit.toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-                </KhmerOrnateCard>
-              )}
-
-              {/* Recent Projects Table */}
-              <KhmerOrnateCard className="overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#D4A738]/25 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-bold text-[#F7CE5B]">គម្រោងសាងសង់ថ្មីៗ (Recent Projects)</h2>
-                    <p className="text-[11px] text-slate-300 mt-0.5">
-                      តាមដានទីតាំង មេការទទួលបន្ទុក វឌ្ឍនភាព និងថវិកាគម្រោង
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('projects')}
-                    className="px-4 py-2 rounded-full bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] hover:brightness-105 text-[#091022] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-[0_4px_14px_rgba(245,184,46,0.3)] transition-all cursor-pointer"
-                  >
-                    <span>បើកគម្រោងទាំងអស់</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-[#050A17]/80 text-[#E9C97B] border-b border-[#D4A738]/25">
-                      <tr>
-                        <th className="py-3 px-4 font-semibold">គម្រោង (Project)</th>
-                        <th className="py-3 px-4 font-semibold">ទីតាំង (Location)</th>
-                        <th className="py-3 px-4 font-semibold">ប្រភេទ (Type)</th>
-                        <th className="py-3 px-4 font-semibold">ប្រធានគម្រោង</th>
-                        <th className="py-3 px-4 font-semibold">ស្ថានភាព</th>
-                        <th className="py-3 px-4 font-semibold">វឌ្ឍនភាព</th>
-                        <th className="py-3 px-4 font-semibold text-right">ថវិកា (Budget)</th>
-                        <th className="py-3 px-4 font-semibold">កាលបរិច្ឆេទបញ្ចប់</th>
-                        <th className="py-3 px-4 font-semibold text-right">កែប្រែ</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#D4A738]/15">
-                      {projects.map((p, idx) => {
-                        const progress = Number(p.progress ?? (85 - idx * 18));
-                        const status = p.status || 'In Progress';
-                        const manager = p.manager || employees[idx % employees.length]?.name || 'Sokha Chan';
-                        const endDate = p.endDate || '2027-04-30';
-                        return (
-                          <tr key={p.id} className="hover:bg-[#D4A738]/5 transition-colors">
-                            <td className="py-3 px-4">
-                              <div className="flex items-center gap-3">
-                                <img
-                                  src={p.image}
-                                  alt={p.title}
-                                  referrerPolicy="no-referrer"
-                                  onError={(e) => {
-                                    (e.currentTarget as HTMLImageElement).src = '/service-1.jpg';
-                                  }}
-                                  className="w-12 h-9 rounded-md object-cover border border-[#D4A738]/50 shrink-0"
-                                />
-                                <div className="min-w-0">
-                                  <div className="font-bold text-white truncate">{p.title}</div>
-                                  <div className="text-[11px] text-slate-300 truncate">{p.khTitle}</div>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="py-3 px-4 text-slate-200">
-                              <span className="inline-flex items-center gap-1.5">
-                                <MapPin className="w-3.5 h-3.5 text-[#F6CC54] shrink-0" />
-                                <span className="truncate max-w-[150px]">{p.location}</span>
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 text-sky-400 font-semibold">{p.tag}</td>
-                            <td className="py-3 px-4 text-slate-200">{manager}</td>
-                            <td className="py-3 px-4">
-                              <span
-                                className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                                  status === 'Completed'
-                                    ? 'text-emerald-400'
-                                    : status === 'On Hold'
-                                    ? 'text-amber-400'
-                                    : 'text-emerald-400'
-                                }`}
-                              >
-                                <span
-                                  className={`w-2 h-2 rounded-full ${
-                                    status === 'Completed'
-                                      ? 'bg-emerald-400'
-                                      : status === 'On Hold'
-                                      ? 'bg-amber-400'
-                                      : 'bg-emerald-400'
-                                  }`}
-                                />
-                                <span>{status}</span>
-                              </span>
-                            </td>
-                            <td className="py-3 px-4">
-                              <div className="flex items-center gap-2 min-w-[115px]">
-                                <span className="font-mono font-bold text-white tabular-nums w-8">
-                                  {progress}%
-                                </span>
-                                <div className="flex-1 h-2 rounded-full bg-slate-800/90 overflow-hidden border border-[#D4A738]/20">
-                                  <div
-                                    className="h-full bg-gradient-to-r from-[#2563EB] to-[#38BDF8] rounded-full"
-                                    style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-                                  />
-                                </div>
-                              </div>
-                            </td>
-                            <td className="py-3 px-4 text-right font-mono font-bold text-white tabular-nums">
-                              ${Number(p.price).toLocaleString()}
-                            </td>
-                            <td className="py-3 px-4 font-mono text-slate-300 tabular-nums">{endDate}</td>
-                            <td className="py-3 px-4 text-right">
-                              <div className="inline-flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedHouseLedgerId(p.id);
-                                    setSelectedHouseSubTab(authUser.role === 'staff' ? 'materials' : 'overview');
-                                    setActiveTab('projects');
-                                  }}
-                                  className="p-2 rounded-lg bg-[#0A1328] hover:bg-[#16254A] border border-emerald-500/45 text-emerald-400 cursor-pointer transition-colors"
-                                  title="ការបង់ប្រាក់ សម្ភារៈ និងចំណេញ"
-                                >
-                                  <Calculator className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleEditClick(p)}
-                                  className="p-2 rounded-lg bg-[#0A1328] hover:bg-[#16254A] border border-[#D4A738]/60 text-[#F6CC54] cursor-pointer transition-colors"
-                                  title="កែប្រែគម្រោង"
-                                >
-                                  <Edit3 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </KhmerOrnateCard>
             </div>
           )}
 
@@ -2019,55 +1874,288 @@ export default function AdminPanel() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/70">
-                      {filteredQuotes.map((q) => (
-                        <tr key={q.id} className="hover:bg-slate-800/35 transition-colors">
-                          <td className="py-3 px-4 font-semibold text-white">{q.client_name}</td>
-                          <td className="py-3 px-4 font-mono tabular-nums text-slate-300">{q.phone}</td>
-                          <td className="py-3 px-4">
-                            <div className="font-medium text-blue-300">{q.project_type}</div>
-                            <div className="text-[11px] text-slate-400">{q.location}</div>
-                          </td>
-                          <td className="py-3 px-4 text-right font-mono font-bold text-white tabular-nums">
-                            ${Number(q.budget_usd).toLocaleString()}
-                          </td>
-                          <td className="py-3 px-4">
-                            <select
-                              value={q.status}
-                              onChange={(e) => handleStatusChange(q.id, e.target.value)}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white focus:border-blue-500 focus:outline-none"
-                            >
-                              <option value="Pending">Pending (រង់ចាំពិនិត្យ)</option>
-                              <option value="Contacted">Contacted (បានទាក់ទងរួច)</option>
-                              <option value="Approved">Approved (អនុម័តសាងសង់)</option>
-                            </select>
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <div className="inline-flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleConvertQuoteToCustomer(q)}
-                                className="px-2.5 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
-                                title="បញ្ចូលទៅក្នុង Customers"
+                      {filteredQuotes.map((q) => {
+                        const stageList =
+                          Array.isArray(q.stages) && q.stages.length > 0
+                            ? q.stages
+                            : [];
+                        const doneCount = stageList.filter((s) => s.status === 'រួចរាល់').length;
+                        return (
+                          <tr key={q.id} className="hover:bg-slate-800/35 transition-colors">
+                            <td className="py-3 px-4">
+                              <div className="font-semibold text-white">{q.client_name}</div>
+                              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                {q.trackingCode ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyQuoteCode(q)}
+                                    className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold inline-flex items-center gap-1 hover:bg-amber-500/25 cursor-pointer"
+                                    title="ចម្លងលេខកូដតាមដាន"
+                                  >
+                                    <span>{q.trackingCode}</span>
+                                    {copiedQuoteCodeId === q.id ? (
+                                      <Check className="w-2.5 h-2.5 text-emerald-400" />
+                                    ) : (
+                                      <Copy className="w-2.5 h-2.5" />
+                                    )}
+                                  </button>
+                                ) : (
+                                  <span className="text-[10px] text-slate-500">គ្មានលេខកូដ</span>
+                                )}
+                                {q.linkedHouseCode ? (
+                                  <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono text-[10px]">
+                                    {q.linkedHouseCode}
+                                  </span>
+                                ) : stageList.length > 0 ? (
+                                  <span className="text-[10px] text-slate-400 font-mono">
+                                    {doneCount}/{stageList.length} រួចរាល់
+                                  </span>
+                                ) : null}
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 font-mono tabular-nums text-slate-300">{q.phone}</td>
+                            <td className="py-3 px-4">
+                              <div className="font-medium text-blue-300">{q.project_type}</div>
+                              <div className="text-[11px] text-slate-400">{q.location}</div>
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono font-bold text-white tabular-nums">
+                              ${Number(q.budget_usd).toLocaleString()}
+                            </td>
+                            <td className="py-3 px-4">
+                              <select
+                                value={q.status}
+                                onChange={(e) => handleStatusChange(q.id, e.target.value)}
+                                className="px-2.5 py-1.5 rounded-lg bg-[#0B1120] border border-slate-700 text-xs text-white focus:border-blue-500 focus:outline-none"
                               >
-                                <UserCheck className="w-3.5 h-3.5" />
-                                <span>បង្កើតអតិថិជន</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteQuote(q.id)}
-                                className="p-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
-                                title="លុប"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                                <option value="Pending">Pending (រង់ចាំពិនិត្យ)</option>
+                                <option value="Contacted">Contacted (បានទាក់ទងរួច)</option>
+                                <option value="Approved">Approved (អនុម័តសាងសង់)</option>
+                              </select>
+                            </td>
+                            <td className="py-3 px-4 text-right">
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => openQuoteProgressModal(q)}
+                                  className="px-2.5 py-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                  title="កែប្រែវឌ្ឍនភាពផ្ទះ"
+                                >
+                                  <Wrench className="w-3.5 h-3.5" />
+                                  <span>វឌ្ឍនភាពផ្ទះ</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleConvertQuoteToCustomer(q)}
+                                  className="px-2.5 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                  title="បញ្ចូលទៅក្នុង Customers"
+                                >
+                                  <UserCheck className="w-3.5 h-3.5" />
+                                  <span>បង្កើតអតិថិជន</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteQuote(q.id)}
+                                  className="p-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
+                                  title="លុប"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
               </div>
+
+              {editingProgressQuoteId !== null && (() => {
+                const targetQuote = quotes.find((item) => item.id === editingProgressQuoteId);
+                if (!targetQuote) return null;
+                return (
+                  <div
+                    className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+                    onClick={() => setEditingProgressQuoteId(null)}
+                  >
+                    <div
+                      className="w-full max-w-2xl rounded-2xl bg-[#0B152E] border border-[#D4A738]/70 shadow-2xl overflow-hidden my-auto"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="px-5 py-4 border-b border-[#D4A738]/30 flex items-center justify-between gap-3">
+                        <div>
+                          <h3 className="text-base font-bold text-white">
+                            គ្រប់គ្រងវឌ្ឍនភាពផ្ទះ — {targetQuote.client_name}
+                          </h3>
+                          <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                            {targetQuote.trackingCode || 'នឹងបង្កើតលេខកូដស្វ័យប្រវត្តិពេលរក្សាទុក'} ·{' '}
+                            {targetQuote.project_type}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setEditingProgressQuoteId(null)}
+                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                              ភ្ជាប់ទៅផ្ទះជាក់ស្តែង (ទាញការងារស្វ័យប្រវត្តិ)
+                            </label>
+                            <select
+                              value={progressLinkedHouseDraft}
+                              onChange={(e) => setProgressLinkedHouseDraft(e.target.value)}
+                              className="w-full px-3 py-2 rounded-lg bg-[#050A17] border border-slate-700 text-xs text-white focus:border-[#D4A738] focus:outline-none"
+                            >
+                              <option value="">-- មិនភ្ជាប់ (ប្រើបញ្ជីខាងក្រោម) --</option>
+                              {houses.map((h) => (
+                                <option key={h.id} value={h.houseCode}>
+                                  {h.houseCode} — {h.houseName}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                              កំណត់ចំណាំពីវិស្វករ (បង្ហាញដល់ភ្ញៀវ)
+                            </label>
+                            <input
+                              type="text"
+                              value={progressNoteDraft}
+                              onChange={(e) => setProgressNoteDraft(e.target.value)}
+                              placeholder="ឧ. ចាក់គ្រឹះរួចរាល់ កំពុងចាប់ផ្តើមសសរជាន់ទី១..."
+                              className="w-full px-3 py-2 rounded-lg bg-[#050A17] border border-slate-700 text-xs text-white focus:border-[#D4A738] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-[#F9D769]">
+                              ដំណាក់កាលសាងសង់ (រួចរាល់ vs នៅខ្វះ)
+                            </span>
+                            {progressLinkedHouseDraft && (
+                              <span className="text-[11px] text-sky-300">
+                                * ពេលភ្ជាប់ផ្ទះ អតិថិជននឹងឃើញកិច្ចការសាងសង់ផ្ទាល់ពី Construction Tasks
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="space-y-2">
+                            {progressStagesDraft.map((stage, idx) => (
+                              <div
+                                key={stage.id}
+                                className="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-lg bg-[#050A17]/90 border border-slate-800"
+                              >
+                                <input
+                                  type="text"
+                                  value={stage.name}
+                                  onChange={(e) =>
+                                    setProgressStagesDraft((prev) =>
+                                      prev.map((item, i) =>
+                                        i === idx ? { ...item, name: e.target.value } : item
+                                      )
+                                    )
+                                  }
+                                  className="flex-1 min-w-[160px] px-2.5 py-1.5 rounded bg-[#0B152E] border border-slate-700 text-xs text-white focus:border-[#D4A738] focus:outline-none"
+                                />
+                                <select
+                                  value={stage.status}
+                                  onChange={(e) =>
+                                    setProgressStagesDraft((prev) =>
+                                      prev.map((item, i) =>
+                                        i === idx
+                                          ? { ...item, status: e.target.value as QuoteStageStatus }
+                                          : item
+                                      )
+                                    )
+                                  }
+                                  className={`px-2.5 py-1.5 rounded border text-xs font-semibold focus:outline-none ${
+                                    stage.status === 'រួចរាល់'
+                                      ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300'
+                                      : stage.status === 'កំពុងធ្វើ'
+                                      ? 'bg-amber-950/60 border-amber-500/50 text-amber-300'
+                                      : 'bg-slate-900 border-slate-700 text-slate-300'
+                                  }`}
+                                >
+                                  <option value="មិនទាន់ធ្វើ">មិនទាន់ធ្វើ</option>
+                                  <option value="កំពុងធ្វើ">កំពុងធ្វើ</option>
+                                  <option value="រួចរាល់">រួចរាល់</option>
+                                </select>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setProgressStagesDraft((prev) =>
+                                      prev.filter((_, i) => i !== idx)
+                                    )
+                                  }
+                                  className="p-1.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
+                                  title="លុបដំណាក់កាល"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="flex items-center gap-2 pt-1">
+                            <input
+                              type="text"
+                              value={newStageNameDraft}
+                              onChange={(e) => setNewStageNameDraft(e.target.value)}
+                              placeholder="បន្ថែមដំណាក់កាលថ្មី ឧ. របងជុំវិញផ្ទះ..."
+                              className="flex-1 px-3 py-2 rounded-lg bg-[#050A17] border border-slate-700 text-xs text-white focus:border-[#D4A738] focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const trimmed = newStageNameDraft.trim();
+                                if (!trimmed) return;
+                                setProgressStagesDraft((prev) => [
+                                  ...prev,
+                                  {
+                                    id: `custom-${Date.now()}`,
+                                    name: trimmed,
+                                    status: 'មិនទាន់ធ្វើ'
+                                  }
+                                ]);
+                                setNewStageNameDraft('');
+                              }}
+                              className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>បន្ថែម</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+                          <button
+                            type="button"
+                            onClick={() => setEditingProgressQuoteId(null)}
+                            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer"
+                          >
+                            បោះបង់
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleSaveQuoteProgress}
+                            className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#E69D14] via-[#F9D769] to-[#DF9510] text-[#091022] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Save className="w-3.5 h-3.5" />
+                            <span>រក្សាទុកវឌ្ឍនភាព</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 

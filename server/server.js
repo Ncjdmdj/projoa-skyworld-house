@@ -416,25 +416,142 @@ app.delete('/api/data', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/quotes', limit(5), small, (req, res) => {
+const DEFAULT_TRACK_STAGES = [
+  { id: 'design', name: 'ការរចនាប្លង់ & វាស់វែងដី', enName: 'Design & Site Survey', status: 'មិនទាន់ធ្វើ' },
+  { id: 'contract', name: 'ចុះកិច្ចសន្យា & កក់ប្រាក់', enName: 'Contract & Deposit', status: 'មិនទាន់ធ្វើ' },
+  { id: 'foundation', name: 'គ្រឹះ & បេតុងក្រោមដី', enName: 'Foundation & Footing', status: 'មិនទាន់ធ្វើ' },
+  { id: 'structure', name: 'គ្រឿងបង្គុំបេតុង សសរ & ធ្នឹម', enName: 'Structure, Columns & Beams', status: 'មិនទាន់ធ្វើ' },
+  { id: 'walls_roof', name: 'រៀបឥដ្ឋ ជញ្ជាំង & ដំបូល', enName: 'Brickwork, Walls & Roof', status: 'មិនទាន់ធ្វើ' },
+  { id: 'mep', name: 'តបណ្តាញទឹក-ភ្លើង (MEP)', enName: 'Plumbing & Electrical', status: 'មិនទាន់ធ្វើ' },
+  { id: 'finishing', name: 'បូក បៀក ការ៉ូ & លាបថ្នាំ', enName: 'Plastering, Tiles & Painting', status: 'មិនទាន់ធ្វើ' },
+  { id: 'handover', name: 'ប្រគល់ផ្ទះ & ពិនិត្យចុងក្រោយ', enName: 'Final Inspection & Handover', status: 'មិនទាន់ធ្វើ' }
+];
+
+function createTrackingCode(existingQuotes) {
+  const year = new Date().getFullYear();
+  const used = new Set(
+    (existingQuotes || []).map((q) => String(q?.trackingCode || '').toUpperCase())
+  );
+  for (let i = 0; i < 40; i++) {
+    const rand = String(Math.floor(1000 + Math.random() * 9000));
+    const code = `SW-${year}-${rand}`;
+    if (!used.has(code)) return code;
+  }
+  return `SW-${year}-${String(Date.now()).slice(-4)}`;
+}
+
+function buildPublicTrackPayload(q) {
+  const houses = Array.isArray(db.data?.skyworld_admin_houses)
+    ? db.data.skyworld_admin_houses
+    : [];
+  const tasks = Array.isArray(db.data?.skyworld_admin_construction_tasks)
+    ? db.data.skyworld_admin_construction_tasks
+    : [];
+
+  const linkedCode = String(q.linkedHouseCode || '').trim();
+  const linkedHouse = linkedCode
+    ? houses.find((h) => String(h.houseCode || '').toUpperCase() === linkedCode.toUpperCase())
+    : null;
+  const linkedTasks = linkedHouse
+    ? tasks.filter((t) => String(t.houseCode || '').toUpperCase() === linkedCode.toUpperCase())
+    : [];
+
+  const stages =
+    linkedTasks.length > 0
+      ? linkedTasks.map((t, idx) => ({
+          id: String(t.id || t.taskCode || idx),
+          name: String(t.phaseName || t.taskCode || 'ការងារសាងសង់'),
+          enName: t.assignedTeam ? `Team: ${t.assignedTeam}` : '',
+          status:
+            t.status === 'រួចរាល់'
+              ? 'រួចរាល់'
+              : t.status === 'កំពុងធ្វើ'
+              ? 'កំពុងធ្វើ'
+              : 'មិនទាន់ធ្វើ',
+          completionPct: Number(t.completionPct || 0),
+          note: String(t.notes || '')
+        }))
+      : Array.isArray(q.stages) && q.stages.length > 0
+      ? q.stages
+      : DEFAULT_TRACK_STAGES.map((s) => ({ ...s }));
+
+  const doneCount = stages.filter((s) => s.status === 'រួចរាល់').length;
+  const inProgressCount = stages.filter((s) => s.status === 'កំពុងធ្វើ').length;
+  const progressPct =
+    linkedTasks.length > 0
+      ? Math.round(
+          linkedTasks.reduce((sum, t) => sum + Number(t.completionPct || 0), 0) /
+            linkedTasks.length
+        )
+      : stages.length > 0
+      ? Math.round(((doneCount + inProgressCount * 0.4) / stages.length) * 100)
+      : 0;
+
+  return {
+    trackingCode: String(q.trackingCode || ''),
+    clientName: String(q.client_name || ''),
+    projectType: String(q.project_type || ''),
+    location: String(q.location || ''),
+    budgetUsd: Number(q.budget_usd) || 0,
+    status: String(q.status || 'Pending'),
+    date: String(q.date || ''),
+    progressNote: String(q.progressNote || ''),
+    linkedHouse: linkedHouse
+      ? {
+          houseCode: linkedHouse.houseCode,
+          houseName: linkedHouse.houseName,
+          buildStatus: linkedHouse.buildStatus,
+          zone: linkedHouse.zone,
+          lotNo: linkedHouse.lotNo,
+          targetEndDate: linkedHouse.targetEndDate
+        }
+      : null,
+    progressPct: Math.max(0, Math.min(100, progressPct)),
+    completedItems: stages.filter((s) => s.status === 'រួចរាល់'),
+    inProgressItems: stages.filter((s) => s.status === 'កំពុងធ្វើ'),
+    missingItems: stages.filter((s) => s.status !== 'រួចរាល់'),
+    stages
+  };
+}
+
+app.post('/api/quotes', limit(15), small, (req, res) => {
   const t = (v) => String(v ?? '').slice(0, 120);
   const b = req.body || {};
   if (!t(b.client_name) || !t(b.phone))
     return res.status(400).json({ error: 'Name and phone required' });
+  const trackingCode = createTrackingCode(db.quotes);
   const row = {
     id: Date.now(),
+    trackingCode,
     client_name: t(b.client_name),
     phone: t(b.phone),
     project_type: t(b.project_type),
     budget_usd: Number(b.budget_usd) || 0,
     location: t(b.location),
     status: 'Pending',
-    date: new Date().toISOString().slice(0, 10)
+    date: new Date().toISOString().slice(0, 10),
+    progressNote: '',
+    linkedHouseCode: '',
+    stages: DEFAULT_TRACK_STAGES.map((s) => ({ ...s }))
   };
   db.quotes = [row, ...(db.quotes || [])];
   save();
   res.status(201).json(row);
   notifyTelegram(row);
+});
+
+app.get('/api/track/:code', (req, res) => {
+  const code = String(req.params.code || '').trim().toUpperCase();
+  if (!code || code.length < 4) {
+    return res.status(400).json({ error: 'Invalid tracking code' });
+  }
+  const found = (db.quotes || []).find(
+    (q) => String(q?.trackingCode || '').trim().toUpperCase() === code
+  );
+  if (!found) {
+    return res.status(404).json({ error: 'រកមិនឃើញលេខកូដនេះទេ (Tracking code not found)' });
+  }
+  res.json(buildPublicTrackPayload(found));
 });
 
 app.get('/api/quotes', requireAuth, (req, res) => res.json(db.quotes || []));
