@@ -47,7 +47,9 @@ import {
   Calculator,
   Package,
   AlertTriangle,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Sun,
+  Moon
 } from 'lucide-react';
 import {
   api,
@@ -93,6 +95,8 @@ import {
   DEFAULT_CONTRACT_PAYMENTS,
   DEFAULT_CONSTRUCTION_EXPENSES,
   DEFAULT_CONSTRUCTION_TASKS,
+  DEFAULT_CONTRACT_REPORTS,
+  DEFAULT_REPORT_RECEIPTS,
   getEmployeeLevel,
   buildDefaultLedgerForProject,
   mergeLedgersWithProjects,
@@ -107,6 +111,8 @@ import {
   type MaterialInventoryItem,
   type HouseUnitRecord,
   type ContractRecord,
+  type ContractReportRecord,
+  type ReportReceiptRecord,
   type ContractPaymentRecord,
   type ConstructionExpenseRecord,
   type ConstructionTaskRecord,
@@ -128,6 +134,8 @@ import {
 } from './ManagementViews';
 import { ProjectFinanceView } from './ProjectFinanceView';
 import { ConstructionWorkbookView } from './ConstructionWorkbookView';
+import { ContractReportSheetView } from './ContractReportSheetView';
+import { ReportReceiptsSheetView } from './ReportReceiptsSheetView';
 import {
   ChampaFlowerClusterSVG,
   KhmerOrnateCard,
@@ -315,6 +323,25 @@ export default function AdminPanel() {
   const [globalSearch, setGlobalSearch] = useState('');
   const [saveToast, setSaveToast] = useState('');
   const [errorToast, setErrorToast] = useState('');
+  const [themeMode, setThemeMode] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('skyworld_admin_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  const toggleThemeMode = () => {
+    setThemeMode((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('skyworld_admin_theme', next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const [projects, setProjects] = useState<ProjectItem[]>(() =>
     readStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS)
@@ -357,6 +384,12 @@ export default function AdminPanel() {
   );
   const [constructionTasks, setConstructionTasks] = useState<ConstructionTaskRecord[]>(() =>
     readStorage(STORAGE_KEYS.constructionTasks, DEFAULT_CONSTRUCTION_TASKS)
+  );
+  const [contractReports, setContractReports] = useState<ContractReportRecord[]>(() =>
+    readStorage(STORAGE_KEYS.contractReports, DEFAULT_CONTRACT_REPORTS)
+  );
+  const [reportReceipts, setReportReceipts] = useState<ReportReceiptRecord[]>(() =>
+    readStorage(STORAGE_KEYS.reportReceipts, DEFAULT_REPORT_RECEIPTS)
   );
 
   const [rates, setRates] = useState(() => readStorage(STORAGE_KEYS.rates, DEFAULT_RATES));
@@ -486,6 +519,8 @@ export default function AdminPanel() {
         readStorage(STORAGE_KEYS.constructionExpenses, DEFAULT_CONSTRUCTION_EXPENSES)
       );
       setConstructionTasks(readStorage(STORAGE_KEYS.constructionTasks, DEFAULT_CONSTRUCTION_TASKS));
+      setContractReports(readStorage(STORAGE_KEYS.contractReports, DEFAULT_CONTRACT_REPORTS));
+      setReportReceipts(readStorage(STORAGE_KEYS.reportReceipts, DEFAULT_REPORT_RECEIPTS));
       setRates(readStorage(STORAGE_KEYS.rates, DEFAULT_RATES));
       setHeroSlides(readStorage(STORAGE_KEYS.hero, DEFAULT_HERO_SLIDES));
       setServices(readStorage(STORAGE_KEYS.services, DEFAULT_SERVICES));
@@ -859,6 +894,8 @@ export default function AdminPanel() {
     setContractPayments(DEFAULT_CONTRACT_PAYMENTS);
     setConstructionExpenses(DEFAULT_CONSTRUCTION_EXPENSES);
     setConstructionTasks(DEFAULT_CONSTRUCTION_TASKS);
+    setContractReports(DEFAULT_CONTRACT_REPORTS);
+    setReportReceipts(DEFAULT_REPORT_RECEIPTS);
     setRates(DEFAULT_RATES);
     setHeroSlides(DEFAULT_HERO_SLIDES);
     setServices(DEFAULT_SERVICES);
@@ -873,7 +910,28 @@ export default function AdminPanel() {
 
   if (!isAuthenticated || !authUser) {
     return (
-      <div className="min-h-screen bg-[#040814] text-white flex items-center justify-center p-4">
+      <div
+        data-admin-theme={themeMode}
+        className="min-h-screen bg-[#040814] text-white flex items-center justify-center p-4 relative"
+      >
+        <button
+          type="button"
+          onClick={toggleThemeMode}
+          title={themeMode === 'light' ? 'ប្ដូរទៅពណ៌ដើម' : 'ប្ដូរទៅពណ៌ស'}
+          className="fixed top-4 right-4 z-40 px-3.5 py-2 rounded-full bg-[#091228] border border-[#D4A738]/75 hover:bg-[#132142] text-xs font-semibold text-[#F6CC54] flex items-center gap-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.4)] transition-colors cursor-pointer whitespace-nowrap"
+        >
+          {themeMode === 'light' ? (
+            <>
+              <Moon className="w-3.5 h-3.5" />
+              <span>ពណ៌ដើម</span>
+            </>
+          ) : (
+            <>
+              <Sun className="w-3.5 h-3.5" />
+              <span>ពណ៌ស</span>
+            </>
+          )}
+        </button>
         <KhmerOrnateCard showFlower className="w-full max-w-md p-8">
           <div className="flex flex-col items-center mb-5">
             <div className="w-full h-28 rounded-xl overflow-hidden border border-[#D4A738]/75 shadow-[0_6px_20px_rgba(212,167,56,0.22)] mb-3 relative bg-[#081024]">
@@ -1049,6 +1107,20 @@ export default function AdminPanel() {
       icon: FileSpreadsheet,
       badge: houses.length
     },
+    {
+      id: 'contract-report',
+      label: 'Construction Report',
+      khSub: 'បញ្ជីកិច្ចសន្យា (27 Columns)',
+      icon: ClipboardList,
+      badge: contractReports.length
+    },
+    {
+      id: 'report-receipts',
+      label: 'Payment Receipts',
+      khSub: 'បញ្ជីទទួលប្រាក់ (11 Columns)',
+      icon: Wallet,
+      badge: reportReceipts.length
+    },
     { id: 'customers', label: 'Customers', khSub: 'គ្រប់គ្រងអតិថិជន', icon: Users },
     {
       id: 'quotes',
@@ -1131,6 +1203,7 @@ export default function AdminPanel() {
 
   return (
     <div
+      data-admin-theme={themeMode}
       className={`min-h-screen w-full bg-[#040814] text-slate-100 relative ${
         isNarrowScreen && mobileScaleMode === 'fit'
           ? 'overflow-x-hidden'
@@ -1209,15 +1282,6 @@ export default function AdminPanel() {
         <div className="relative px-4 pt-3 pb-2 flex-1 overflow-y-auto">
 
           <div className="flex flex-col items-center text-center pb-3 mb-3 border-b border-[#D4A738]/30">
-            <div className="w-full h-24 rounded-xl overflow-hidden border border-[#D4A738]/75 shadow-[0_4px_16px_rgba(212,167,56,0.22)] mb-2.5 relative bg-[#081024]">
-              <img
-                src="/assets/aistudio/image_15f6c25e.png"
-                alt="Angkor Wat Cambodia"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#081024]/70 via-transparent to-transparent" />
-            </div>
             <div className="text-base font-extrabold tracking-wide text-[#F9D66B] leading-tight mt-0.5">
               SKYWORLD PRO
             </div>
@@ -1344,6 +1408,26 @@ export default function AdminPanel() {
                   <option value="year" className="bg-[#0A1328]">Full Year 2026</option>
                 </select>
               </div>
+
+              <button
+                type="button"
+                onClick={toggleThemeMode}
+                aria-label={themeMode === 'light' ? 'ប្ដូរទៅពណ៌ដើម' : 'ប្ដូរទៅពណ៌ស'}
+                title={themeMode === 'light' ? 'ប្ដូរទៅពណ៌ដើម' : 'ប្ដូរទៅពណ៌ស'}
+                className="h-10 px-3.5 rounded-full border bg-[#091228] border-[#D4A738]/75 text-[#F6CC54] hover:bg-[#132142] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
+              >
+                {themeMode === 'light' ? (
+                  <>
+                    <Moon className="w-3.5 h-3.5 shrink-0" />
+                    <span>ពណ៌ដើម</span>
+                  </>
+                ) : (
+                  <>
+                    <Sun className="w-3.5 h-3.5 shrink-0" />
+                    <span>ពណ៌ស</span>
+                  </>
+                )}
+              </button>
 
               <button
                 type="button"
@@ -1786,6 +1870,8 @@ export default function AdminPanel() {
               houses={houses}
               customers={customers}
               contracts={contracts}
+              contractReports={contractReports}
+              reportReceipts={reportReceipts}
               contractPayments={contractPayments}
               constructionExpenses={constructionExpenses}
               constructionTasks={constructionTasks}
@@ -1802,6 +1888,14 @@ export default function AdminPanel() {
               onSaveContracts={(next) => {
                 if (writeStorage(STORAGE_KEYS.contracts, next, showError)) setContracts(next);
               }}
+              onSaveContractReports={(next) => {
+                if (writeStorage(STORAGE_KEYS.contractReports, next, showError))
+                  setContractReports(next);
+              }}
+              onSaveReportReceipts={(next) => {
+                if (writeStorage(STORAGE_KEYS.reportReceipts, next, showError))
+                  setReportReceipts(next);
+              }}
               onSavePayments={(next) => {
                 if (writeStorage(STORAGE_KEYS.contractPayments, next, showError))
                   setContractPayments(next);
@@ -1813,6 +1907,38 @@ export default function AdminPanel() {
               onSaveTasks={(next) => {
                 if (writeStorage(STORAGE_KEYS.constructionTasks, next, showError))
                   setConstructionTasks(next);
+              }}
+              showToast={showToast}
+            />
+          )}
+
+          {/* ================================================================
+              1C. CONSTRUCTION REPORT (បញ្ជីកិច្ចសន្យា · 27 Columns)
+             ================================================================ */}
+          {activeTab === 'contract-report' && (
+            <ContractReportSheetView
+              records={contractReports}
+              receipts={reportReceipts}
+              currentRole={authUser.role}
+              onSaveRecords={(next) => {
+                if (writeStorage(STORAGE_KEYS.contractReports, next, showError))
+                  setContractReports(next);
+              }}
+              showToast={showToast}
+            />
+          )}
+
+          {/* ================================================================
+              1D. PAYMENT RECEIPTS (បញ្ជីទទួលប្រាក់ · 11 Columns)
+             ================================================================ */}
+          {activeTab === 'report-receipts' && (
+            <ReportReceiptsSheetView
+              receipts={reportReceipts}
+              contracts={contractReports}
+              currentRole={authUser.role}
+              onSaveReceipts={(next) => {
+                if (writeStorage(STORAGE_KEYS.reportReceipts, next, showError))
+                  setReportReceipts(next);
               }}
               showToast={showToast}
             />

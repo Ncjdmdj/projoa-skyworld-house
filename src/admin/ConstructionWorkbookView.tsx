@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { KhmerOrnateCard } from './KhmerTheme';
 import { CustomersView } from './ManagementViews';
+import { ContractReportSheetView } from './ContractReportSheetView';
+import { ReportReceiptsSheetView } from './ReportReceiptsSheetView';
 import {
   buildStandardTasksForHouse,
   computeContractMetrics,
@@ -35,6 +37,8 @@ import {
   type ContractPaymentRecord,
   type ContractPaymentType,
   type ContractRecord,
+  type ContractReportRecord,
+  type ReportReceiptRecord,
   type ContractStatus,
   type CustomerRecord,
   type EmployeeRecord,
@@ -44,7 +48,15 @@ import {
   type ProjectItem
 } from './types';
 
-type WorkbookSheet = 'summary' | 'houses' | 'customers' | 'contracts' | 'payments' | 'costs';
+type WorkbookSheet =
+  | 'summary'
+  | 'contract_report'
+  | 'report_receipts'
+  | 'houses'
+  | 'customers'
+  | 'contracts'
+  | 'payments'
+  | 'costs';
 
 function fmtUsd(amount: number): string {
   const n = Number(amount || 0);
@@ -101,6 +113,8 @@ export function ConstructionWorkbookView({
   houses,
   customers,
   contracts,
+  contractReports,
+  reportReceipts,
   contractPayments,
   constructionExpenses,
   constructionTasks,
@@ -111,6 +125,8 @@ export function ConstructionWorkbookView({
   onSaveHouses,
   onSaveCustomers,
   onSaveContracts,
+  onSaveContractReports,
+  onSaveReportReceipts,
   onSavePayments,
   onSaveExpenses,
   onSaveTasks,
@@ -119,6 +135,8 @@ export function ConstructionWorkbookView({
   houses: HouseUnitRecord[];
   customers: CustomerRecord[];
   contracts: ContractRecord[];
+  contractReports: ContractReportRecord[];
+  reportReceipts: ReportReceiptRecord[];
   contractPayments: ContractPaymentRecord[];
   constructionExpenses: ConstructionExpenseRecord[];
   constructionTasks: ConstructionTaskRecord[];
@@ -129,6 +147,8 @@ export function ConstructionWorkbookView({
   onSaveHouses: (next: HouseUnitRecord[]) => void;
   onSaveCustomers: (next: CustomerRecord[]) => void;
   onSaveContracts: (next: ContractRecord[]) => void;
+  onSaveContractReports: (next: ContractReportRecord[]) => void;
+  onSaveReportReceipts: (next: ReportReceiptRecord[]) => void;
   onSavePayments: (next: ContractPaymentRecord[]) => void;
   onSaveExpenses: (next: ConstructionExpenseRecord[]) => void;
   onSaveTasks: (next: ConstructionTaskRecord[]) => void;
@@ -627,6 +647,20 @@ export function ConstructionWorkbookView({
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: 'summary', label: 'របាយការណ៍សរុប', en: 'Construction Report', icon: BarChart3 },
+    {
+      id: 'contract_report',
+      label: 'បញ្ជីកិច្ចសន្យា (Report)',
+      en: 'Construction Report Sheet',
+      count: contractReports.length,
+      icon: FileSpreadsheet
+    },
+    {
+      id: 'report_receipts',
+      label: 'បញ្ជីទទួលប្រាក់ (Report)',
+      en: 'Payment Receipts Sheet',
+      count: reportReceipts.length,
+      icon: Receipt
+    },
     { id: 'houses', label: 'បញ្ជីផ្ទះ', en: 'Houses (HSE)', count: houses.length, icon: Building2 },
     { id: 'customers', label: 'បញ្ជីអតិថិជន', en: 'Customers (CUS)', count: customers.length, icon: Users },
     { id: 'contracts', label: 'បញ្ជីកិច្ចសន្យា', en: 'Contracts (CTR)', count: contracts.length, icon: FileText },
@@ -754,6 +788,32 @@ export function ConstructionWorkbookView({
           })}
         </div>
       </KhmerOrnateCard>
+
+      {/* ====================================================================
+          SHEET 1B: CONSTRUCTION REPORT CONTRACT SHEET (27 Columns)
+         ==================================================================== */}
+      {activeSheet === 'contract_report' && (
+        <ContractReportSheetView
+          records={contractReports}
+          receipts={reportReceipts}
+          currentRole={currentRole}
+          onSaveRecords={onSaveContractReports}
+          showToast={showToast}
+        />
+      )}
+
+      {/* ====================================================================
+          SHEET 1C: PAYMENT RECEIPTS REPORT SHEET (11 Columns)
+         ==================================================================== */}
+      {activeSheet === 'report_receipts' && (
+        <ReportReceiptsSheetView
+          receipts={reportReceipts}
+          contracts={contractReports}
+          currentRole={currentRole}
+          onSaveReceipts={onSaveReportReceipts}
+          showToast={showToast}
+        />
+      )}
 
       {/* ====================================================================
           SHEET 1: SUMMARY REPORT (របាយការណ៍សរុប)

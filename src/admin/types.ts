@@ -26,7 +26,9 @@ export const STORAGE_KEYS = {
   contracts: 'skyworld_admin_contracts',
   contractPayments: 'skyworld_admin_contract_payments',
   constructionExpenses: 'skyworld_admin_construction_expenses',
-  constructionTasks: 'skyworld_admin_construction_tasks'
+  constructionTasks: 'skyworld_admin_construction_tasks',
+  contractReports: 'skyworld_admin_contract_reports',
+  reportReceipts: 'skyworld_admin_report_receipts'
 };
 
 export interface ProjectItem {
@@ -1907,5 +1909,373 @@ export function computeHouseMetrics(
     autoProgressPct
   };
 }
+
+export type ContractReportStatus = 'បញ្ចប់' | 'កំពុងសាង' | 'ផ្អាក' | '';
+
+export interface ContractReportRecord {
+  id: number;
+  projectCode: string;
+  customerCode: string;
+  customerName: string;
+  constructionCode: string;
+  workNameEn: string;
+  contractWorkKh: string;
+  category: string;
+  saleName: string;
+  unit: string;
+  qty: number | '';
+  unitSize: number | '';
+  contractValueUsd: number;
+  receivedUsd: number;
+  commissionUsd: number;
+  commissionPaidUsd: number;
+  constructionCostUsd: number;
+  contractDate: string; // YYYY-MM-DD
+  etdDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  status: ContractReportStatus;
+  contractType: string;
+  isOverhead?: boolean;
+  notes: string;
+}
+
+export const DEFAULT_CONTRACT_REPORTS: ContractReportRecord[] = [
+  {
+    id: 9001,
+    projectCode: 'PRJ-2026-OH-001',
+    customerCode: 'CUS-0001',
+    customerName: 'SNT&SW',
+    constructionCode: '',
+    workNameEn: '',
+    contractWorkKh: 'ចំណាយប្រតិបត្តិការក្រុមហ៊ុន',
+    category: '',
+    saleName: '',
+    unit: '',
+    qty: '',
+    unitSize: '',
+    contractValueUsd: 0,
+    receivedUsd: 0,
+    commissionUsd: 0,
+    commissionPaidUsd: 0,
+    constructionCostUsd: 7156.23,
+    contractDate: '',
+    etdDate: '',
+    endDate: '',
+    status: '',
+    contractType: '',
+    isOverhead: true,
+    notes: 'ចំណាយប្រតិបត្តិ មិនមែនកិច្ចសន្យា'
+  },
+  {
+    id: 9002,
+    projectCode: 'PRJ-2026-INF-001',
+    customerCode: 'CUS-0002',
+    customerName: 'អ៊ឹង ប៉ូលរតនៈ',
+    constructionCode: 'PRJ-INF-001',
+    workNameEn: 'Wall',
+    contractWorkKh: 'របងជញ្ជាំង',
+    category: 'ហេដ្ឋារចនាសម្ព័ន្ធ',
+    saleName: 'អ៊ុក សារុន',
+    unit: 'ម៉ែត',
+    qty: 1,
+    unitSize: 269.6,
+    contractValueUsd: 7150.6,
+    receivedUsd: 7150.6,
+    commissionUsd: 0,
+    commissionPaidUsd: 0,
+    constructionCostUsd: 6740.04,
+    contractDate: '2026-05-30',
+    etdDate: '2026-06-30',
+    endDate: '2026-06-30',
+    status: 'បញ្ចប់',
+    contractType: 'អតិថិជនខាងក្រៅ',
+    isOverhead: false,
+    notes: ''
+  },
+  {
+    id: 9003,
+    projectCode: 'PRJ-2026-INF-002',
+    customerCode: 'CUS-0003',
+    customerName: 'កុសល ស្រីពេជ្រ',
+    constructionCode: 'PRJ-INF-001',
+    workNameEn: 'Wall',
+    contractWorkKh: 'របងជញ្ជាំង',
+    category: 'ហេដ្ឋារចនាសម្ព័ន្ធ',
+    saleName: 'អ៊ុក សារុន',
+    unit: 'ម៉ែត',
+    qty: 1,
+    unitSize: 200,
+    contractValueUsd: 880,
+    receivedUsd: 880,
+    commissionUsd: 0,
+    commissionPaidUsd: 0,
+    constructionCostUsd: 100,
+    contractDate: '2026-07-22',
+    etdDate: '2026-08-30',
+    endDate: '2026-08-30',
+    status: 'បញ្ចប់',
+    contractType: 'អតិថិជនខាងក្រៅ',
+    isOverhead: false,
+    notes: ''
+  },
+  {
+    id: 9004,
+    projectCode: 'PRJ-2026-INF-003',
+    customerCode: 'CUS-0004',
+    customerName: 'ណេត ធារ៉ា',
+    constructionCode: 'PRJ-INF-002',
+    workNameEn: 'Gate',
+    contractWorkKh: 'ទ្វារ',
+    category: 'ហេដ្ឋារចនាសម្ព័ន្ធ',
+    saleName: 'ម៉ី សាវុធ',
+    unit: 'ម៉ែត',
+    qty: 1,
+    unitSize: 13.51,
+    contractValueUsd: 940,
+    receivedUsd: 940,
+    commissionUsd: 0,
+    commissionPaidUsd: 0,
+    constructionCostUsd: 797.91,
+    contractDate: '2026-10-20',
+    etdDate: '2026-10-30',
+    endDate: '2026-10-30',
+    status: 'បញ្ចប់',
+    contractType: 'អតិថិជនខាងក្រៅ',
+    isOverhead: false,
+    notes: ''
+  },
+  {
+    id: 9005,
+    projectCode: 'PRJ-2026-RES-001',
+    customerCode: 'CUS-0005',
+    customerName: 'លៀង សាលី',
+    constructionCode: 'PRJ-RES-007',
+    workNameEn: 'Rent House',
+    contractWorkKh: 'ផ្ទះជួល',
+    category: 'អគារលំនៅដ្ឋាន',
+    saleName: 'អ៊ុក សារុន',
+    unit: 'បន្ទប់',
+    qty: 10,
+    unitSize: 150,
+    contractValueUsd: 31101.5,
+    receivedUsd: 24471.6,
+    commissionUsd: 375,
+    commissionPaidUsd: 375,
+    constructionCostUsd: 18692.34,
+    contractDate: '2026-09-25',
+    etdDate: '2026-12-31',
+    endDate: '',
+    status: 'កំពុងសាង',
+    contractType: 'អតិថិជនខាងក្រៅ',
+    isOverhead: false,
+    notes: ''
+  },
+  {
+    id: 9006,
+    projectCode: 'PRJ-2026-INF-004',
+    customerCode: 'CUS-0006',
+    customerName: 'កុយ លីហួ',
+    constructionCode: 'PRJ-INF-001',
+    workNameEn: 'Wall',
+    contractWorkKh: 'របងជញ្ជាំង',
+    category: 'ហេដ្ឋារចនាសម្ព័ន្ធ',
+    saleName: 'ម៉ី សាវុធ',
+    unit: 'ម៉ែត',
+    qty: 1,
+    unitSize: 125,
+    contractValueUsd: 2400,
+    receivedUsd: 1414.93,
+    commissionUsd: 0,
+    commissionPaidUsd: 0,
+    constructionCostUsd: 1385.48,
+    contractDate: '2026-12-09',
+    etdDate: '2026-12-25',
+    endDate: '',
+    status: 'កំពុងសាង',
+    contractType: 'អតិថិជនខាងក្រៅ',
+    isOverhead: false,
+    notes: ''
+  }
+];
+
+export function computeContractReportRow(row: ContractReportRecord) {
+  const isOverhead =
+    Boolean(row.isOverhead) || String(row.projectCode || '').toUpperCase().includes('-OH-');
+  const contractVal = Number(row.contractValueUsd || 0);
+  const received = Number(row.receivedUsd || 0);
+  const commission = Number(row.commissionUsd || 0);
+  const commissionPaid = Number(row.commissionPaidUsd || 0);
+  const cost = Number(row.constructionCostUsd || 0);
+
+  const balanceUsd = Math.round((contractVal - received) * 100) / 100;
+  const commissionBalanceUsd = Math.round((commission - commissionPaid) * 100) / 100;
+  const grossProfitUsd = isOverhead ? null : Math.round((contractVal - cost) * 100) / 100;
+  const grossMarginPct =
+    !isOverhead && contractVal > 0 && grossProfitUsd !== null
+      ? Math.round((grossProfitUsd / contractVal) * 1000) / 10
+      : null;
+
+  let durationDays: number | null = null;
+  const targetDate = row.endDate || row.etdDate;
+  if (row.contractDate && targetDate) {
+    const start = new Date(row.contractDate + 'T00:00:00');
+    const end = new Date(targetDate + 'T00:00:00');
+    if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) {
+      durationDays = Math.round((end.getTime() - start.getTime()) / 86400000);
+    }
+  }
+
+  return {
+    isOverhead,
+    balanceUsd,
+    commissionBalanceUsd,
+    grossProfitUsd,
+    grossMarginPct,
+    durationDays
+  };
+}
+
+export type ReportReceiptStatus = 'បានទទួល' | 'មិនទាន់ទទួល';
+
+export interface ReportReceiptRecord {
+  id: number;
+  projectCode: string; // Links to ContractReportRecord.projectCode
+  amountUsd: number;
+  status: ReportReceiptStatus;
+  receivedDate: string; // YYYY-MM-DD (blank if មិនទាន់ទទួល)
+  description: string;
+  notes: string;
+}
+
+export const DEFAULT_REPORT_RECEIPTS: ReportReceiptRecord[] = [
+  {
+    id: 9501,
+    projectCode: 'PRJ-2026-INF-001',
+    amountUsd: 3365.6,
+    status: 'បានទទួល',
+    receivedDate: '2026-05-30',
+    description: 'បានសាងសង់បញ្ចប់',
+    notes: ''
+  },
+  {
+    id: 9502,
+    projectCode: 'PRJ-2026-INF-001',
+    amountUsd: 3785,
+    status: 'បានទទួល',
+    receivedDate: '2026-06-30',
+    description: 'បានសាងសង់បញ្ចប់',
+    notes: ''
+  },
+  {
+    id: 9503,
+    projectCode: 'PRJ-2026-INF-002',
+    amountUsd: 880,
+    status: 'បានទទួល',
+    receivedDate: '2026-07-22',
+    description: 'បានសាងសង់បញ្ចប់',
+    notes: ''
+  },
+  {
+    id: 9504,
+    projectCode: 'PRJ-2026-RES-001',
+    amountUsd: 7000,
+    status: 'បានទទួល',
+    receivedDate: '2026-09-25',
+    description: 'ចុះកុងត្រាដាក់សម្ភារៈ',
+    notes: ''
+  },
+  {
+    id: 9505,
+    projectCode: 'PRJ-2026-RES-001',
+    amountUsd: 5200,
+    status: 'បានទទួល',
+    receivedDate: '2026-10-30',
+    description: 'ការងារគ្រឿងបង្គុំបេតុងរួចរាល់ (របង និង អាគារ)',
+    notes: ''
+  },
+  {
+    id: 9506,
+    projectCode: 'PRJ-2026-RES-001',
+    amountUsd: 1000,
+    status: 'បានទទួល',
+    receivedDate: '2026-11-04',
+    description: 'កក់ធ្វើ២បន្ទប់បន្ថែម',
+    notes: ''
+  },
+  {
+    id: 9507,
+    projectCode: 'PRJ-2026-RES-001',
+    amountUsd: 800,
+    status: 'បានទទួល',
+    receivedDate: '2026-11-10',
+    description: 'ការងាររៀបឥដ្ឋ បូក តបណ្តាញទឹកភ្លើង រួចរាល់ ក្រោមដី និងតាមបន្ទប់នីមួយ',
+    notes: ''
+  },
+  {
+    id: 9508,
+    projectCode: 'PRJ-2026-RES-001',
+    amountUsd: 10471.6,
+    status: 'បានទទួល',
+    receivedDate: '2026-11-22',
+    description: 'ដំឡើងដំបូលដែក និងប្រកស័ង្កសី បៀកនិងលាបថ្នាំ ក្នុង+ក្រៅ ឡៅតឿនិងតា',
+    notes: ''
+  },
+  {
+    id: 9509,
+    projectCode: 'PRJ-2026-RES-001',
+    amountUsd: 6629.9,
+    status: 'មិនទាន់ទទួល',
+    receivedDate: '',
+    description: 'បញ្ចប់ការងារ ផ្តិតមេដៃប្រគល់ ទទួលផ្ទះ',
+    notes: ''
+  },
+  {
+    id: 9510,
+    projectCode: 'PRJ-2026-INF-003',
+    amountUsd: 400,
+    status: 'បានទទួល',
+    receivedDate: '2026-10-18',
+    description: 'ចុះកុងត្រាដាក់សម្ភារៈ',
+    notes: ''
+  },
+  {
+    id: 9511,
+    projectCode: 'PRJ-2026-INF-003',
+    amountUsd: 540,
+    status: 'បានទទួល',
+    receivedDate: '2026-11-22',
+    description: 'បញ្ចប់ការងារ ផ្តិតមេដៃប្រគល់',
+    notes: ''
+  },
+  {
+    id: 9512,
+    projectCode: 'PRJ-2026-INF-004',
+    amountUsd: 1414.93,
+    status: 'បានទទួល',
+    receivedDate: '2026-12-09',
+    description: 'ចុះកុងត្រាដាក់សម្ភារៈ',
+    notes: ''
+  }
+];
+
+export function formatYearMonth(isoDate: string): string {
+  const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(String(isoDate || '').trim());
+  if (!m) return '';
+  return `${m[1]}/${m[2]}`;
+}
+
+export function sumReceivedByProjectCode(
+  receipts: ReportReceiptRecord[]
+): Record<string, number> {
+  const map: Record<string, number> = {};
+  for (const r of receipts) {
+    if (r.status !== 'បានទទួល') continue;
+    const code = String(r.projectCode || '').trim();
+    if (!code) continue;
+    map[code] = Math.round(((map[code] || 0) + Number(r.amountUsd || 0)) * 100) / 100;
+  }
+  return map;
+}
+
 
 

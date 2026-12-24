@@ -58,7 +58,9 @@ const KEYS = [
   'contracts',
   'contract_payments',
   'construction_expenses',
-  'construction_tasks'
+  'construction_tasks',
+  'contract_reports',
+  'report_receipts'
 ].map((k) => 'skyworld_admin_' + k);
 
 const MANAGER_ALLOWED_KEYS = [
@@ -74,7 +76,9 @@ const MANAGER_ALLOWED_KEYS = [
   'contracts',
   'contract_payments',
   'construction_expenses',
-  'construction_tasks'
+  'construction_tasks',
+  'contract_reports',
+  'report_receipts'
 ].map((k) => 'skyworld_admin_' + k);
 
 const STAFF_ALLOWED_KEYS = [
